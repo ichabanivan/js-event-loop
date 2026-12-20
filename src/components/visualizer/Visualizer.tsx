@@ -36,7 +36,11 @@ export default function Visualizer({ mode, examples }: Props) {
   // inline-size containment: no column's content (e.g. the editor before its styles mount) can resize the grid.
   const col = 'flex min-w-0 flex-col gap-px bg-line [contain:inline-size] [&>*:last-child]:grow';
   return (
-    <div ref={root} className="relative border border-line bg-surface pb-dock sm:pb-0">
+    <div
+      ref={root}
+      tabIndex={-1}
+      className="relative border border-line bg-surface pb-dock outline-none sm:pb-0"
+    >
       <Toolbar sim={sim} examples={examples} />
       {example && <p className="border-b border-line px-4 py-2 text-small text-muted">{example.summary}</p>}
 

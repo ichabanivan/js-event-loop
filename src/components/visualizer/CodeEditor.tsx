@@ -123,7 +123,7 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
           EditorView.lineWrapping,
           lineField,
           readOnly.of(readOnlyOf(!editing)),
-          EditorView.contentAttributes.of({ 'aria-label': editorText.aria }),
+          EditorView.contentAttributes.of({ 'aria-label': editorText.aria, tabindex: '0' }),
           EditorView.updateListener.of((u) => {
             if (u.docChanged) latest.current.onChange(u.state.doc.toString());
             if (u.focusChanged) setFocused(u.view.hasFocus);

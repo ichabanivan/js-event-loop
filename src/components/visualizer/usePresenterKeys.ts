@@ -6,8 +6,9 @@ const FIELDS = 'input, select, textarea, [contenteditable="true"], .cm-editor';
 const CONTROLS = 'button, a, summary, [tabindex]';
 
 /**
- * Keys act only when focus is inside the visualizer, or on the page body while the visualizer is on screen,
- * so Space and Home keep scrolling the rest of the page.
+ * Keys act when focus is inside the visualizer (clicking any part of it focuses its tabIndex=-1 root).
+ * ← → also work from the page body while the visualizer is on screen, for presenting right after load;
+ * Space and Home there keep their usual page scrolling.
  */
 export function usePresenterKeys(root: RefObject<HTMLElement | null>, sim: Simulation) {
   const latest = useRef(sim);
@@ -28,7 +29,8 @@ export function usePresenterKeys(root: RefObject<HTMLElement | null>, sim: Simul
       const target = e.target instanceof Element ? e.target : null;
       const inside = !!target && el.contains(target);
       const onPage = target === document.body || target === document.documentElement || target?.id === 'main';
-      if (!inside && !(onPage && onScreen)) return;
+      const arrow = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
+      if (!inside && !(onPage && onScreen && arrow)) return;
 
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         if (!s.editing) return;
