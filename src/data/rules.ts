@@ -2,7 +2,9 @@
 // Replaces the Russian <details> blocks in index.html (snapshot f9394b3), lines 219-247.
 
 export type Rule = { readonly title: string; readonly body: string };
-export type LegendItem = { readonly label: string; readonly color: string };
+/** Region colors, named after their --token in global.css. */
+export type RegionColor = 'sync' | 'micro' | 'macro' | 'tick' | 'io' | 'render' | 'frame' | 'phase';
+export type LegendItem = { readonly label: string; readonly color: RegionColor };
 
 export const browserRules = {
   title: 'Browser event loop rules: cheat sheet',

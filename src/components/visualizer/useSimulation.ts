@@ -1,5 +1,5 @@
 // Visualizer state: code, trace, current step, playback. Runs code through the engine worker.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { runSimulation } from '../../lib/engine/client.ts';
 import type { Mode, Snapshot } from '../../lib/engine/types.ts';
 
@@ -10,26 +10,30 @@ export interface Example {
   code: string;
 }
 
-/** How the current step was reached: only `forward` animates the courier; `manual` decides announcements. */
-export type Move = 'forward' | 'jump';
+/** Autoplay speed slider: `min`..`max` maps linearly to `slowestMs`..`fastestMs` per step. */
+export const PLAYBACK = { min: 0, max: 100, initial: 55, slowestMs: 2200, fastestMs: 200 } as const;
 
-const delayFor = (speed: number) => 2200 - speed * 20; // speed 0..100 → 2.2 s .. 0.2 s per step
+const delayFor = (speed: number) => {
+  const { min, max, slowestMs, fastestMs } = PLAYBACK;
+  return slowestMs - ((speed - min) / (max - min)) * (slowestMs - fastestMs);
+};
 
 export function useSimulation(mode: Mode, examples: readonly Example[], onBeforeForward?: () => void) {
   const [slug, setSlug] = useState(examples[0]?.slug ?? '');
   const [code, setCode] = useState(examples[0]?.code ?? '');
   const [trace, setTrace] = useState<readonly Snapshot[]>([]);
   const [index, setIndex] = useState(0);
-  const [move, setMove] = useState<Move>('jump');
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(55);
+  const [speed, setSpeed] = useState<number>(PLAYBACK.initial);
   const [editing, setEditing] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const runId = useRef(0);
   const before = useRef(onBeforeForward);
-  before.current = onBeforeForward;
+  useLayoutEffect(() => {
+    before.current = onBeforeForward;
+  });
   const last = trace.length - 1;
 
   const run = useCallback(
@@ -37,13 +41,13 @@ export function useSimulation(mode: Mode, examples: readonly Example[], onBefore
       const id = ++runId.current;
       setPlaying(false);
       setRunning(true);
+      setTrace([]); // never show the new code against the old trace
+      setIndex(0);
       const result = await runSimulation(src, mode).catch(
         (e: unknown) => ({ ok: false, error: String(e) }) as const,
       );
       if (id !== runId.current) return; // a newer run replaced this one
       setRunning(false);
-      setMove('jump');
-      setIndex(0);
       if (result.ok) {
         setTrace(result.trace);
         setError(null);
@@ -85,7 +89,6 @@ export function useSimulation(mode: Mode, examples: readonly Example[], onBefore
   const forward = useCallback(() => {
     if (index >= last) return false;
     before.current?.();
-    setMove('forward');
     setIndex(index + 1);
     return true;
   }, [index, last]);
@@ -93,7 +96,6 @@ export function useSimulation(mode: Mode, examples: readonly Example[], onBefore
   const seek = useCallback(
     (i: number) => {
       setPlaying(false);
-      setMove('jump');
       setIndex(Math.max(0, Math.min(last, i)));
     },
     [last],
@@ -108,10 +110,7 @@ export function useSimulation(mode: Mode, examples: readonly Example[], onBefore
 
   const play = useCallback(() => {
     if (!trace.length) return;
-    if (index >= last) {
-      setMove('jump');
-      setIndex(0);
-    }
+    if (index >= last) setIndex(0);
     setPlaying(true);
   }, [trace.length, index, last]);
   const pause = useCallback(() => setPlaying(false), []);
@@ -127,6 +126,8 @@ export function useSimulation(mode: Mode, examples: readonly Example[], onBefore
   }, [playing, index, speed, forward]);
 
   const edit = useCallback(() => {
+    runId.current++; // drop a run still in flight, so it can't close the editor
+    setRunning(false);
     setPlaying(false);
     setEditing(true);
   }, []);
@@ -138,7 +139,6 @@ export function useSimulation(mode: Mode, examples: readonly Example[], onBefore
     trace,
     index,
     snapshot: trace[index] ?? null,
-    move,
     playing,
     speed,
     setSpeed,

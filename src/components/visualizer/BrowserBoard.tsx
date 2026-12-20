@@ -82,7 +82,8 @@ export function BrowserBoard({ s, hl, hlTone }: Props) {
       >
         <p
           data-on={s.rendering}
-          className="mt-3 border border-dashed border-line-strong px-3 py-2 font-mono text-small text-muted data-[on=true]:border-solid data-[on=true]:border-render data-[on=true]:bg-[color-mix(in_srgb,var(--render)_12%,var(--surface))] data-[on=true]:text-ink"
+          className="mt-3 border border-dashed border-line-strong px-3 py-2 font-mono text-small text-muted data-[on=true]:border-solid data-[on=true]:border-render data-[on=true]:tint data-[on=true]:text-ink"
+          style={toneVar('render')}
         >
           {panels.render.pipeline}
         </p>

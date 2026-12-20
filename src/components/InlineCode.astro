@@ -1,0 +1,9 @@
+---
+/** Renders copy where `backticks` mark inline code. */
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+
+{text.split('`').map((part, i) => (i % 2 ? <code class="text-small text-ink">{part}</code> : part))}

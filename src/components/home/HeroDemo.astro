@@ -1,0 +1,132 @@
+---
+import { home } from '../../data/site.ts';
+
+const d = home.demo;
+const box = 'flex min-h-28 flex-col gap-2 border border-line bg-surface p-3';
+const boxTitle = 'font-mono text-label text-muted uppercase';
+const chip = 'block border border-(--c) tint px-2 py-1 font-mono text-small text-ink';
+---
+
+<!-- Static HTML shows the finished run; the script replays it as a loop when motion is allowed. -->
+<figure data-demo aria-label={d.aria} class="grid gap-px border border-line bg-line text-ink">
+  <ol class="bg-surface-2 p-4 font-mono text-small" aria-hidden="true">
+    {d.code.map((line, i) => (
+      <li data-line={i} class="-mx-2 px-2 py-0.5 wrap-anywhere data-[on]:bg-accent-wash">
+        {line}
+      </li>
+    ))}
+  </ol>
+  <div class="grid grid-cols-3 gap-px bg-line" aria-hidden="true">
+    <div class={box} data-box="stack">
+      <span class={boxTitle}>{d.boxes.stack}</span>
+    </div>
+    <div class={box} data-box="micro">
+      <span class={boxTitle}>{d.boxes.micro}</span>
+    </div>
+    <div class={box} data-box="tasks">
+      <span class={boxTitle}>{d.boxes.tasks}</span>
+    </div>
+  </div>
+  <div class="bg-surface p-4" aria-hidden="true">
+    <span class={boxTitle}>{d.console}</span>
+    <ol class="mt-2 flex gap-3 font-mono text-small" data-console>
+      {(['sync', 'micro', 'task'] as const).map((k) => (
+        <li data-out={k}>› {d.output[k]}</li>
+      ))}
+    </ol>
+  </div>
+  <template data-chips>
+    <span data-chip="task" class={chip} style="--c: var(--macro)">
+      {d.chips.task}
+    </span>
+    <span data-chip="micro" class={chip} style="--c: var(--micro)">
+      {d.chips.micro}
+    </span>
+    <span data-chip="sync" class={chip} style="--c: var(--sync)">
+      {d.chips.sync}
+    </span>
+  </template>
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+  import { Flip } from 'gsap/Flip';
+  import { duration, ease, prefersReducedMotion, rhythm } from '../../lib/motion.ts';
+
+  gsap.registerPlugin(Flip);
+
+  type Chip = 'task' | 'micro' | 'sync';
+  type Box = 'stack' | 'micro' | 'tasks';
+  /** Plays the demo in a loop until the returned stop() is called. */
+  function play(root: HTMLElement): () => void {
+    let alive = true;
+    const own = new Set<gsap.core.Animation>(); // killed on stop, so pending awaits never resume
+    const track = <T extends gsap.core.Animation>(a: T) => (own.add(a), a);
+    const done = (a: gsap.core.Animation) =>
+      new Promise<void>((r) => void track(a).eventCallback('onComplete', () => r()));
+    const wait = (s: number) => done(gsap.delayedCall(s, () => {}));
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const template = q<HTMLTemplateElement>('[data-chips]');
+    const lines = [...root.querySelectorAll<HTMLElement>('[data-line]')];
+    const outs = [...root.querySelectorAll<HTMLElement>('[data-out]')];
+
+    const highlight = (i: number | null) => lines.forEach((l, k) => l.toggleAttribute('data-on', k === i));
+    const spawn = async (k: Chip) => {
+      const el = template.content.querySelector(`[data-chip="${k}"]`)!.cloneNode(true) as HTMLElement;
+      q(`[data-box="stack"]`).append(el);
+      await done(gsap.from(el, { autoAlpha: 0, y: -rhythm.rise, duration: duration.fast }));
+      return el;
+    };
+    const move = (el: HTMLElement, to: Box) => {
+      const state = Flip.getState(el);
+      q(`[data-box="${to}"]`).append(el);
+      return done(Flip.from(state, { duration: duration.courier, ease: ease.courier, absolute: true }));
+    };
+    const print = async (el: HTMLElement, k: Chip) => {
+      track(gsap.to(q(`[data-out="${k}"]`), { autoAlpha: 1, duration: duration.base }));
+      await wait(rhythm.beat);
+      await done(gsap.to(el, { autoAlpha: 0, duration: duration.fast }));
+      el.remove();
+    };
+
+    const run = async () => {
+      while (alive) {
+        own.clear(); // everything from the previous loop has finished
+        gsap.set(outs, { autoAlpha: 0 });
+        highlight(0);
+        const task = await spawn('task');
+        await move(task, 'tasks');
+        highlight(1);
+        const micro = await spawn('micro');
+        await move(micro, 'micro');
+        highlight(2);
+        await print(await spawn('sync'), 'sync');
+        highlight(null);
+        await wait(rhythm.beat);
+        await move(micro, 'stack');
+        await print(micro, 'micro');
+        await move(task, 'stack');
+        await print(task, 'task');
+        await wait(rhythm.rest);
+      }
+    };
+    void run();
+    return () => {
+      alive = false;
+      own.forEach((a) => a.kill());
+      root.querySelectorAll('[data-chip]').forEach((c) => c.remove());
+      highlight(null);
+      gsap.set(outs, { clearProps: 'all' });
+    };
+  }
+
+  let stop: (() => void) | null = null;
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-demo]');
+    if (root && !prefersReducedMotion()) stop = play(root);
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+  });
+</script>

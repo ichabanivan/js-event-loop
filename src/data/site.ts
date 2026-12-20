@@ -64,6 +64,19 @@ export const home = {
   heading: 'See the JavaScript event loop, one step at a time',
   lead: 'A step-by-step visualizer for the event loop in the browser and in Node.js.',
   cta: { browser: 'Open the browser visualizer', node: 'Open the Node.js visualizer' },
+  /** Looping hero demo: three lines, three chips, the order they print in. */
+  demo: {
+    aria: 'Animated example: a timer callback and a promise callback wait in their queues while synchronous code runs first, so the console prints sync, micro, task.',
+    code: [
+      "setTimeout(() => log('task'), 0);",
+      "Promise.resolve().then(() => log('micro'));",
+      "log('sync');",
+    ],
+    boxes: { stack: 'Call stack', micro: 'Microtasks', tasks: 'Tasks' },
+    console: 'Console',
+    chips: { task: "log('task')", micro: "log('micro')", sync: "log('sync')" },
+    output: { task: 'task', micro: 'micro', sync: 'sync' },
+  },
   sections: [
     {
       heading: 'What problem does the event loop solve?',

@@ -4,9 +4,10 @@ import { useGSAP } from '@gsap/react';
 import type { PhaseName, Region, Snapshot } from '../../lib/engine/types.ts';
 import { panels, phaseRing, phases } from '../../data/ui.ts';
 import { duration, ease, prefersReducedMotion } from '../../lib/motion.ts';
+import { num } from '../../lib/format.ts';
 import { ChipList, Panel } from './QueuePanel.tsx';
 import { ThreadPool } from './ThreadPool.tsx';
-import type { Tone } from './regions.ts';
+import { toneVar, type Tone } from './regions.ts';
 
 interface Props {
   s: Snapshot;
@@ -60,7 +61,7 @@ function PhaseRing({ active, iter }: { active: number; iter: number }) {
               textAnchor="middle"
               dominantBaseline="middle"
               className={
-                on ? 'fill-ink font-mono text-[13px] font-semibold' : 'fill-muted font-mono text-[12px]'
+                on ? 'fill-ink font-mono text-small font-semibold' : 'fill-muted font-mono text-label'
               }
             >
               {shortName(p.name)}
@@ -72,10 +73,10 @@ function PhaseRing({ active, iter }: { active: number; iter: number }) {
         <line x1="0" y1="-34" x2="0" y2={-(R - 16)} stroke="var(--accent)" strokeWidth="3" />
         <circle cy={-(R - 16)} r="4" fill="var(--accent)" />
       </g>
-      <text y="-2" textAnchor="middle" className="fill-ink font-mono text-[30px] font-semibold">
+      <text y="-2" textAnchor="middle" className="fill-ink font-mono text-h3 font-semibold">
         {active < 0 ? '—' : iter}
       </text>
-      <text y="20" textAnchor="middle" className="fill-muted font-mono text-[10px] uppercase">
+      <text y="20" textAnchor="middle" className="fill-muted font-mono text-label uppercase">
         {active < 0 ? phaseRing.centerMain : phaseRing.centerIteration}
       </text>
     </svg>
@@ -124,7 +125,7 @@ export function NodeBoard({ s, hl, hlTone }: Props) {
       <Panel
         num="05"
         title={phaseRing.aria}
-        meta={s.phase === 'main' || s.phase === null ? 'main' : phaseRing.iteration(s.iter)}
+        meta={s.phase === 'main' || s.phase === null ? phaseRing.centerMain : phaseRing.iteration(s.iter)}
         active={phases.some((p) => p.id === hl)}
         hlTone={hlTone}
         className="@container"
@@ -142,7 +143,8 @@ export function NodeBoard({ s, hl, hlTone }: Props) {
                   key={p.id}
                   aria-current={on ? 'step' : undefined}
                   data-on={on}
-                  className="relative bg-surface px-3 py-2 data-[on=true]:bg-[color-mix(in_srgb,var(--phase)_12%,var(--surface))] data-[on=true]:shadow-[inset_3px_0_0_var(--phase)]"
+                  style={toneVar('phase')}
+                  className="relative bg-surface px-3 py-2 data-[on=true]:tint data-[on=true]:shadow-[inset_3px_0_0_var(--c)]"
                 >
                   {on && (
                     <span
@@ -153,9 +155,7 @@ export function NodeBoard({ s, hl, hlTone }: Props) {
                   )}
                   <div className="relative flex items-baseline justify-between gap-2">
                     <span className="flex items-baseline gap-2">
-                      <span className="font-mono text-label text-muted">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
+                      <span className="font-mono text-label text-muted">{num(i + 1)}</span>
                       <span
                         className={`text-small font-semibold ${'internal' in p ? 'text-muted' : 'text-ink'}`}
                       >
@@ -186,11 +186,11 @@ export function NodeBoard({ s, hl, hlTone }: Props) {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <h4 className="mb-2 font-mono text-label text-tick uppercase">{m.nextTick}</h4>
+            <h3 className="mb-2 font-mono text-label text-tick uppercase">{m.nextTick}</h3>
             <ChipList items={s.nextTick} region="nextTick" tone="tick" label={m.nextTick} />
           </div>
           <div>
-            <h4 className="mb-2 font-mono text-label text-micro uppercase">{m.promise}</h4>
+            <h3 className="mb-2 font-mono text-label text-micro uppercase">{m.promise}</h3>
             <ChipList items={s.promise} region="promise" tone="micro" label={m.promise} />
           </div>
         </div>

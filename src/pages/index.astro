@@ -6,19 +6,20 @@ import Section from '../components/Section.astro';
 import Heading from '../components/Heading.astro';
 import Button from '../components/Button.astro';
 import Card from '../components/Card.astro';
+import HeroDemo from '../components/home/HeroDemo.astro';
+import InlineCode from '../components/InlineCode.astro';
+import { href } from '../lib/site-paths.ts';
+import { num } from '../lib/format.ts';
 import { home, pages, site } from '../data/site.ts';
 
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // Two-line hero: the clause after the first comma is the accent line.
 const comma = home.heading.indexOf(', ');
 const [line1, line2] =
   comma === -1 ? [home.heading, ''] : [home.heading.slice(0, comma + 1), home.heading.slice(comma + 2)];
-const num = (n: number) => String(n).padStart(2, '0');
-// `inline code` in backticks: odd parts are code.
-const parts = (text: string) => text.split('`');
+const heroLabel = `${num(1)} — ${site.name}`;
 const entries = [
-  { href: `${base}browser/`, meta: pages['/browser/'], cta: home.cta.browser },
-  { href: `${base}node/`, meta: pages['/node/'], cta: home.cta.node },
+  { href: href('browser/'), meta: pages['/browser/'], cta: home.cta.browser },
+  { href: href('node/'), meta: pages['/node/'], cta: home.cta.node },
 ];
 const entriesIndex = num(home.sections.length + 2);
 ---
@@ -26,22 +27,35 @@ const entriesIndex = num(home.sections.length + 2);
 <Base meta={pages['/']}>
   <Nav />
   <main id="main" tabindex="-1">
-    <section data-hero-root aria-labelledby="hero-title" class="page-x pt-16 pb-20 md:pt-28 md:pb-32">
-      <p data-hero="label" class="mb-6 font-mono text-label text-accent">{`01 — ${site.name}`}</p>
-      <h1 id="hero-title" data-hero="title" class="max-w-4xl text-h1 font-semibold text-ink">
-        <span class="block">{line1}</span>
-        {line2 && <span class="block text-accent">{line2}</span>}
-      </h1>
-      <p data-hero="fade" class="mt-8 max-w-xl text-lead text-muted">
-        {home.lead}
-      </p>
-      <div data-hero="fade" class="mt-10 flex flex-wrap gap-3">
-        <Button href={entries[0]!.href} size="lg" attrs={{ 'data-hero-pulse': '' }}>
-          {home.cta.browser} <span aria-hidden="true">→</span>
-        </Button>
-        <Button href={entries[1]!.href} size="lg" variant="secondary">
-          {home.cta.node} <span aria-hidden="true">→</span>
-        </Button>
+    <section
+      data-hero-root
+      aria-labelledby="hero-title"
+      class="page-x grid gap-x-16 gap-y-12 pt-16 pb-20 md:pt-28 md:pb-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+    >
+      <div class="lg:col-span-2">
+        <p data-hero="label" class="mb-6 font-mono text-label text-accent" aria-label={heroLabel}>
+          {heroLabel}
+        </p>
+        <h1 id="hero-title" data-hero="title" class="max-w-5xl text-h1 font-semibold text-ink">
+          <span class="block">{line1}</span>
+          {line2 && <span class="block text-accent">{line2}</span>}
+        </h1>
+      </div>
+      <div class="self-center">
+        <p data-hero="fade" class="max-w-xl text-lead text-muted">
+          {home.lead}
+        </p>
+        <div data-hero="fade" class="mt-10 flex flex-wrap gap-3">
+          <Button href={entries[0]!.href} size="lg" attrs={{ 'data-hero-pulse': '' }}>
+            {home.cta.browser} <span aria-hidden="true">→</span>
+          </Button>
+          <Button href={entries[1]!.href} size="lg" variant="secondary">
+            {home.cta.node} <span aria-hidden="true">→</span>
+          </Button>
+        </div>
+      </div>
+      <div data-hero="fade">
+        <HeroDemo />
       </div>
     </section>
 
@@ -54,7 +68,7 @@ const entriesIndex = num(home.sections.length + 2);
             </Heading>
             {s.paragraphs.map((p) => (
               <p class="text-muted">
-                {parts(p).map((t, j) => (j % 2 ? <code class="text-small text-ink">{t}</code> : t))}
+                <InlineCode text={p} />
               </p>
             ))}
           </article>
@@ -98,7 +112,7 @@ const entriesIndex = num(home.sections.length + 2);
 
 <script>
   import { gsap, SplitText, startLenis } from '../lib/gsap.ts';
-  import { duration, ease, prefersReducedMotion } from '../lib/motion.ts';
+  import { duration, ease, prefersReducedMotion, rhythm } from '../lib/motion.ts';
 
   let cleanups: Array<() => void> = [];
 
@@ -113,8 +127,8 @@ const entriesIndex = num(home.sections.length + 2);
       gsap.set('[data-hero]', { visibility: 'visible' });
       const tl = gsap.timeline({ defaults: { ease: ease.out } });
       tl.to('[data-hero="label"]', {
-        duration: 0.6,
-        scrambleText: { text: '{original}', chars: '01', speed: 0.6 },
+        duration: duration.slow,
+        scrambleText: { text: '{original}', chars: '01' },
       });
       SplitText.create('[data-hero="title"]', {
         type: 'lines',
@@ -125,13 +139,17 @@ const entriesIndex = num(home.sections.length + 2);
             yPercent: 100,
             duration: duration.slow,
             ease: ease.out,
-            stagger: 0.12,
-            delay: 0.2,
+            stagger: rhythm.stagger,
+            delay: duration.fast,
           }),
       });
-      tl.from('[data-hero="fade"]', { y: 8, autoAlpha: 0, duration: duration.slow, stagger: 0.12 }, 1.2);
+      tl.from(
+        '[data-hero="fade"]',
+        { y: rhythm.rise, autoAlpha: 0, duration: duration.slow, stagger: rhythm.stagger },
+        rhythm.heroFadeAt,
+      );
       tl.to('[data-hero-pulse]', {
-        scale: 1.04,
+        scale: rhythm.pulse,
         duration: duration.base,
         yoyo: true,
         repeat: 1,

@@ -34,10 +34,10 @@ export function Panel({
       className={`relative min-w-0 bg-surface p-4 transition-shadow duration-(--duration-base) data-[hl=true]:z-1 data-[hl=true]:shadow-[inset_0_0_0_2px_var(--c)] ${className}`}
     >
       <header className="mb-3 flex items-baseline justify-between gap-3">
-        <h3 className="flex items-baseline gap-2 text-body font-semibold text-ink">
+        <h2 className="flex items-baseline gap-2 text-body font-semibold text-ink">
           <span className="font-mono text-label text-accent">{num}</span>
           {title}
-        </h3>
+        </h2>
         {meta !== undefined && <span className="font-mono text-label text-muted">{meta}</span>}
       </header>
       {subtitle && <p className="-mt-2 mb-3 text-small text-muted">{subtitle}</p>}
@@ -62,7 +62,7 @@ export function Chip({ cid, region, tone, label, info, top = false }: ChipProps)
       data-region={region}
       data-top={top || undefined}
       style={toneVar(tone)}
-      className="flex max-w-full min-w-0 items-baseline gap-2 border border-(--c) bg-[color-mix(in_srgb,var(--c)_12%,var(--surface))] px-2.5 py-1.5 font-mono text-small break-all text-ink"
+      className="flex max-w-full min-w-0 items-baseline gap-2 border border-(--c) tint px-2.5 py-1.5 font-mono text-small break-all text-ink"
     >
       <span>{label}</span>
       {info && <small className="text-label whitespace-nowrap text-muted">{info}</small>}

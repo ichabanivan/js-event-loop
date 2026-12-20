@@ -1,9 +1,48 @@
-import type { Example, Simulation } from './useSimulation.ts';
+import type { ReactNode } from 'react';
 import { toolbar as t } from '../../data/ui.ts';
+import { PLAYBACK, type Example, type Simulation } from './useSimulation.ts';
 
-const base = 'inline-flex min-h-11 items-center justify-center gap-2 border text-small disabled:opacity-50';
-const btn = `${base} border-line bg-surface px-4 font-medium text-ink hover:border-line-strong`;
-const primary = `${base} border-accent bg-accent px-5 font-semibold text-on-accent hover:shadow-glow`;
+type Copy = { label: string; title: string; aria: string };
+
+const variants = {
+  plain: 'border-line bg-surface px-4 font-medium text-ink hover:border-line-strong',
+  primary: 'border-accent bg-accent px-5 font-semibold text-on-accent hover:shadow-glow',
+} as const;
+
+/**
+ * Toolbar button. Unavailable actions use aria-disabled, not `disabled`, so a focused button keeps
+ * keyboard focus when it becomes unavailable (for example Step at the last step).
+ */
+function Action({
+  copy,
+  onClick,
+  off = false,
+  variant = 'plain',
+  className = '',
+  children,
+}: {
+  copy: Copy;
+  onClick: () => void;
+  off?: boolean;
+  variant?: keyof typeof variants;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-disabled={off}
+      onClick={off ? undefined : onClick}
+      title={copy.title}
+      aria-label={copy.aria}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 border text-small aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${variants[variant]} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+const Icon = ({ children }: { children: string }) => <span aria-hidden="true">{children}</span>;
 
 /** Back · Step · Play: the presenter's controls. Also used in the sticky bottom bar on phones. */
 export function Transport({ sim, className = '' }: { sim: Simulation; className?: string }) {
@@ -12,40 +51,20 @@ export function Transport({ sim, className = '' }: { sim: Simulation; className?
   const play = sim.playing ? t.pause : t.play;
   return (
     <div className={`flex gap-2 ${className}`}>
-      <button
-        type="button"
-        className={btn}
-        onClick={sim.back}
-        disabled={none || sim.index === 0}
-        title={t.back.title}
-        aria-label={t.back.aria}
-      >
-        <span aria-hidden="true">←</span> {t.back.label}
-      </button>
-      <button
-        type="button"
-        className={`${primary} grow`}
-        onClick={sim.step}
-        disabled={none || atEnd}
-        title={t.step.title}
-        aria-label={t.step.aria}
-      >
-        {t.step.label} <span aria-hidden="true">→</span>
-      </button>
-      <button
-        type="button"
-        className={btn}
-        onClick={sim.togglePlay}
-        disabled={none}
-        aria-pressed={sim.playing}
-        title={play.title}
-        aria-label={play.aria}
-      >
-        <span aria-hidden="true">{sim.playing ? '❚❚' : '▶'}</span> {play.label}
-      </button>
+      <Action copy={t.back} onClick={sim.back} off={none || sim.index === 0}>
+        <Icon>←</Icon> {t.back.label}
+      </Action>
+      <Action copy={t.step} onClick={sim.step} off={none || atEnd} variant="primary" className="grow">
+        {t.step.label} <Icon>→</Icon>
+      </Action>
+      <Action copy={play} onClick={sim.togglePlay} off={none}>
+        <Icon>{sim.playing ? '❚❚' : '▶'}</Icon> {play.label}
+      </Action>
     </div>
   );
 }
+
+const fieldLabel = 'font-mono text-label text-muted uppercase';
 
 export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly Example[] }) {
   const total = sim.trace.length;
@@ -53,7 +72,7 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
   return (
     <div className="flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-line bg-surface px-4 py-3">
       <label className="flex min-w-0 grow flex-col gap-1 sm:grow-0">
-        <span className="font-mono text-label text-muted uppercase">{t.example.label}</span>
+        <span className={fieldLabel}>{t.example.label}</span>
         <select
           className="min-h-11 max-w-full min-w-0 border border-line bg-surface px-3 text-small text-ink sm:max-w-72"
           value={sim.slug}
@@ -68,51 +87,36 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
         </select>
       </label>
 
-      <Transport sim={sim} className="max-[640px]:hidden" />
+      <Transport sim={sim} className="max-sm:hidden" />
 
       <div className="flex gap-2">
-        <button
-          type="button"
-          className={btn}
-          onClick={sim.restart}
-          disabled={none}
-          title={t.restart.title}
-          aria-label={t.restart.aria}
-        >
-          <span aria-hidden="true">⇤</span> {t.restart.label}
-        </button>
+        <Action copy={t.restart} onClick={sim.restart} off={none}>
+          <Icon>⇤</Icon> {t.restart.label}
+        </Action>
         {sim.editing ? (
-          <button
-            type="button"
-            className={primary}
+          <Action
+            copy={t.run}
             onClick={() => void sim.run(sim.code, true)}
-            disabled={sim.running}
-            title={t.run.title}
-            aria-label={t.run.aria}
+            off={sim.running}
+            variant="primary"
           >
-            {t.run.label} <span aria-hidden="true">↵</span>
-          </button>
+            {t.run.label} <Icon>↵</Icon>
+          </Action>
         ) : (
-          <button
-            type="button"
-            className={btn}
-            onClick={sim.edit}
-            title={t.edit.title}
-            aria-label={t.edit.aria}
-          >
+          <Action copy={t.edit} onClick={sim.edit}>
             {t.edit.label}
-          </button>
+          </Action>
         )}
       </div>
 
       <label className="flex flex-col gap-1">
-        <span className="font-mono text-label text-muted uppercase">{t.speed.label}</span>
+        <span className={fieldLabel}>{t.speed.label}</span>
         <span className="flex min-h-11 items-center gap-2 text-small text-muted">
           {t.speed.slow}
           <input
             type="range"
-            min={0}
-            max={100}
+            min={PLAYBACK.min}
+            max={PLAYBACK.max}
             value={sim.speed}
             onChange={(e) => sim.setSpeed(Number(e.target.value))}
             aria-label={t.speed.aria}
@@ -134,7 +138,7 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
           aria-valuetext={t.scrubber.valueText(sim.index + 1, total)}
           className="min-h-11 grow accent-(--accent)"
         />
-        <span className="font-mono text-small whitespace-nowrap text-ink tabular-nums">
+        <span className="font-mono text-small whitespace-nowrap text-ink tabular-nums" aria-hidden="true">
           {t.scrubber.valueText(total ? sim.index + 1 : 0, total)}
         </span>
       </div>

@@ -19,7 +19,7 @@ export function ThreadPool({ s, active, hlTone }: Props) {
   const sub = 'mb-2 font-mono text-label uppercase text-muted';
   return (
     <Panel num="07" title={l.title} subtitle={l.subtitle} active={active} hlTone={hlTone}>
-      <h4 className={sub}>{l.timersAndSockets}</h4>
+      <h3 className={sub}>{l.timersAndSockets}</h3>
       <ChipList
         items={s.apis}
         region="apis"
@@ -27,7 +27,7 @@ export function ThreadPool({ s, active, hlTone }: Props) {
         label={l.timersAndSockets}
         info={(x) => (x as ApiItem).info}
       />
-      <h4 className={`${sub} mt-4`}>{l.threadPoolSized(size)}</h4>
+      <h3 className={`${sub} mt-4`}>{l.threadPoolSized(size)}</h3>
       <ol aria-label={l.threadPool} className="grid grid-cols-2 gap-2">
         {Array.from({ length: shown }, (_, k) => {
           const w = workers[k];
@@ -37,7 +37,7 @@ export function ThreadPool({ s, active, hlTone }: Props) {
               data-cid={itemCid(w)}
               data-region="pool"
               style={toneVar('io')}
-              className="border border-(--c) bg-[color-mix(in_srgb,var(--c)_12%,var(--surface))] px-2.5 py-1.5 font-mono text-small wrap-anywhere text-ink"
+              className="border border-(--c) tint px-2.5 py-1.5 font-mono text-small wrap-anywhere text-ink"
             >
               <span className="block text-label text-muted">{l.threadBusy(k + 1, w.info)}</span>
               {w.label}
@@ -56,7 +56,7 @@ export function ThreadPool({ s, active, hlTone }: Props) {
           <li className="px-2.5 py-1.5 font-mono text-small text-muted">{l.more(size - shown)}</li>
         )}
       </ol>
-      <h4 className={`${sub} mt-4`}>{l.waiting}</h4>
+      <h3 className={`${sub} mt-4`}>{l.waiting}</h3>
       <ChipList items={waiting} region="waiting" tone="io" label={l.waiting} />
     </Panel>
   );

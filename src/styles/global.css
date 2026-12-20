@@ -26,6 +26,8 @@
   --frame: #7c5f00;
   --phase: #0b6e78;
   --danger: #c22727;
+  --accent-wash: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-wash-strong: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -110,6 +112,7 @@
   --duration-slow: 700ms;
 
   --container-page: 84rem;
+  --spacing-dock: 5rem; /* room for the fixed phone transport bar */
 }
 
 @layer base {
@@ -140,7 +143,7 @@
     font-family: var(--font-mono);
   }
   ::selection {
-    background: color-mix(in srgb, var(--accent) 28%, transparent);
+    background: var(--accent-wash-strong);
   }
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -159,6 +162,16 @@
 }
 
 /* One page container for every section, header and footer, so all edges line up. */
+/* Washes of the accent for highlighted lines and selections. Computed where used, so they follow the theme. */
+@utility bg-accent-wash {
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* Chip and active-row tint: a soft wash of the element's tone color --c over the surface. */
+@utility tint {
+  background-color: color-mix(in srgb, var(--c) 12%, var(--surface));
+}
+
 @utility page-x {
   margin-inline: auto;
   width: 100%;

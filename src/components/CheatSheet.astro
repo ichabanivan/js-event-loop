@@ -1,6 +1,8 @@
 ---
 import type { LegendItem, Rule } from '../data/rules.ts';
 import Heading from './Heading.astro';
+import InlineCode from './InlineCode.astro';
+import { num } from '../lib/format.ts';
 
 interface Props {
   title: string;
@@ -14,20 +16,6 @@ interface Props {
 
 const { title, rules, legend, source, index, id = 'cheat-sheet' } = Astro.props;
 
-// Legend colors from rules.ts → swatch class.
-const swatches: Record<string, string> = {
-  sync: 'bg-sync',
-  micro: 'bg-micro',
-  macro: 'bg-macro',
-  io: 'bg-io',
-  render: 'bg-render',
-  frame: 'bg-frame',
-  phase: 'bg-phase',
-  tick: 'bg-tick',
-};
-
-// `inline code` in backticks: odd parts are code.
-const parts = (text: string) => text.split('`');
 const headingId = `${id}-title`;
 ---
 
@@ -40,14 +28,14 @@ const headingId = `${id}-title`;
     {rules.map((rule, i) => (
       <li class="flex gap-4 bg-surface p-5 sm:p-6">
         <span class="pt-1 font-mono text-label text-accent" aria-hidden="true">
-          {String(i + 1).padStart(2, '0')}
+          {num(i + 1)}
         </span>
         <p class="text-ink">
           <strong class="font-semibold">
-            {parts(rule.title).map((p, j) => (j % 2 ? <code class="text-small">{p}</code> : p))}
+            <InlineCode text={rule.title} />
           </strong>{' '}
           <span class="text-muted">
-            {parts(rule.body).map((p, j) => (j % 2 ? <code class="text-small text-ink">{p}</code> : p))}
+            <InlineCode text={rule.body} />
           </span>
         </p>
       </li>
@@ -57,7 +45,7 @@ const headingId = `${id}-title`;
   <ul class="flex flex-wrap gap-x-6 gap-y-3">
     {legend.map((item) => (
       <li class="inline-flex items-center gap-2 font-mono text-label text-ink">
-        <span aria-hidden="true" class:list={['size-3', swatches[item.color] ?? 'bg-muted']} />
+        <span aria-hidden="true" class="size-3" style={`background: var(--${item.color})`} />
         {item.label}
       </li>
     ))}

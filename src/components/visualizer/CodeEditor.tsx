@@ -91,11 +91,11 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
         },
         '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'transparent' },
         '.cm-run-line': {
-          backgroundColor: 'color-mix(in srgb, var(--accent) 14%, transparent)',
+          backgroundColor: 'var(--accent-wash)',
           boxShadow: 'inset 3px 0 var(--accent)',
         },
         '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': {
-          backgroundColor: 'color-mix(in srgb, var(--accent) 28%, transparent) !important',
+          backgroundColor: 'var(--accent-wash-strong) !important',
         },
         '.cm-cursor': { borderLeftColor: 'var(--accent)' },
       });
@@ -106,7 +106,11 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
         parent: host.current,
         doc: code,
         extensions: [
-          Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => (latest.current.onRun(), true) }])),
+          Prec.highest(
+            keymap.of([
+              { key: 'Mod-Enter', run: (v) => !v.state.readOnly && (latest.current.onRun(), true) },
+            ]),
+          ),
           basicSetup,
           keymap.of([indentWithTab]),
           javascript(),
@@ -161,11 +165,7 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
   return (
     <div>
       <div ref={host} className="min-h-40 border border-line">
-        {!ready && (
-          <pre className="overflow-x-auto p-3 font-mono text-code text-ink" aria-label={editorText.aria}>
-            {code}
-          </pre>
-        )}
+        {!ready && <pre className="overflow-x-auto p-3 font-mono text-code text-ink">{code}</pre>}
       </div>
       <p className="mt-2 min-h-5 font-mono text-label text-muted" aria-live="polite">
         {focused ? editorText.leaveHint : ''}

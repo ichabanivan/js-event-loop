@@ -25,12 +25,7 @@ export function ExplainCard({ mode, kind, msg, time, phase, iter, announce }: Pr
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono text-label">
         <span className="border border-(--c) px-2 py-0.5 text-ink uppercase">{stepKinds[kind]}</span>
-        {time !== null && (
-          <span className="text-muted">
-            t = {formatMs(time)}
-            {where && ` · ${where}`}
-          </span>
-        )}
+        {time !== null && <span className="text-muted">{clock.time(formatMs(time), where)}</span>}
       </div>
       <p className={`text-lead leading-snug ${kind === 'error' ? 'text-danger' : 'text-ink'}`}>{msg}</p>
       <p className="sr-only" aria-live="polite">

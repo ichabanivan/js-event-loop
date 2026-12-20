@@ -14,14 +14,14 @@ export const header = {
 /** Toolbar. `key` is the keyboard shortcut shown in tooltips. */
 export const toolbar = {
   example: { label: 'Example', aria: 'Choose an example' },
-  step: { label: 'Step', title: 'Step forward (→)', aria: 'Step forward', key: '→' },
-  back: { label: 'Back', title: 'Step back (←)', aria: 'Step back', key: '←' },
-  play: { label: 'Play', title: 'Play (Space)', aria: 'Play', key: 'Space' },
-  pause: { label: 'Pause', title: 'Pause (Space)', aria: 'Pause', key: 'Space' },
-  restart: { label: 'Restart', title: 'Back to the first step (Home)', aria: 'Restart', key: 'Home' },
+  step: { label: 'Step', title: 'Step forward (→)', aria: 'Step forward' },
+  back: { label: 'Back', title: 'Step back (←)', aria: 'Step back' },
+  play: { label: 'Play', title: 'Play (Space)', aria: 'Play' },
+  pause: { label: 'Pause', title: 'Pause (Space)', aria: 'Pause' },
+  restart: { label: 'Restart', title: 'Back to the first step (Home)', aria: 'Restart' },
   edit: { label: 'Edit', title: 'Edit the code', aria: 'Edit the code' },
   /** Visible only while editing. */
-  run: { label: 'Run', title: 'Run the code (Ctrl/Cmd+Enter)', aria: 'Run the code', key: 'Ctrl/Cmd+Enter' },
+  run: { label: 'Run', title: 'Run the code (Ctrl/Cmd+Enter)', aria: 'Run the code' },
   scrubber: { aria: 'Step', valueText: (step: number, total: number) => `Step ${step} of ${total}` },
   speed: { label: 'Speed', aria: 'Playback speed', slow: 'Slow', fast: 'Fast' },
 } as const;
@@ -37,6 +37,7 @@ export const panels = {
     title: 'Code',
     hintEditing: 'Press Run or Ctrl/Cmd+Enter',
     hintRunning: 'The highlighted line is running',
+    line: (n: number) => `line ${n}`,
   },
   console: { title: 'Console', empty: 'Nothing logged yet' },
   explain: { aria: 'Step explanation' },
@@ -109,12 +110,10 @@ export const stepKinds = {
 } as const;
 
 export const clock = {
-  time: (ms: number) => `t = ${ms} ms`,
+  /** e.g. "t = 3 ms · iteration 2"; `ms` comes formatted with its unit. */
+  time: (ms: string, where?: string | null) => (where ? `t = ${ms} · ${where}` : `t = ${ms}`),
   main: 'main',
   iteration: (n: number) => `iteration ${n}`,
-  /** e.g. "t = 3 ms · iteration 2" or "t = 0 ms · main". */
-  format: (ms: number, phase?: string | null, iteration?: number) =>
-    `t = ${ms} ms${phase ? (phase === 'main' ? ' · main' : ` · iteration ${iteration ?? 0}`) : ''}`,
 } as const;
 
 /** The event loop indicator between the call stack and the queues. */

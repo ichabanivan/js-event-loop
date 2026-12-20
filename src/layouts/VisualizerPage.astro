@@ -18,16 +18,20 @@ const meta = pages[`/${mode}/`];
 const sheet = rules[mode];
 const collection = mode === 'node' ? 'nodeExamples' : 'browserExamples';
 
-/** Code of the first ```js fence in an example's markdown body. */
-const extractCode = (body = '') => body.match(/```js\n([\s\S]*?)```/)?.[1]?.trimEnd() ?? '';
+/** Code of the first ```js fence in an example's markdown body; a missing fence fails the build. */
+const extractCode = (id: string, body = '') => {
+  const code = body.match(/```js\r?\n([\s\S]*?)```/)?.[1]?.trimEnd();
+  if (!code) throw new Error(`Example "${id}" has no js code fence`);
+  return code;
+};
 
 const examples = (await getCollection(collection))
   .sort((a, b) => a.data.order - b.data.order)
-  .map(({ data, body }) => ({
+  .map(({ id, data, body }) => ({
     slug: data.slug,
     title: data.title,
     summary: data.summary,
-    code: extractCode(body),
+    code: extractCode(id, body),
   }));
 ---
 
