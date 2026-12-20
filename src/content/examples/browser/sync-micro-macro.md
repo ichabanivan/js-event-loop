@@ -1,7 +1,8 @@
 ---
 title: 'Sync code → microtasks → macrotasks'
 slug: sync-micro-macro
-order: 2
+order: 4
+group: basics
 realNodeCheck: true
 summary: 'Synchronous code runs first, then every microtask, and only then the next macrotask.'
 expected:

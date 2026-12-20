@@ -1,11 +1,13 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { exampleGroups, type ExampleGroup } from './data/ui.ts';
 
 const exampleSchema = z.object({
   title: z.string(),
   slug: z.string(),
   order: z.number().int(),
+  group: z.enum(Object.keys(exampleGroups) as [ExampleGroup, ...ExampleGroup[]]),
   realNodeCheck: z.boolean(),
   summary: z.string(),
   expected: z.array(z.string()).optional(),

@@ -2,6 +2,7 @@
 title: 'Book: setImmediate does not block the loop'
 slug: book-setimmediate-loop
 order: 8
+group: io
 realNodeCheck: false
 summary: 'A recursive setImmediate yields to the event loop on every iteration, so timers still run in between.'
 ---

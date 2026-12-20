@@ -1,7 +1,8 @@
 ---
 title: 'Timers with different delays'
 slug: timers-different-delays
-order: 11
+order: 3
+group: basics
 realNodeCheck: true
 summary: 'Timers run in order of expiry, not in the order they were created, and never before the sync code finishes.'
 expected:

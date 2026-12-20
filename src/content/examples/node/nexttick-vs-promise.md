@@ -1,7 +1,8 @@
 ---
 title: 'process.nextTick vs Promise'
 slug: nexttick-vs-promise
-order: 4
+order: 1
+group: queues
 realNodeCheck: true
 summary: 'The nextTick queue drains before the promise queue, but a nextTick queued from inside a promise callback waits until the promise queue drains.'
 expected:

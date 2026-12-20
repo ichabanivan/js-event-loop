@@ -1,7 +1,8 @@
 ---
 title: 'Errors in a promise chain'
 slug: promise-errors
-order: 14
+order: 7
+group: promises
 realNodeCheck: true
 summary: 'A throw inside then skips the following then handlers until the nearest catch; the chain continues after it.'
 expected:

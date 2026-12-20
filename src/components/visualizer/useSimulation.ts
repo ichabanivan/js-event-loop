@@ -2,9 +2,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { runSimulation } from '../../lib/engine/client.ts';
 import type { Mode, Snapshot } from '../../lib/engine/types.ts';
+import type { ExampleGroup } from '../../data/ui.ts';
 
 export interface Example {
   slug: string;
+  group: ExampleGroup;
   title: string;
   summary: string;
   code: string;

@@ -1,7 +1,8 @@
 ---
 title: 'Heavy work in chunks: microtasks'
 slug: chunks-with-microtasks
-order: 17
+order: 13
+group: rendering
 realNodeCheck: true
 summary: 'Splitting work with promises does not help: microtasks run back to back, so other tasks and rendering still wait.'
 expected:

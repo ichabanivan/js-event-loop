@@ -2,6 +2,7 @@
 title: 'Basics: the call stack and setTimeout'
 slug: call-stack-and-settimeout
 order: 1
+group: basics
 realNodeCheck: true
 summary: 'Nested calls stack up and unwind on the call stack, and a 0 ms timer still waits until all synchronous code has finished.'
 expected:

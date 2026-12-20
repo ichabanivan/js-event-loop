@@ -1,7 +1,8 @@
 ---
 title: 'setTimeout(0) vs setImmediate'
 slug: settimeout-vs-setimmediate
-order: 5
+order: 2
+group: queues
 realNodeCheck: false
 summary: 'In the main module, the order of setTimeout(0) and setImmediate is not guaranteed, but inside an I/O callback setImmediate always runs first.'
 ---

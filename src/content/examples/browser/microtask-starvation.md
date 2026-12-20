@@ -1,7 +1,8 @@
 ---
 title: 'Starvation: endless microtasks'
 slug: microtask-starvation
-order: 9
+order: 17
+group: rendering
 realNodeCheck: false
 summary: 'A microtask that keeps queuing another microtask starves the event loop, so timers and rendering never get a turn.'
 expected: []

@@ -1,7 +1,8 @@
 ---
 title: 'Book: async/await across phases'
 slug: book-async-await-phases
-order: 2
+order: 4
+group: phases
 realNodeCheck: true
 summary: 'Each await resumes the async function in whichever phase settled the awaited promise, so setImmediate callbacks interleave with the function body.'
 expected:

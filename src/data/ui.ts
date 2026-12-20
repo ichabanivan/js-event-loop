@@ -16,6 +16,17 @@ export const toolbar = {
   speed: { label: 'Speed', aria: 'Playback speed', slow: 'Slow', fast: 'Fast' },
 } as const;
 
+/** Headings for the example picker, in order. Keys are the `group` field of each example's frontmatter. */
+export const exampleGroups = {
+  basics: 'Basics',
+  promises: 'Promises and async/await',
+  rendering: 'Long tasks and rendering',
+  queues: 'nextTick, promises and timers',
+  phases: 'Event loop phases',
+  io: 'Thread pool and starvation',
+} as const;
+export type ExampleGroup = keyof typeof exampleGroups;
+
 export const editor = {
   aria: 'Code editor',
   /** Shown while the editor is focused (keyboard trap escape, WCAG 2.1.2). */

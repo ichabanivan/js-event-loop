@@ -1,7 +1,8 @@
 ---
-title: 'Book: example 1-5 (event-loop-phases.js)'
+title: 'Book: one script across all phases'
 slug: book-1-5
-order: 1
+order: 3
+group: phases
 realNodeCheck: true
 summary: 'Callbacks from main, nextTick, promises, the check phase and an fs.readFile callback interleave across loop phases, and the I/O callback''s position depends on how fast the file read finishes.'
 expected:

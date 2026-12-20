@@ -1,7 +1,8 @@
 ---
 title: 'The libuv thread pool (4 threads)'
 slug: thread-pool
-order: 6
+order: 7
+group: io
 realNodeCheck: false
 summary: 'Five pbkdf2 calls share a 4-thread pool, so the fifth waits for a free thread and finishes later.'
 ---

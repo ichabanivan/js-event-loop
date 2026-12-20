@@ -1,7 +1,8 @@
 ---
 title: 'requestAnimationFrame and rendering'
 slug: raf-and-rendering
-order: 6
+order: 14
+group: rendering
 realNodeCheck: false
 summary: 'requestAnimationFrame callbacks run right before a frame is painted, and microtasks queued inside them run before the paint.'
 ---

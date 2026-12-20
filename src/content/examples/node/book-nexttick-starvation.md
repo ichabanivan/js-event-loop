@@ -1,7 +1,8 @@
 ---
 title: 'Book: starving the loop with nextTick'
 slug: book-nexttick-starvation
-order: 7
+order: 9
+group: io
 realNodeCheck: false
 summary: 'A recursive process.nextTick never lets the nextTick queue empty, so the event loop never moves on and the interval never fires.'
 expected: []

@@ -1,7 +1,8 @@
 ---
 title: 'All phases: pending and close'
 slug: pending-and-close
-order: 9
+order: 6
+group: phases
 realNodeCheck: false
 summary: 'A refused TCP connection, a timer, a setImmediate and a file read put callbacks into every phase, including pending callbacks and close callbacks.'
 ---

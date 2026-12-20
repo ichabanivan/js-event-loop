@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { toolbar as t } from '../../data/ui.ts';
+import { exampleGroups, toolbar as t, type ExampleGroup } from '../../data/ui.ts';
 import { PLAYBACK, type Example, type Simulation } from './useSimulation.ts';
 
 type Copy = { label: string; title: string; aria: string };
@@ -66,6 +66,15 @@ export function Transport({ sim, className = '' }: { sim: Simulation; className?
 
 const fieldLabel = 'font-mono text-label text-muted uppercase';
 
+/** Examples arrive sorted by `order`; consecutive ones with the same group share an optgroup. */
+const groupBy = (examples: readonly Example[]) =>
+  examples.reduce<Array<[ExampleGroup, Example[]]>>((acc, e) => {
+    const last = acc.at(-1);
+    if (last?.[0] === e.group) last[1].push(e);
+    else acc.push([e.group, [e]]);
+    return acc;
+  }, []);
+
 export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly Example[] }) {
   const total = sim.trace.length;
   const none = !total || sim.editing;
@@ -79,10 +88,14 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
           onChange={(e) => sim.selectExample(e.target.value)}
           aria-label={t.example.aria}
         >
-          {examples.map((e) => (
-            <option key={e.slug} value={e.slug}>
-              {e.title}
-            </option>
+          {groupBy(examples).map(([group, items]) => (
+            <optgroup key={group} label={exampleGroups[group]}>
+              {items.map((e) => (
+                <option key={e.slug} value={e.slug}>
+                  {e.title}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
       </label>

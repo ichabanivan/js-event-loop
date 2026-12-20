@@ -1,7 +1,8 @@
 ---
 title: 'Promise chains and nested microtasks'
 slug: promise-chains
-order: 4
+order: 6
+group: promises
 realNodeCheck: true
 summary: 'A microtask queued from inside a then callback joins the same microtask queue and runs before the next link of the chain and before any timer.'
 expected:

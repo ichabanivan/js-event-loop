@@ -31,6 +31,7 @@ const examples = (await getCollection(collection))
   .sort((a, b) => a.data.order - b.data.order)
   .map(({ id, data, body }) => ({
     slug: data.slug,
+    group: data.group,
     title: data.title,
     summary: data.summary,
     code: extractCode(id, body),

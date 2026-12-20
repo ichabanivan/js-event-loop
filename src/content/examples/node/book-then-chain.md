@@ -1,7 +1,8 @@
 ---
 title: 'Book: the same with .then()'
 slug: book-then-chain
-order: 3
+order: 5
+group: phases
 realNodeCheck: true
 summary: 'The previous example rewritten with explicit .then() callbacks prints the same order, which shows what await does under the hood.'
 expected:

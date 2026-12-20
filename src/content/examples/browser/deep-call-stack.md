@@ -1,7 +1,8 @@
 ---
 title: 'A deep call stack'
 slug: deep-call-stack
-order: 10
+order: 2
+group: basics
 realNodeCheck: true
 summary: 'Each call pushes a frame; the stack unwinds in reverse order before anything else can run.'
 expected:
