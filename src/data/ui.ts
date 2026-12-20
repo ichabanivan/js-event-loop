@@ -64,7 +64,7 @@ export const panels = {
   },
   libuv: {
     title: 'libuv',
-    subtitle: 'Runs in parallel with JS',
+    subtitle: 'The thread pool and the OS work in parallel with JS',
     timersAndSockets: 'Timers (libuv heap) and sockets (OS)',
     threadPool: 'Thread pool (fs, crypto, dns.lookup, zlib)',
     threadPoolSized: (size: number) =>

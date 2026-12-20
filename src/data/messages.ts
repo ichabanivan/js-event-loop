@@ -96,7 +96,7 @@ export const promises = {
   settled: (fulfilled: boolean, handlers: number) =>
     `The promise is ${fulfilled ? 'fulfilled' : 'rejected'} → ${handlers} ${handlers === 1 ? 'handler goes' : 'handlers go'} to the microtask queue`,
   thenable:
-    'The promise was resolved with another promise (a thenable) → the spec adds an extra microtask to unwrap it',
+    'The promise was resolved with another promise (a thenable) → the spec adds two extra microtasks to unwrap it',
   await: (fn: string) =>
     `await → ${fn} pauses and leaves the call stack. Its continuation becomes a microtask once the awaited value is ready`,
 } as const;
@@ -131,7 +131,8 @@ export const network = {
   connRefused:
     'Connection refused (ECONNREFUSED) → on some systems the OS reports this error late, so its callback is deferred to the pending callbacks phase',
   socketClose: "The socket closes → its 'close' handlers go to the close callbacks phase",
-  netConnect: 'net.connect: the OS starts a TCP connection (a non-blocking socket, no thread pool)',
+  netConnect:
+    'net.connect: the OS opens a non-blocking TCP socket; the connection itself uses no thread pool. (Real Node.js first resolves a host name such as localhost with dns.lookup in the thread pool; the simulator skips that step.)',
 } as const;
 
 export const threadPool = {

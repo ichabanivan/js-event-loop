@@ -204,3 +204,14 @@ describe('bug fixes', () => {
     assert.equal(r.ok, false);
   });
 });
+
+describe('spec details checked against real Node', () => {
+  test('resolving with a native promise costs two extra microtask ticks', () => {
+    const code = [
+      'const p = Promise.resolve();',
+      "new Promise((r) => r(p)).then(() => console.log('unwrapped'));",
+      "p.then(() => console.log('a')).then(() => console.log('b')).then(() => console.log('c'));",
+    ].join('\n');
+    assert.deepEqual(lastConsole(run(code, 'node')), realNode(code));
+  });
+});

@@ -10,7 +10,7 @@ expected: []
 
 ```js
 // "Never break up work using process.nextTick()"
-// The nextTick queue never empties, so the loop gets stuck in one phase.
+// The nextTick queue never empties, so the event loop never even reaches the timers phase.
 setInterval(() => console.log('hi'), 10);
 
 const nt_recursive = () => process.nextTick(nt_recursive);

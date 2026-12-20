@@ -4,7 +4,7 @@ slug: promise-reject-catch
 order: 5
 group: promises
 realNodeCheck: true
-summary: 'then and catch handlers are both microtasks; they run in the order their promises settle.'
+summary: 'then and catch handlers are both microtasks; they run in the order they are queued.'
 expected:
   - "sync"
   - "then: ok"

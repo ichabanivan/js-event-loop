@@ -58,11 +58,11 @@ export const nodeRules = {
   rules: [
     {
       title: 'The whole module runs first.',
-      body: 'Then the nextTick queue, then the promise queue, and only then does the event loop start. ES modules differ: there the order of nextTick and promise callbacks after the main code can change.',
+      body: 'Then the nextTick queue, then the promise queue, and only then does the event loop start. ES modules differ: the main code itself runs inside a promise job, so its promise callbacks run before its nextTick callbacks.',
     },
     {
       title: 'Phases go in a circle.',
-      body: 'timers → pending callbacks → idle, prepare → poll → check → close callbacks. Each phase has its own FIFO queue: it runs its callbacks, then moves on to the next phase.',
+      body: 'timers → pending callbacks → idle, prepare → poll → check → close callbacks. Each phase has its own queue (timers are ordered by expiry time): it runs its callbacks, then moves on to the next phase.',
     },
     {
       title: 'After every callback (Node.js ≥ 11),',
