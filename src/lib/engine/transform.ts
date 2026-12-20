@@ -8,11 +8,17 @@ const P = '(^|[^\\w$.])';
 type Replacer = (line: number) => (match: string, ...groups: string[]) => string;
 const TAGS: readonly (readonly [RegExp, Replacer])[] = [
   [
-    new RegExp(P + '(setTimeout|setInterval|setImmediate|queueMicrotask|requestAnimationFrame|fetch|blockFor)\\s*\\(', 'g'),
+    new RegExp(
+      P + '(setTimeout|setInterval|setImmediate|queueMicrotask|requestAnimationFrame|fetch|blockFor)\\s*\\(',
+      'g',
+    ),
     (L) => (_m, pre, n) => `${pre}__api.${n}(${L},`,
   ],
   [new RegExp(P + 'process\\.nextTick\\s*\\(', 'g'), (L) => (_m, pre) => `${pre}__api.nextTick(${L},`],
-  [new RegExp(P + 'console\\.(log|info|warn|error)\\s*\\(', 'g'), (L) => (_m, pre) => `${pre}__api.log(${L},`],
+  [
+    new RegExp(P + 'console\\.(log|info|warn|error)\\s*\\(', 'g'),
+    (L) => (_m, pre) => `${pre}__api.log(${L},`,
+  ],
   [new RegExp(P + 'fs\\.readFile\\s*\\(', 'g'), (L) => (_m, pre) => `${pre}__api.readFile(${L},`],
   [new RegExp(P + 'crypto\\.pbkdf2\\s*\\(', 'g'), (L) => (_m, pre) => `${pre}__api.pbkdf2(${L},`],
   [/\.(then|catch|finally)\s*\(/g, (L) => (_m, n) => `.${n}_(${L},`],
@@ -106,7 +112,13 @@ export function transform(src: string): string {
   const FN = /\b(async\s+)?function\s*([A-Za-z_$][\w$]*)?\s*\(([^()]*)\)\s*\{/g;
   const AARROW = /\basync\s*(\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>\s*\{/g;
   for (const m of code.matchAll(FN)) {
-    heads.push({ i: m.index, len: m[0].length, type: m[1] ? 'afn' : 'fn', name: m[2] ?? '', params: m[3] ?? '' });
+    heads.push({
+      i: m.index,
+      len: m[0].length,
+      type: m[1] ? 'afn' : 'fn',
+      name: m[2] ?? '',
+      params: m[3] ?? '',
+    });
   }
   for (const m of code.matchAll(AARROW)) {
     heads.push({ i: m.index, len: m[0].length, type: 'aarrow', name: '', params: m[1] ?? '' });
@@ -119,12 +131,16 @@ export function transform(src: string): string {
     if (close < 0) throw new SyntaxError(errors.missingBrace);
     const L = code.slice(0, h.i).split('\n').length;
     const body = code.slice(open + 1, close);
-    const label = JSON.stringify(h.name ? h.name + '()' : h.type === 'aarrow' ? 'async () => {…}' : 'function () {…}');
+    const label = JSON.stringify(
+      h.name ? h.name + '()' : h.type === 'aarrow' ? 'async () => {…}' : 'function () {…}',
+    );
     let rep: string;
-    if (h.type === 'fn') rep = `function ${h.name}(${h.params}){__enter(${label},${L});try{${body}}finally{__exit()}}`;
+    if (h.type === 'fn')
+      rep = `function ${h.name}(${h.params}){__enter(${label},${L});try{${body}}finally{__exit()}}`;
     else if (h.type === 'afn')
       rep = `function ${h.name}(${h.params}){__enter(${label},${L});try{return __async(function*(){${body}}.bind(this),${label},${L})}finally{__exit()}}`;
-    else rep = `${h.params[0] === '(' ? h.params : '(' + h.params + ')'}=>__async(function*(){${body}}.bind(this),${label},${L})`;
+    else
+      rep = `${h.params[0] === '(' ? h.params : '(' + h.params + ')'}=>__async(function*(){${body}}.bind(this),${label},${L})`;
     code = code.slice(0, h.i) + rep + code.slice(close + 1);
   }
   return mapCode(code, (seg) => seg.replace(/\bawait\b/g, 'yield'));

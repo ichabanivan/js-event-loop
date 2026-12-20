@@ -30,10 +30,13 @@ export const frames = {
 } as const;
 
 export const program = {
-  startNode: 'Node.js runs the module: all synchronous code runs on the call stack BEFORE the event loop starts',
-  startBrowser: 'The browser runs the script: the global code is the first task (macrotask) on the call stack',
+  startNode:
+    'Node.js runs the module: all synchronous code runs on the call stack BEFORE the event loop starts',
+  startBrowser:
+    'The browser runs the script: the global code is the first task (macrotask) on the call stack',
   syncDone: 'The synchronous code is done → the call stack is empty',
-  loopStart: 'The event loop starts. Phase order: timers → pending callbacks → (idle, prepare) → poll → check → close callbacks',
+  loopStart:
+    'The event loop starts. Phase order: timers → pending callbacks → (idle, prepare) → poll → check → close callbacks',
   /** Prefix for a compile error in user code. */
   codeError: (message: string) => `Error in your code: ${message}`,
 } as const;
@@ -63,10 +66,12 @@ export const microtasks = {
   // node
   drainNode:
     'The callback is done → Node drains the microtasks: first the WHOLE nextTick queue, then the WHOLE promise queue',
-  runNextTick: (label: string) => `process.nextTick: "${label}" → onto the call stack (nextTick callbacks go first)`,
+  runNextTick: (label: string) =>
+    `process.nextTick: "${label}" → onto the call stack (nextTick callbacks go first)`,
   runPromise: (label: string) => `Promise microtask: "${label}" → onto the call stack`,
   // both
-  queueMicrotask: 'queueMicrotask → the callback goes straight to the microtask queue (the same queue promises use)',
+  queueMicrotask:
+    'queueMicrotask → the callback goes straight to the microtask queue (the same queue promises use)',
   /** `insidePromise` = called from a promise callback while the promise queue is draining. */
   nextTickQueued: (insidePromise: boolean) =>
     insidePromise
@@ -102,14 +107,17 @@ export const timers = {
   /** `requested` is the raw delay argument as written (undefined = omitted). */
   registeredNode: (api: string, ms: number, requested: unknown) => {
     const coerced = Number(requested) !== ms;
-    const note = coerced ? ` (Node turns ${requested === undefined ? 'an empty delay' : String(requested)} into ${ms} ms)` : '';
+    const note = coerced
+      ? ` (Node turns ${requested === undefined ? 'an empty delay' : String(requested)} into ${ms} ms)`
+      : '';
     return `${api}: the timer is registered in libuv for ${ms} ms${note}. The callback runs in the timers phase, no sooner than ${ms} ms from now`;
   },
   /** `clampedByNesting` must be true only when the HTML nesting clamp raised the delay to 4 ms. */
   registeredBrowser: (api: string, ms: number, clampedByNesting: boolean) =>
     `${api}: the browser starts a timer in Web APIs for ${ms} ms${clampedByNesting ? ' (nesting level > 5 → at least 4 ms)' : ''}. This is a minimum delay: when it expires, the callback only joins the task queue`,
   expiredNode: (ms: number) => `The ${ms} ms timer expired → its callback waits in the timers phase queue`,
-  expiredBrowser: (ms: number) => `The ${ms} ms timer expired → Web APIs put its callback in the task queue (macrotasks)`,
+  expiredBrowser: (ms: number) =>
+    `The ${ms} ms timer expired → Web APIs put its callback in the task queue (macrotasks)`,
 } as const;
 
 export const network = {
@@ -144,7 +152,8 @@ export const threadPool = {
 export const browserLoop = {
   task: (label: string) =>
     `The call stack is empty and there are no microtasks → the event loop takes ONE task from the task queue: "${label}"`,
-  idle: (until: number) => `The queues and the call stack are empty. The event loop idles until t = ${until} ms`,
+  idle: (until: number) =>
+    `The queues and the call stack are empty. The event loop idles until t = ${until} ms`,
   done: 'Done: the call stack, Web APIs and every queue are empty',
 } as const;
 
@@ -161,7 +170,8 @@ export const render = {
 export const blocking = {
   start: (ms: number) =>
     `Heavy synchronous work for ${ms} ms. The call stack is busy → the event loop is blocked, and no callback can run`,
-  end: (ms: number) => `${ms} ms passed and the work is done. Everything that became ready meanwhile waits in the queues`,
+  end: (ms: number) =>
+    `${ms} ms passed and the work is done. Everything that became ready meanwhile waits in the queues`,
 } as const;
 
 /** What each Node.js phase does (phase names as in the Node.js docs). */
@@ -191,7 +201,8 @@ export const nodeLoop = {
       : 'setImmediate → the callback goes to the check phase queue (it runs right after the poll phase)',
   enterPhase: (iteration: number, phase: PhaseName, queued: number) =>
     `Iteration ${iteration}, ${PHASE_NAMES[phase]} phase: ${PHASE_INFO[phase]}. ${queued ? `Queued: ${queued}` : 'The queue is empty → moving on'}`,
-  runInPhase: (phase: PhaseName, label: string) => `${PHASE_NAMES[phase]} phase: "${label}" → onto the call stack`,
+  runInPhase: (phase: PhaseName, label: string) =>
+    `${PHASE_NAMES[phase]} phase: "${label}" → onto the call stack`,
   pollWaitIo: (until: number) =>
     `poll: no callbacks and no pending setImmediate → the event loop blocks in poll and waits for I/O to finish (until t = ${until} ms)`,
   pollWaitTimer: (until: number) =>

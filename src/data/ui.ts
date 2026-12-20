@@ -40,7 +40,11 @@ export const panels = {
   },
   console: { title: 'Console', empty: 'Nothing logged yet' },
   explain: { aria: 'Step explanation' },
-  callStack: { title: 'Call stack', subtitle: 'One thread, one thing at a time', empty: 'The call stack is empty' },
+  callStack: {
+    title: 'Call stack',
+    subtitle: 'One thread, one thing at a time',
+    empty: 'The call stack is empty',
+  },
   webApis: { title: 'Web APIs', subtitle: 'Timers and network run outside the JS thread' },
   microtaskQueue: { title: 'Microtask queue', subtitle: 'then / await / queueMicrotask: ALL of them run' },
   taskQueue: { title: 'Task queue (macrotasks)', subtitle: 'setTimeout, events, network: ONE per loop turn' },
@@ -61,7 +65,8 @@ export const panels = {
     subtitle: 'Runs in parallel with JS',
     timersAndSockets: 'Timers (libuv heap) and sockets (OS)',
     threadPool: 'Thread pool (fs, crypto, dns.lookup, zlib)',
-    threadPoolSized: (size: number) => `Thread pool: ${size} ${size === 1 ? 'thread' : 'threads'} (fs, crypto, dns.lookup, zlib)`,
+    threadPoolSized: (size: number) =>
+      `Thread pool: ${size} ${size === 1 ? 'thread' : 'threads'} (fs, crypto, dns.lookup, zlib)`,
     waiting: 'Waiting for a free thread',
     thread: (n: number) => `thread ${n}`,
     threadBusy: (n: number, info: string) => `thread ${n} · ${info}`,
@@ -85,6 +90,8 @@ export const phases = [
 export const phaseRing = {
   aria: 'Node.js event loop phases',
   iteration: (n: number) => `Iteration ${n}`,
+  centerMain: 'main',
+  centerIteration: 'iteration',
 } as const;
 
 /** Labels for the step kind badge. Keys match the engine's `kind`. */
@@ -138,7 +145,13 @@ export const SIM_DEFAULTS = {
   timeoutMs: 5000,
 } as const;
 
-export type SimTimings = { readFileMs: number; pbkdf2Ms: number; fetchMs: number; nodeIterationMs: number; maxSteps: number };
+export type SimTimings = {
+  readFileMs: number;
+  pbkdf2Ms: number;
+  fetchMs: number;
+  nodeIterationMs: number;
+  maxSteps: number;
+};
 
 export const footnote = {
   /** Inline `code` in backticks, as in rules.ts. */

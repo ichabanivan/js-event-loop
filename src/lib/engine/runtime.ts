@@ -16,8 +16,21 @@ import type {
   StepKind,
 } from './types.ts';
 
-const { frames, program, errors, microtasks, promises, timers, network, threadPool, browserLoop, render, blocking, nodeLoop, stop } =
-  messages;
+const {
+  frames,
+  program,
+  errors,
+  microtasks,
+  promises,
+  timers,
+  network,
+  threadPool,
+  browserLoop,
+  render,
+  blocking,
+  nodeLoop,
+  stop,
+} = messages;
 
 export type Fn = (...args: unknown[]) => unknown;
 export type CompiledFn = (...globals: unknown[]) => unknown;
@@ -122,9 +135,10 @@ export function createRuntime(mode: Mode, T: SimTimings) {
       hl,
       clock: S.clock,
       line: top ? top.line : 0,
-      stack: S.stack.map(
-        (f): StackFrame =>
-          f.sourceId === undefined ? { id: f.id, label: f.label } : { id: f.id, label: f.label, sourceId: f.sourceId },
+      stack: S.stack.map((f): StackFrame =>
+        f.sourceId === undefined
+          ? { id: f.id, label: f.label }
+          : { id: f.id, label: f.label, sourceId: f.sourceId },
       ),
       apis: S.apis.map((a): ApiItem => ({ id: a.id, label: a.label, type: a.type, info: apiInfo(a) })),
       console: S.console.slice(),
@@ -146,7 +160,8 @@ export function createRuntime(mode: Mode, T: SimTimings) {
       pool: {
         size: S.pool.size || 4,
         workers: S.pool.workers.map(
-          (w) => w && { id: w.id, label: w.label, info: threadPool.workerInfo(Math.max(0, w.done - S.clock)) },
+          (w) =>
+            w && { id: w.id, label: w.label, info: threadPool.workerInfo(Math.max(0, w.done - S.clock)) },
         ),
         waiting: vis(S.pool.waiting),
       },
@@ -379,14 +394,23 @@ export function createRuntime(mode: Mode, T: SimTimings) {
       );
     }
   }
-  function userThen(p: SimPromise, line: number, name: string, onF: unknown, onR: unknown, lbl?: string): SimPromise {
+  function userThen(
+    p: SimPromise,
+    line: number,
+    name: string,
+    onF: unknown,
+    onR: unknown,
+    lbl?: string,
+  ): SimPromise {
     at(line);
     const h = name === 'catch' ? onR : onF;
     const label = lbl ?? `${name}: ${h ? pretty(h) : promises.noHandler}`;
     push(lbl ? `.${lbl.replace(': ', '(')})` : `.${name}(${h ? pretty(h) : ''})`, line);
     const d = p._then(onF, onR, label, line);
     snap(
-      p._state === 'pending' ? promises.registerPending(name) : promises.registerSettled(name, p._state === 'fulfilled'),
+      p._state === 'pending'
+        ? promises.registerPending(name)
+        : promises.registerSettled(name, p._state === 'fulfilled'),
       'micro',
       microRegion,
     );
@@ -457,7 +481,8 @@ export function createRuntime(mode: Mode, T: SimTimings) {
       line: r.line,
       handler,
       fn: () => {
-        if (!handler) return state === 'fulfilled' ? resolveP(r.derived, value) : settle(r.derived, 'rejected', value);
+        if (!handler)
+          return state === 'fulfilled' ? resolveP(r.derived, value) : settle(r.derived, 'rejected', value);
         let res: unknown;
         try {
           res = handler(value);
@@ -527,7 +552,11 @@ export function createRuntime(mode: Mode, T: SimTimings) {
     };
     S.apis.push(t);
     push(`${name}(${pretty(fn)}, ${delay === undefined ? '' : String(delay)})`, line);
-    snap(isNode ? timers.registeredNode(name, d, delay) : timers.registeredBrowser(name, d, clamped), 'macro', 'apis');
+    snap(
+      isNode ? timers.registeredNode(name, d, delay) : timers.registeredBrowser(name, d, clamped),
+      'macro',
+      'apis',
+    );
     pop();
     return t.id;
   }
@@ -571,7 +600,14 @@ export function createRuntime(mode: Mode, T: SimTimings) {
     pop();
     return p;
   }
-  function poolSubmit(line: number, label: string, apiName: string, dur: number, cb: unknown, args: unknown[]): void {
+  function poolSubmit(
+    line: number,
+    label: string,
+    apiName: string,
+    dur: number,
+    cb: unknown,
+    args: unknown[],
+  ): void {
     at(line);
     if (!S.pool.size) {
       // libuv reads UV_THREADPOOL_SIZE once, at first use
@@ -594,7 +630,9 @@ export function createRuntime(mode: Mode, T: SimTimings) {
     } else S.pool.waiting.push(job);
     push(label, line);
     snap(
-      free >= 0 ? threadPool.submitted(label, free + 1, S.pool.size, dur) : threadPool.allBusy(label, S.pool.size),
+      free >= 0
+        ? threadPool.submitted(label, free + 1, S.pool.size, dur)
+        : threadPool.allBusy(label, S.pool.size),
       'io',
       'pool',
     );
@@ -631,7 +669,12 @@ export function createRuntime(mode: Mode, T: SimTimings) {
       );
     }
     if (a.type === 'fetch') {
-      (isNode ? S.q.poll : S.tasks).push({ id: a.id, label: network.fetchResponseLabel(a.url), fn: a.done, line: a.line });
+      (isNode ? S.q.poll : S.tasks).push({
+        id: a.id,
+        label: network.fetchResponseLabel(a.url),
+        fn: a.done,
+        line: a.line,
+      });
       return snap(network.fetchResponse(isNode), 'io', isNode ? 'poll' : 'tasks');
     }
     a.fail();
@@ -652,7 +695,12 @@ export function createRuntime(mode: Mode, T: SimTimings) {
     const handlers: Record<string, Fn[]> = { error: [], close: [], connect: [] };
     let closed = false;
     const closeJobs = (line: number): Job[] =>
-      (handlers['close'] ?? []).map((cb) => ({ id: nextId(), label: `'close': ${pretty(cb)}`, fn: cb, line }));
+      (handlers['close'] ?? []).map((cb) => ({
+        id: nextId(),
+        label: `'close': ${pretty(cb)}`,
+        fn: cb,
+        line,
+      }));
     const sock: Sock = {
       on(ev, cb) {
         (handlers[ev] ??= []).push(cb);
@@ -685,9 +733,17 @@ export function createRuntime(mode: Mode, T: SimTimings) {
       due: S.clock + 2,
       line: curLine(),
       fail() {
-        const err = Object.assign(new Error(`connect ECONNREFUSED 127.0.0.1:${String(port)}`), { code: 'ECONNREFUSED' });
+        const err = Object.assign(new Error(`connect ECONNREFUSED 127.0.0.1:${String(port)}`), {
+          code: 'ECONNREFUSED',
+        });
         for (const cb of handlers['error'] ?? []) {
-          S.q.pending.push({ id: nextId(), label: `'error': ${pretty(cb)}`, fn: cb, args: [err], line: op.line });
+          S.q.pending.push({
+            id: nextId(),
+            label: `'error': ${pretty(cb)}`,
+            fn: cb,
+            args: [err],
+            line: op.line,
+          });
         }
         closed = true;
         // real Node emits 'error' first, then 'close': close handlers wait until the pending phase ran
@@ -777,14 +833,22 @@ export function createRuntime(mode: Mode, T: SimTimings) {
     fetch: (line, url) => fetchSim(line, url),
     readFile: isNode
       ? (line, path, opts, cb) => {
-          poolSubmit(line, `fs.readFile(${fmt(path)})`, 'fs.readFile', T.readFileMs, typeof opts === 'function' ? opts : cb, [
-            null,
-            threadPool.fileContents(String(path)),
-          ]);
+          poolSubmit(
+            line,
+            `fs.readFile(${fmt(path)})`,
+            'fs.readFile',
+            T.readFileMs,
+            typeof opts === 'function' ? opts : cb,
+            [null, threadPool.fileContents(String(path))],
+          );
         }
       : nodeOnly('fs'),
     pbkdf2: isNode
-      ? (line, ...a) => poolSubmit(line, `crypto.pbkdf2(#${++S.hashN})`, 'crypto.pbkdf2', T.pbkdf2Ms, a[5], [null, 'derivedKey'])
+      ? (line, ...a) =>
+          poolSubmit(line, `crypto.pbkdf2(#${++S.hashN})`, 'crypto.pbkdf2', T.pbkdf2Ms, a[5], [
+            null,
+            'derivedKey',
+          ])
       : nodeOnly('crypto'),
     blockFor(line, ms) {
       const n = Number(ms);
@@ -837,7 +901,9 @@ export function createRuntime(mode: Mode, T: SimTimings) {
               readFile: curApi('readFile'),
               promises: {
                 readFile: (p: unknown) =>
-                  new SimPromise((r: Fn, j: Fn) => api.readFile(curLine(), p, (e: unknown, d: unknown) => (e ? j(e) : r(d)))),
+                  new SimPromise((r: Fn, j: Fn) =>
+                    api.readFile(curLine(), p, (e: unknown, d: unknown) => (e ? j(e) : r(d))),
+                  ),
               },
             },
             crypto: { pbkdf2: curApi('pbkdf2') },

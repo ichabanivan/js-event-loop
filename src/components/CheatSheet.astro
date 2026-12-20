@@ -36,7 +36,7 @@ const headingId = `${id}-title`;
     {title}
   </Heading>
 
-  <ol class="grid gap-px border border-line bg-line md:grid-cols-2">
+  <ol class="grid gap-px border border-line bg-line md:grid-cols-2 md:[&>li:last-child:nth-child(odd)]:col-span-2">
     {rules.map((rule, i) => (
       <li class="flex gap-4 bg-surface p-5 sm:p-6">
         <span class="pt-1 font-mono text-label text-accent" aria-hidden="true">

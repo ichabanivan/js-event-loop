@@ -16,7 +16,9 @@ export function runSimulation(code: string, mode: Mode): Promise<SimResult> {
       DEFAULT_TIMINGS.timeoutMs,
     );
     worker.addEventListener('message', (e: MessageEvent<SimResult>) => finish(e.data));
-    worker.addEventListener('error', (e) => finish({ ok: false, error: messages.program.codeError(e.message) }));
+    worker.addEventListener('error', (e) =>
+      finish({ ok: false, error: messages.program.codeError(e.message) }),
+    );
     worker.postMessage({ code, mode });
   });
 }

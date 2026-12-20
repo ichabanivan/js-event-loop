@@ -8,16 +8,7 @@ export type StepKind = 'sync' | 'micro' | 'macro' | 'io' | 'render' | 'phase' | 
 
 /** Region the step is about; the UI highlights it. */
 export type Region =
-  | 'stack'
-  | 'console'
-  | 'apis'
-  | 'tasks'
-  | 'micro'
-  | 'raf'
-  | 'nextTick'
-  | 'promise'
-  | 'pool'
-  | PhaseName;
+  'stack' | 'console' | 'apis' | 'tasks' | 'micro' | 'raf' | 'nextTick' | 'promise' | 'pool' | PhaseName;
 
 export type PhaseName = 'timers' | 'pending' | 'poll' | 'check' | 'close';
 
@@ -87,5 +78,4 @@ export interface SimTimings {
 }
 
 export type SimResult =
-  | { readonly ok: true; readonly trace: readonly Snapshot[] }
-  | { readonly ok: false; readonly error: string };
+  { readonly ok: true; readonly trace: readonly Snapshot[] } | { readonly ok: false; readonly error: string };

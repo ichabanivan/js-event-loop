@@ -109,6 +109,7 @@
   --duration-slow: 700ms;
 
   --container-page: 76rem;
+  --container-wide: 100rem;
 }
 
 @layer base {
