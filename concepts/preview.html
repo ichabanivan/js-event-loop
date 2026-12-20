@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept preview — Event Loop Visualizer</title>
+<!-- shortcut: Google Fonts CDN for the mockup only; the real build self-hosts @fontsource-variable -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Space+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..600&family=IBM+Plex+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #e9e9ee; color: #111; }
+  [data-theme="dark"] body { background: #050507; color: #eee; }
+  .bar { position: sticky; top: 0; z-index: 10; display: flex; gap: 12px; align-items: center; padding: 12px 24px; background: rgba(255,255,255,.85); backdrop-filter: blur(8px); border-bottom: 1px solid #ccc; }
+  [data-theme="dark"] .bar { background: rgba(10,10,14,.85); border-color: #333; }
+  .bar b { margin-right: auto; }
+  .bar a { color: inherit; }
+  .bar button { font: inherit; padding: 6px 14px; border-radius: 999px; border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; }
+  .concept { margin: 32px auto; max-width: 1240px; border-radius: 6px; overflow: hidden; box-shadow: 0 20px 60px -30px rgba(0,0,0,.5); }
+  .label { max-width: 1240px; margin: 48px auto -16px; padding: 0 4px; display: flex; justify-content: space-between; gap: 16px; }
+  .label h2 { margin: 0; font-size: 22px; }
+  .label p { margin: 0; opacity: .7; max-width: 640px; }
+
+  /* shared mock layout */
+  .hero { padding: 72px 56px 48px; }
+  .hero h1 { margin: 0 0 12px; letter-spacing: -.03em; line-height: 1; }
+  .hero p { margin: 0 0 28px; max-width: 520px; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .viz { display: grid; grid-template-columns: 1.1fr .8fr 1.4fr; gap: 1px; border-top: 1px solid var(--line); background: var(--line); }
+  .viz > div { background: var(--surface); padding: 18px; min-height: 300px; position: relative; }
+  .tag { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 12px; }
+  pre { margin: 0; font: 13px/1.7 var(--mono); color: var(--ink); }
+  pre .cur { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 3px 0 var(--accent); display: block; margin: 0 -18px; padding: 0 18px; }
+  .chip { display: inline-block; font: 12px var(--mono); padding: 6px 10px; border: 1px solid var(--c, var(--accent)); color: var(--ink); background: color-mix(in srgb, var(--c, var(--accent)) 12%, var(--surface)); }
+  .box { border: 1px solid var(--line); padding: 10px; min-height: 52px; margin-bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .box small { width: 100%; font: 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .stack { display: flex; flex-direction: column-reverse; gap: 6px; }
+  .explain { border-left: 3px solid var(--accent); padding: 8px 12px; margin-bottom: 14px; color: var(--ink); font-size: 14px; }
+  .step { font: 600 14px var(--sans); padding: 10px 18px; background: var(--accent); color: var(--on-accent); border: 0; cursor: pointer; }
+  .ghost { font: 500 14px var(--sans); padding: 10px 18px; background: none; color: var(--ink); border: 1px solid var(--line); cursor: pointer; }
+  @media (max-width: 860px) { .viz { grid-template-columns: 1fr; } .hero { padding: 48px 24px 32px; } }
+
+  /* ---------- 1. Instrument ---------- */
+  .c1 { --bg:#F6F8FF; --surface:#FFFFFF; --ink:#12182E; --muted:#4A5270; --line:#D5DAEE; --accent:#1E3FD8; --on-accent:#fff;
+        --sans:'Geist', system-ui, sans-serif; --mono:'Geist Mono', ui-monospace, monospace; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  [data-theme="dark"] .c1 { --bg:#0B0F1E; --surface:#121831; --ink:#E8ECFA; --muted:#9AA3C4; --line:#252D4D; --accent:#7B93FF; --on-accent:#0B0F1E; }
+  .c1 .hero h1 { font-size: clamp(44px, 7vw, 92px); font-weight: 600; }
+  .c1 .hero h1 em { font-style: normal; color: var(--accent); }
+  .c1 .num { font: 12px var(--mono); color: var(--accent); }
+  .c1 .courier-track { position: absolute; inset: 0; pointer-events: none; }
+  .c1 .courier { position: absolute; left: 0; top: 0; --c: var(--accent); offset-path: path('M 60 250 C 300 40, 620 40, 820 140 S 760 330, 470 300 S 150 300, 60 250'); animation: courier 6s cubic-bezier(.65,0,.35,1) infinite; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .c1 .trail { position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); offset-path: inherit; }
+  @keyframes courier { 0% { offset-distance: 0%; } 25% { offset-distance: 30%; } 40% { offset-distance: 30%; } 65% { offset-distance: 70%; } 80% { offset-distance: 70%; } 100% { offset-distance: 100%; } }
+
+  /* ---------- 2. Orbit ---------- */
+  .c2 { --bg:#FBF7F0; --surface:#FFFFFF; --ink:#1B1724; --muted:#5E5670; --line:#E8E0D2; --accent:#5B3DF5; --on-accent:#fff;
+        --sans:'Space Grotesk', system-ui, sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  [data-theme="dark"] .c2 { --bg:#0E0B16; --surface:#17121F; --ink:#F1ECF8; --muted:#A79FB8; --line:#2A2236; --accent:#9C88FF; --on-accent:#0E0B16; }
+  .c2 .hero { display: grid; grid-template-columns: 1fr 360px; align-items: center; gap: 32px; }
+  .c2 .hero h1 { font-size: clamp(40px, 6vw, 76px); font-weight: 700; }
+  .c2 .step, .c2 .ghost, .c2 .chip, .c2 .box { border-radius: 14px; }
+  .c2 .ring { width: 340px; height: 340px; position: relative; }
+  .c2 .ring svg { width: 100%; height: 100%; }
+  .c2 .needle { position: absolute; left: 50%; top: 50%; width: 4px; height: 150px; margin-left: -2px; background: var(--ink); border-radius: 4px; transform-origin: 50% 0; animation: needle 7s cubic-bezier(.34,1.56,.64,1) infinite; }
+  .c2 .hub { position: absolute; inset: 120px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); display: grid; place-items: center; text-align: center; font: 12px var(--mono); color: var(--muted); }
+  .c2 .hub b { display: block; font: 600 22px var(--sans); color: var(--ink); }
+  @keyframes needle { 0%,12% { transform: rotate(180deg); } 16%,28% { transform: rotate(240deg); } 32%,44% { transform: rotate(300deg); } 48%,60% { transform: rotate(360deg); } 64%,76% { transform: rotate(420deg); } 80%,100% { transform: rotate(480deg); } }
+  @media (max-width: 860px) { .c2 .hero { grid-template-columns: 1fr; } }
+
+  /* ---------- 3. Timeline ---------- */
+  .c3 { --bg:#FFFFFF; --surface:#FFFFFF; --ink:#111111; --muted:#5C5C5C; --line:#E6E6E6; --accent:#E8541C; --on-accent:#fff;
+        --sans:'IBM Plex Sans', system-ui, sans-serif; --mono:'IBM Plex Mono', ui-monospace, monospace; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  [data-theme="dark"] .c3 { --bg:#111111; --surface:#161616; --ink:#F2F2F2; --muted:#A3A3A3; --line:#2A2A2A; --accent:#FF7A45; --on-accent:#111; }
+  .c3 .hero h1 { font-size: clamp(40px, 6vw, 80px); font-weight: 600; letter-spacing: -.04em; }
+  .c3 .timeline { border-top: 1px solid var(--line); padding: 16px 56px 24px; position: relative; }
+  .c3 .lane { display: grid; grid-template-columns: 110px 1fr; align-items: center; height: 34px; border-bottom: 1px dashed var(--line); font: 12px var(--mono); color: var(--muted); }
+  .c3 .track { position: relative; height: 100%; }
+  .c3 .blk { position: absolute; top: 7px; height: 20px; background: var(--ink); color: var(--bg); font: 11px var(--mono); padding: 2px 6px; overflow: hidden; white-space: nowrap; transform-origin: left; animation: grow 6s linear infinite; }
+  .c3 .blk.hot { background: var(--accent); color: var(--on-accent); }
+  .c3 .cursor { position: absolute; top: 10px; bottom: 18px; left: 166px; width: 2px; background: var(--accent); animation: sweep 6s linear infinite; }
+  .c3 .axis { display: grid; grid-template-columns: 110px 1fr; font: 11px var(--mono); color: var(--muted); padding-top: 6px; }
+  .c3 .axis span { display: flex; justify-content: space-between; }
+  @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(calc(100vw - 420px)); } }
+  @keyframes grow { 0% { transform: scaleX(0); } 40%, 100% { transform: scaleX(1); } }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Concept preview</b>
+  <a href="#c1">1 Instrument</a> <a href="#c2">2 Orbit</a> <a href="#c3">3 Timeline</a>
+  <button id="theme" aria-pressed="false">Dark mode</button>
+</div>
+
+<!-- 1 -->
+<div class="label" id="c1"><h2>1 · Instrument <small style="opacity:.6">(recommended)</small></h2><p>Your reference's language: one cobalt accent, square corners, numbered panels, big sans with tiny mono. Signature: the "courier" chip flying between panels.</p></div>
+<section class="concept c1">
+  <div class="hero">
+    <div class="num">01 — Event Loop Visualizer</div>
+    <h1>The event loop,<br><em>step by step.</em></h1>
+    <p>Write JavaScript, press Step, and watch every callback travel from the call stack to Web APIs, through the queues, and back.</p>
+    <div class="ctas"><button class="step">Open Browser →</button><button class="ghost">Open Node.js →</button></div>
+  </div>
+  <div class="viz">
+    <div><div class="tag"><span><span class="num">01</span> Code</span><span>line 2</span></div>
+<pre>console.log('1: sync');
+<span class="cur">setTimeout(() => log('5'), 0);</span>
+Promise.resolve().then(log3);
+queueMicrotask(log4);
+console.log('2: sync');</pre></div>
+    <div><div class="tag"><span><span class="num">02</span> Call stack</span><span>t = 0 ms</span></div>
+      <div class="explain">setTimeout hands the timer to Web APIs. The callback will only be <b>queued</b> after 0 ms.</div>
+      <div class="stack"><span class="chip" style="--c:#C9A227">script</span><span class="chip" style="--c:#C9A227">setTimeout(…, 0)</span></div></div>
+    <div><div class="tag"><span><span class="num">03</span> Web APIs · Queues</span><span>step 6 / 19</span></div>
+      <div class="box"><small>Web APIs</small><span class="chip" style="--c:#11845B">timer 0 ms</span></div>
+      <div class="box"><small>Microtask queue · runs all</small><span class="chip" style="--c:#7A3FD8">then: log3</span></div>
+      <div class="box"><small>Task queue · one per turn</small></div>
+      <div style="display:flex;gap:8px;margin-top:14px"><button class="step">Step →</button><button class="ghost">◀ Back</button><button class="ghost">Play</button></div>
+      <div class="courier-track"><span class="chip courier">() => log('5')</span></div></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<div class="label" id="c2"><h2>2 · Orbit</h2><p>The loop is the centerpiece. In Node, a needle sweeps the 6 phases; callbacks ride the ring to the hub (the call stack). Rounded, playful, warm paper.</p></div>
+<section class="concept c2">
+  <div class="hero">
+    <div>
+      <h1>Watch the loop<br>go round.</h1>
+      <p>Timers, I/O, setImmediate, close — every Node.js phase on one ring, with nextTick and promises in the middle.</p>
+      <div class="ctas"><button class="step">Open Node.js →</button><button class="ghost">Open Browser →</button></div>
+    </div>
+    <div class="ring">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <g fill="none" stroke-width="14">
+          <path d="M100 8 A92 92 0 0 1 179.7 54" stroke="#14B8A6"/>
+          <path d="M179.7 54 A92 92 0 0 1 179.7 146" stroke="#F59E0B" opacity=".55"/>
+          <path d="M179.7 146 A92 92 0 0 1 100 192" stroke="#94A3B8" opacity=".4"/>
+          <path d="M100 192 A92 92 0 0 1 20.3 146" stroke="#F43F5E"/>
+          <path d="M20.3 146 A92 92 0 0 1 20.3 54" stroke="#8B5CF6"/>
+          <path d="M20.3 54 A92 92 0 0 1 100 8" stroke="#64748B" opacity=".55"/>
+        </g>
+        <g font-family="JetBrains Mono, monospace" font-size="7.5" fill="currentColor">
+          <text x="140" y="20">timers</text><text x="184" y="104">pending</text><text x="140" y="190">idle</text>
+          <text x="38" y="190">poll</text><text x="-2" y="104">check</text><text x="34" y="20">close</text>
+        </g>
+      </svg>
+      <div class="needle"></div>
+      <div class="hub"><div><b>poll</b>iteration 2<br>nextTick · promise</div></div>
+    </div>
+  </div>
+  <div class="viz">
+    <div><div class="tag"><span>Code</span><span>line 8</span></div>
+<pre>setImmediate(() => log(1));
+Promise.resolve().then(() => log(2));
+process.nextTick(() => log(3));
+fs.readFile(__filename, () => {
+  log(4);
+  setTimeout(() => log(5));
+  setImmediate(() => log(6));
+<span class="cur">  process.nextTick(() => log(7));</span>
+});</pre></div>
+    <div><div class="tag"><span>Call stack</span><span>t = 1 ms</span></div>
+      <div class="explain">nextTick runs as soon as this callback finishes — before promises and before the check phase.</div>
+      <div class="stack"><span class="chip" style="--c:#C9A227">readFile callback</span><span class="chip" style="--c:#C9A227">process.nextTick(…)</span></div></div>
+    <div><div class="tag"><span>Queues</span><span>step 24 / 53</span></div>
+      <div class="box"><small>nextTick</small><span class="chip" style="--c:#C0267A">() => log(7)</span></div>
+      <div class="box"><small>check · setImmediate</small><span class="chip" style="--c:#D2600F">() => log(1)</span><span class="chip" style="--c:#D2600F">() => log(6)</span></div>
+      <div class="box"><small>timers</small><span class="chip" style="--c:#11845B">1 ms</span></div>
+      <div style="display:flex;gap:8px;margin-top:14px"><button class="step">Step →</button><button class="ghost">Back</button></div></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<div class="label" id="c3"><h2>3 · Timeline</h2><p>Adds time: a DevTools-like swimlane under the boxes. A cursor sweeps as you step; blocking becomes a long orange bar.</p></div>
+<section class="concept c3">
+  <div class="hero">
+    <h1>Where did the<br>time go?</h1>
+    <p>Every call stack is a block on a time axis. See why setTimeout(fn, 0) waited 500 ms.</p>
+    <div class="ctas"><button class="step">Open Browser →</button><button class="ghost">Open Node.js →</button></div>
+  </div>
+  <div class="timeline">
+    <div class="lane"><span>main thread</span><div class="track"><span class="blk" style="left:0;width:5%">script</span><span class="blk hot" style="left:5%;width:55%">blockFor(500)</span><span class="blk" style="left:61%;width:6%">A</span><span class="blk" style="left:68%;width:6%">D</span><span class="blk" style="left:75%;width:6%">C</span></div></div>
+    <div class="lane"><span>timers</span><div class="track"><span class="blk" style="left:1%;width:2%;opacity:.5">A</span><span class="blk" style="left:2%;width:2%;opacity:.5">D</span><span class="blk" style="left:12%;width:2%;opacity:.5">C 100ms</span></div></div>
+    <div class="lane"><span>task queue</span><div class="track"><span class="blk" style="left:3%;width:58%;opacity:.25">A, D waiting…</span></div></div>
+    <div class="lane"><span>render</span><div class="track"><span class="blk" style="left:62%;width:2%;opacity:.5"> </span><span class="blk" style="left:83%;width:2%;opacity:.5"> </span></div></div>
+    <div class="axis"><span></span><span><i>0 ms</i><i>100</i><i>200</i><i>300</i><i>400</i><i>500</i><i>600</i></span></div>
+    <div class="cursor"></div>
+  </div>
+  <div class="viz">
+    <div><div class="tag"><span>Code</span><span>line 6</span></div>
+<pre>setTimeout(() => log('A'), 0);
+log('B');
+setTimeout(() => log('C'), 100);
+setTimeout(() => log('D'), 0);
+<span class="cur">blockFor(500);</span>
+log('E');</pre></div>
+    <div><div class="tag"><span>Call stack</span><span>t = 500 ms</span></div>
+      <div class="explain">500 ms of synchronous work. The loop is blocked; A, D and C are ready but must wait.</div>
+      <div class="stack"><span class="chip" style="--c:#C9A227">script</span><span class="chip" style="--c:#C9A227">blockFor(500)</span></div></div>
+    <div><div class="tag"><span>Queues</span><span>step 12 / 22</span></div>
+      <div class="box"><small>Task queue</small><span class="chip" style="--c:#D2600F">A</span><span class="chip" style="--c:#D2600F">D</span><span class="chip" style="--c:#D2600F">C</span></div>
+      <div class="box"><small>Microtask queue</small></div>
+      <div style="display:flex;gap:8px;margin-top:14px"><button class="step">Step →</button><button class="ghost">Back</button></div></div>
+  </div>
+</section>
+
+<p style="max-width:1240px;margin:24px auto 48px;opacity:.6;font-size:13px">Static mockups for picking a direction — not the working app. Animations loop on their own here; in the real app they play only when you press Step. Toggle dark mode at the top right.</p>
+
+<script>
+  const btn = document.getElementById('theme');
+  const set = (dark) => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; btn.setAttribute('aria-pressed', dark); btn.textContent = dark ? 'Light mode' : 'Dark mode'; };
+  set(matchMedia('(prefers-color-scheme: dark)').matches);
+  btn.onclick = () => set(document.documentElement.dataset.theme !== 'dark');
+</script>
+</body>
+</html>
