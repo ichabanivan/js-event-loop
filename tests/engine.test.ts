@@ -214,4 +214,19 @@ describe('spec details checked against real Node', () => {
     ].join('\n');
     assert.deepEqual(lastConsole(run(code, 'node')), realNode(code));
   });
+
+  const asyncSyntax: Record<string, string> = {
+    'expression-body async arrow': 'const f = async (x) => x * 2;\nf(2).then(console.log);',
+    'await binds tighter than +':
+      'const g = async () => 1;\nconst f = async (x) => await g() + x;\nf(2).then(console.log);',
+    'bare-parameter async arrow': 'const f = async x => x + 1;\nf(1).then(console.log);',
+    'async class method': 'class A { async m() { await null; return 5; } }\nnew A().m().then(console.log);',
+    'async object method': 'const o = { async m() { await null; return 6; } };\no.m().then(console.log);',
+    'await on a member call':
+      "const o = { p: Promise.resolve('v') };\n(async () => { console.log(await o.p.then((x) => x + '!')); })();",
+    'nested await': 'const id = async (x) => x;\n(async () => { console.log(await id(await id(3))); })();',
+  };
+  for (const [name, code] of Object.entries(asyncSyntax)) {
+    test(name, () => assert.deepEqual(lastConsole(run(code, 'node')), realNode(code)));
+  }
 });

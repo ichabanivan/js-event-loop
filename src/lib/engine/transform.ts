@@ -2,8 +2,8 @@
 // turn async/await into generators. Ported from engine.js.
 import { errors } from '../../data/messages.ts';
 
-// shortcut: regex-based (outside strings/comments only); exotic syntax such as async methods or
-// async arrows with an expression body is not rewritten. Fine for demo snippets.
+// shortcut: regex-based (outside strings/comments only). Handles async functions, arrows (block or
+// expression body) and methods; parameters with nested parentheses (e.g. default calls) are not rewritten.
 const P = '(^|[^\\w$.])';
 type Replacer = (line: number) => (match: string, ...groups: string[]) => string;
 const TAGS: readonly (readonly [RegExp, Replacer])[] = [
@@ -88,10 +88,88 @@ function mapCode(s: string, f: (seg: string, start: number) => string): string {
   return out + f(s.slice(last), last);
 }
 
+/**
+ * End (exclusive) of an arrow's expression body starting at `pos`: the first `,` `;` or newline at depth 0,
+ * or a closing bracket that belongs to the surrounding code.
+ */
+function expressionEnd(s: string, pos: number): number {
+  let depth = 0;
+  for (let i = pos; i < s.length; i++) {
+    const c = s[i]!;
+    if (c === '"' || c === "'") i = skipString(s, i, c);
+    else if (c === '`') i = skipTemplate(s, i);
+    else if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c)) {
+      if (depth === 0) return i;
+      depth--;
+    } else if (depth === 0 && (c === ',' || c === ';' || c === '\n')) return i;
+  }
+  return s.length;
+}
+
+/** `async (x) => expr` → `async (x) => { return expr }`, on the same line, so the block pass handles it. */
+function blockifyAsyncArrows(code: string): string {
+  const EXPR_ARROW = /\basync\s*(\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>\s*(?!\{|\s)/g;
+  const starts = [...code.matchAll(EXPR_ARROW)].map((m) => m.index + m[0].length).reverse();
+  for (const start of starts) {
+    const end = expressionEnd(code, start);
+    code = `${code.slice(0, start)}{return ${code.slice(start, end).trimEnd()}}${code.slice(end)}`;
+  }
+  return code;
+}
+
+/** Index just past the bracket that closes the one at `i` (any of ( [ {), skipping strings. */
+function closeBracket(s: string, i: number): number {
+  let depth = 0;
+  for (; i < s.length; i++) {
+    const c = s[i]!;
+    if (c === '"' || c === "'") i = skipString(s, i, c);
+    else if (c === '`') i = skipTemplate(s, i);
+    else if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c) && --depth === 0) return i + 1;
+  }
+  return s.length;
+}
+
+/** End (exclusive) of `await`'s operand at `pos`: a primary expression plus `.x`, `?.x`, `[…]`, `(…)`, `` `…` ``. */
+function awaitOperandEnd(s: string, pos: number): number {
+  let i = pos;
+  while (/[ \t]/.test(s[i] ?? '')) i++;
+  if (s.startsWith('new ', i)) i += 4;
+  const c = s[i] ?? '';
+  if ('([{'.includes(c)) i = closeBracket(s, i);
+  else if (c === '"' || c === "'") i = skipString(s, i, c) + 1;
+  else if (c === '`') i = skipTemplate(s, i) + 1;
+  else while (/[\w$]/.test(s[i] ?? '')) i++;
+  for (;;) {
+    const rest = s.slice(i);
+    const member = /^\s*\??\.\s*[A-Za-z_$][\w$]*/.exec(rest);
+    if (member) i += member[0].length;
+    else if (/^\??\.?[([]/.test(rest)) i = closeBracket(s, i + rest.search(/[([]/));
+    else if (rest[0] === '`') i = skipTemplate(s, i) + 1;
+    else return i;
+  }
+}
+
+const AWAIT_MARK = '\u0000await\u0000';
+
+/** `await x + 1` → `(yield x) + 1`: await is a unary operator, while a bare yield would take `x + 1`. */
+function awaitToYield(code: string): string {
+  const marked = mapCode(code, (seg) => seg.replace(/\bawait\b/g, AWAIT_MARK));
+  const parts = marked.split(AWAIT_MARK);
+  // Right to left, so an inner await is already a parenthesized `(yield …)` when its outer one is wrapped.
+  let out = parts.pop() ?? '';
+  while (parts.length) {
+    const end = awaitOperandEnd(out, 0);
+    out = `${parts.pop()}(yield ${out.slice(0, end).trimStart()})${out.slice(end)}`;
+  }
+  return out;
+}
+
 interface Head {
   i: number;
   len: number;
-  type: 'fn' | 'afn' | 'aarrow';
+  type: 'fn' | 'afn' | 'aarrow' | 'amethod';
   name: string;
   params: string;
 }
@@ -108,6 +186,8 @@ export function transform(src: string): string {
       .join('\n');
   });
 
+  code = blockifyAsyncArrows(code);
+
   const heads: Head[] = [];
   const FN = /\b(async\s+)?function\s*([A-Za-z_$][\w$]*)?\s*\(([^()]*)\)\s*\{/g;
   const AARROW = /\basync\s*(\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>\s*\{/g;
@@ -123,6 +203,11 @@ export function transform(src: string): string {
   for (const m of code.matchAll(AARROW)) {
     heads.push({ i: m.index, len: m[0].length, type: 'aarrow', name: '', params: m[1] ?? '' });
   }
+  // `async name(params) {` in a class or object literal (not `async function`, matched above).
+  const AMETHOD = /(?<![\w$.])async\s+(?!function\b)([A-Za-z_$][\w$]*)\s*\(([^()]*)\)\s*\{/g;
+  for (const m of code.matchAll(AMETHOD)) {
+    heads.push({ i: m.index, len: m[0].length, type: 'amethod', name: m[1] ?? '', params: m[2] ?? '' });
+  }
   // right-to-left so indexes of heads not yet processed stay valid; no newlines are added
   heads.sort((a, b) => b.i - a.i);
   for (const h of heads) {
@@ -137,13 +222,13 @@ export function transform(src: string): string {
     let rep: string;
     if (h.type === 'fn')
       rep = `function ${h.name}(${h.params}){__enter(${label},${L});try{${body}}finally{__exit()}}`;
-    else if (h.type === 'afn')
-      rep = `function ${h.name}(${h.params}){__enter(${label},${L});try{return __async(function*(){${body}}.bind(this),${label},${L})}finally{__exit()}}`;
+    else if (h.type === 'afn' || h.type === 'amethod')
+      rep = `${h.type === 'afn' ? 'function ' : ''}${h.name}(${h.params}){__enter(${label},${L});try{return __async(function*(){${body}}.bind(this),${label},${L})}finally{__exit()}}`;
     else
       rep = `${h.params[0] === '(' ? h.params : '(' + h.params + ')'}=>__async(function*(){${body}}.bind(this),${label},${L})`;
     code = code.slice(0, h.i) + rep + code.slice(close + 1);
   }
-  return mapCode(code, (seg) => seg.replace(/\bawait\b/g, 'yield'));
+  return awaitToYield(code);
 }
 
 /** Explicit chip labels for runtime-made functions (resolve/reject). */
