@@ -1,0 +1,93 @@
+// Site name, per-page meta and OG texts, and the intro page copy for `/`.
+
+export const site = {
+  name: 'Event Loop Visualizer',
+  shortName: 'Event Loop',
+  locale: 'en_US',
+  lang: 'en',
+  credit: 'Several examples come from the book “Distributed Systems with Node.js” by Thomas Hunter II.',
+} as const;
+
+export type PageMeta = {
+  readonly title: string;
+  readonly description: string;
+  readonly ogTitle: string;
+  readonly ogDescription: string;
+};
+
+export const pages = {
+  '/': {
+    title: 'Event Loop Visualizer: JavaScript in the Browser and Node.js',
+    description:
+      'Step through JavaScript code and watch the event loop work: the call stack, task and microtask queues, Node.js phases, nextTick and the libuv thread pool.',
+    ogTitle: 'Event Loop Visualizer',
+    ogDescription: 'See the JavaScript event loop step by step, in the browser and in Node.js.',
+  },
+  '/browser/': {
+    title: 'Browser Event Loop Visualizer: Call Stack, Tasks and Microtasks',
+    description:
+      'Watch browser JavaScript run step by step: the call stack, Web APIs, the task queue, the microtask queue, requestAnimationFrame and rendering.',
+    ogTitle: 'Browser Event Loop Visualizer',
+    ogDescription: 'Step through setTimeout, promises, async/await and requestAnimationFrame in the browser.',
+  },
+  '/node/': {
+    title: 'Node.js Event Loop Visualizer: Phases, nextTick and the Thread Pool',
+    description:
+      'Watch Node.js run code step by step: event loop phases, the nextTick and promise queues, setImmediate, and the libuv thread pool.',
+    ogTitle: 'Node.js Event Loop Visualizer',
+    ogDescription: 'Step through timers, setImmediate, process.nextTick, promises and I/O in Node.js.',
+  },
+  '/404': {
+    title: 'Page not found | Event Loop Visualizer',
+    description: 'This page does not exist. Open the browser or Node.js event loop visualizer instead.',
+    ogTitle: 'Page not found',
+    ogDescription: 'This page does not exist.',
+  },
+} as const satisfies Record<string, PageMeta>;
+
+export const nav = {
+  home: 'Home',
+  browser: 'Browser',
+  node: 'Node.js',
+  skipToContent: 'Skip to content',
+} as const;
+
+export const notFound = {
+  heading: 'Page not found',
+  body: 'The page you’re looking for doesn’t exist. Try one of the visualizers:',
+  links: { browser: 'Browser visualizer', node: 'Node.js visualizer', home: 'Back to the home page' },
+} as const;
+
+/** Intro page copy for `/`. Crawlable, static HTML. ~330 words. */
+export const home = {
+  heading: 'See the JavaScript event loop, one step at a time',
+  lead: 'A step-by-step visualizer for the event loop in the browser and in Node.js.',
+  cta: { browser: 'Open the browser visualizer', node: 'Open the Node.js visualizer' },
+  sections: [
+    {
+      heading: 'What problem does the event loop solve?',
+      paragraphs: [
+        'JavaScript runs your code on a single thread with one call stack, so it does one thing at a time. Yet a web page has to react to clicks, wait for the network and repaint, and a Node.js server has to handle many connections at once. The event loop makes this possible. Slow work such as timers, network requests and file reads happens outside the JS thread. When it finishes, its callback joins a queue, and the event loop moves that callback onto the call stack once the stack is empty. While the stack is busy, nothing else can run.',
+      ],
+    },
+    {
+      heading: 'Browser vs Node.js',
+      paragraphs: [
+        'In the browser, each turn of the event loop takes one task (macrotask) from the task queue, such as a `setTimeout` callback or an event, and then runs every microtask: promise callbacks, the code after `await`, and `queueMicrotask`. When a frame is due, `requestAnimationFrame` callbacks run and the browser renders the page.',
+        'Node.js runs its event loop on libuv and splits every iteration into phases: timers, pending callbacks, idle and prepare, poll, check, and close callbacks. Each phase has its own queue. After every callback, Node.js drains the nextTick queue and then the promise queue. File system, crypto, `dns.lookup` and zlib work runs in the libuv thread pool, which has 4 threads by default.',
+      ],
+    },
+    {
+      heading: 'What the visualizer shows',
+      paragraphs: [
+        'Each visualizer runs an example in a simulator with virtual time. You see the call stack, the queues, Web APIs or the libuv thread pool, and the console, and every step explains what just happened and why. For several examples, the simulator’s output is checked against real Node.js.',
+      ],
+    },
+    {
+      heading: 'How to use it',
+      paragraphs: [
+        'Pick the browser or Node.js visualizer and choose an example. Press Step (→) to move forward, Back (←) to go back, or Play (Space) to watch it run. Press Edit to change the code or write your own, then Run (Ctrl/Cmd+Enter).',
+      ],
+    },
+  ],
+} as const;

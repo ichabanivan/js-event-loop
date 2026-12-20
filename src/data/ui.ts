@@ -1,0 +1,161 @@
+// Every UI string of the visualizer. US English.
+// Replaces the Russian strings in index.html (snapshot f9394b3).
+
+export const header = {
+  title: 'Event Loop',
+  subtitle: 'step-by-step visualizer',
+  tabsLabel: 'Visualizer',
+  tabs: {
+    browser: 'Browser',
+    node: 'Node.js',
+  },
+} as const;
+
+/** Toolbar. `key` is the keyboard shortcut shown in tooltips. */
+export const toolbar = {
+  example: { label: 'Example', aria: 'Choose an example' },
+  step: { label: 'Step', title: 'Step forward (→)', aria: 'Step forward', key: '→' },
+  back: { label: 'Back', title: 'Step back (←)', aria: 'Step back', key: '←' },
+  play: { label: 'Play', title: 'Play (Space)', aria: 'Play', key: 'Space' },
+  pause: { label: 'Pause', title: 'Pause (Space)', aria: 'Pause', key: 'Space' },
+  restart: { label: 'Restart', title: 'Back to the first step (Home)', aria: 'Restart', key: 'Home' },
+  edit: { label: 'Edit', title: 'Edit the code', aria: 'Edit the code' },
+  /** Visible only while editing. */
+  run: { label: 'Run', title: 'Run the code (Ctrl/Cmd+Enter)', aria: 'Run the code', key: 'Ctrl/Cmd+Enter' },
+  scrubber: { aria: 'Step', valueText: (step: number, total: number) => `Step ${step} of ${total}` },
+  speed: { label: 'Speed', aria: 'Playback speed', slow: 'Slow', fast: 'Fast' },
+} as const;
+
+export const editor = {
+  aria: 'Code editor',
+  /** Shown while the editor is focused (keyboard trap escape, WCAG 2.1.2). */
+  leaveHint: 'Press Esc, then Tab to leave the editor',
+} as const;
+
+export const panels = {
+  code: {
+    title: 'Code',
+    hintEditing: 'Press Run or Ctrl/Cmd+Enter',
+    hintRunning: 'The highlighted line is running',
+  },
+  console: { title: 'Console', empty: 'Nothing logged yet' },
+  explain: { aria: 'Step explanation' },
+  callStack: { title: 'Call stack', subtitle: 'One thread, one thing at a time', empty: 'The call stack is empty' },
+  webApis: { title: 'Web APIs', subtitle: 'Timers and network run outside the JS thread' },
+  microtaskQueue: { title: 'Microtask queue', subtitle: 'then / await / queueMicrotask: ALL of them run' },
+  taskQueue: { title: 'Task queue (macrotasks)', subtitle: 'setTimeout, events, network: ONE per loop turn' },
+  render: {
+    title: 'requestAnimationFrame → Render',
+    subtitle: 'About every 16 ms at 60 Hz, if the call stack is free',
+    pipeline: 'Style → Layout → Paint',
+  },
+  nodeMain: { title: 'main', subtitle: "The module's synchronous code (before the event loop starts)" },
+  nodeMicrotasks: {
+    title: 'Microtasks',
+    subtitle: 'After EVERY callback in any phase, and after main',
+    nextTick: '1. nextTick queue',
+    promise: '2. Promise / queueMicrotask',
+  },
+  libuv: {
+    title: 'libuv',
+    subtitle: 'Runs in parallel with JS',
+    timersAndSockets: 'Timers (libuv heap) and sockets (OS)',
+    threadPool: 'Thread pool (fs, crypto, dns.lookup, zlib)',
+    threadPoolSized: (size: number) => `Thread pool: ${size} ${size === 1 ? 'thread' : 'threads'} (fs, crypto, dns.lookup, zlib)`,
+    waiting: 'Waiting for a free thread',
+    thread: (n: number) => `thread ${n}`,
+    threadBusy: (n: number, info: string) => `thread ${n} · ${info}`,
+    free: 'free',
+    more: (n: number) => `${n} more`,
+  },
+  /** Generic empty state for a queue. */
+  emptyQueue: 'empty',
+} as const;
+
+/** Node.js phases, in loop order. Names as in the Node.js docs. */
+export const phases = [
+  { id: 'timers', name: 'timers', desc: 'setTimeout / setInterval' },
+  { id: 'pending', name: 'pending callbacks', desc: 'Deferred system errors (TCP)' },
+  { id: 'idle', name: 'idle, prepare', desc: 'Internal to libuv; no JS runs', internal: true },
+  { id: 'poll', name: 'poll', desc: 'I/O callbacks (fs, network); the event loop waits here' },
+  { id: 'check', name: 'check', desc: 'setImmediate' },
+  { id: 'close', name: 'close callbacks', desc: "socket.on('close')" },
+] as const;
+
+export const phaseRing = {
+  aria: 'Node.js event loop phases',
+  iteration: (n: number) => `Iteration ${n}`,
+} as const;
+
+/** Labels for the step kind badge. Keys match the engine's `kind`. */
+export const stepKinds = {
+  ready: 'ready',
+  sync: 'sync',
+  micro: 'microtask',
+  macro: 'macrotask',
+  io: 'I/O',
+  render: 'render',
+  phase: 'loop phase',
+  idle: 'waiting',
+  done: 'done',
+  error: 'stopped',
+} as const;
+
+export const clock = {
+  time: (ms: number) => `t = ${ms} ms`,
+  main: 'main',
+  iteration: (n: number) => `iteration ${n}`,
+  /** e.g. "t = 3 ms · iteration 2" or "t = 0 ms · main". */
+  format: (ms: number, phase?: string | null, iteration?: number) =>
+    `t = ${ms} ms${phase ? (phase === 'main' ? ' · main' : ` · iteration ${iteration ?? 0}`) : ''}`,
+} as const;
+
+/** The event loop indicator between the call stack and the queues. */
+export const loopIndicator = {
+  waiting: 'Event loop: waiting for the call stack to clear',
+  stackBusy: 'Event loop is waiting: the call stack is busy',
+  idle: 'Event loop is idle',
+  checkingQueues: 'Event loop: the call stack is empty → checking the queues',
+  done: 'Event loop: all done',
+} as const;
+
+export const intro = {
+  generic: 'Pick an example or write your own code, then press Run. Step with ← → or press Play.',
+  browser:
+    'Browser: watch code move through the call stack, Web APIs, the task queue and the microtask queue. Press Step to begin.',
+  node: 'Node.js: watch callbacks move through the event loop phases, with the nextTick and promise queues running in between. Press Step to begin.',
+} as const;
+
+/** Virtual-time constants the footnote describes. Keep in sync with the engine. */
+export const SIM_DEFAULTS = {
+  readFileMs: 3,
+  pbkdf2Ms: 40,
+  fetchMs: 30,
+  nodeIterationMs: 1,
+  maxSteps: 900,
+} as const;
+
+export type SimTimings = { readFileMs: number; pbkdf2Ms: number; fetchMs: number; nodeIterationMs: number; maxSteps: number };
+
+export const footnote = {
+  /** Inline `code` in backticks, as in rules.ts. */
+  timing: (t: SimTimings = SIM_DEFAULTS) =>
+    `This is a simulator with virtual time: fs.readFile takes ${t.readFileMs} ms, crypto.pbkdf2 ${t.pbkdf2Ms} ms, fetch ${t.fetchMs} ms, one Node.js loop iteration about ${t.nodeIterationMs} ms, and a run stops after ${t.maxSteps} steps.`,
+  supported:
+    "Supported: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` and `blockFor(ms)` (simulates heavy synchronous work).",
+  infiniteLoop: "Don't write an endless `while` loop: it can't be stopped.",
+} as const;
+
+export const ui = {
+  header,
+  toolbar,
+  editor,
+  panels,
+  phases,
+  phaseRing,
+  stepKinds,
+  clock,
+  loopIndicator,
+  intro,
+  footnote,
+} as const;
