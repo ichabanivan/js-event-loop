@@ -32,7 +32,7 @@ const shortName = (name: string) => name.split(/[ ,]/)[0];
 /** Decorative ring: six segments, a needle on the active phase and the iteration in the middle. */
 function PhaseRing({ active, iter }: { active: number; iter: number }) {
   return (
-    <svg aria-hidden="true" viewBox="-130 -125 260 250" className="w-full max-w-72 shrink-0">
+    <svg aria-hidden="true" viewBox="-152 -125 304 250" className="w-full max-w-80 shrink-0">
       {phases.map((p, i) => {
         const on = i === active;
         const [x, y] = point(midAngle(i), 108).split(' ');
@@ -130,7 +130,7 @@ export function NodeBoard({ s, hl, hlTone }: Props) {
         className="@container"
       >
         <div className="flex flex-col items-center gap-4 @2xl:flex-row @2xl:items-start">
-          <div className="hidden w-56 @sm:block">
+          <div className="hidden w-full max-w-80 @sm:block">
             <PhaseRing active={active} iter={s.iter} />
           </div>
           <ol aria-label={phaseRing.aria} className="grid w-full min-w-0 gap-px bg-line">

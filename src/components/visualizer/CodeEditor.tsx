@@ -76,10 +76,10 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
 
       const theme = EditorView.theme({
         '&': {
-          maxHeight: '28rem',
+          maxHeight: '40rem',
           backgroundColor: 'var(--surface)',
           color: 'var(--ink)',
-          fontSize: 'var(--text-body)',
+          fontSize: 'var(--text-code)',
         },
         '.cm-scroller': { overflow: 'auto', fontFamily: 'var(--font-mono)', lineHeight: '1.65' },
         '.cm-content': { caretColor: 'var(--accent)' },
@@ -162,7 +162,7 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
     <div>
       <div ref={host} className="min-h-40 border border-line">
         {!ready && (
-          <pre className="overflow-x-auto p-3 font-mono text-body text-ink" aria-label={editorText.aria}>
+          <pre className="overflow-x-auto p-3 font-mono text-code text-ink" aria-label={editorText.aria}>
             {code}
           </pre>
         )}

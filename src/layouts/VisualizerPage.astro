@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import type { Mode } from '../lib/engine/types.ts';
+import Base from './Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import CheatSheet from '../components/CheatSheet.astro';
+import Visualizer from '../components/visualizer/Visualizer.tsx';
+import { pages } from '../data/site.ts';
+import { rules } from '../data/rules.ts';
+
+interface Props {
+  mode: Mode;
+}
+
+const { mode } = Astro.props;
+const meta = pages[`/${mode}/`];
+const sheet = rules[mode];
+const collection = mode === 'node' ? 'nodeExamples' : 'browserExamples';
+
+/** Code of the first ```js fence in an example's markdown body. */
+const extractCode = (body = '') => body.match(/```js\n([\s\S]*?)```/)?.[1]?.trimEnd() ?? '';
+
+const examples = (await getCollection(collection))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map(({ data, body }) => ({
+    slug: data.slug,
+    title: data.title,
+    summary: data.summary,
+    code: extractCode(body),
+  }));
+---
+
+<Base meta={meta}>
+  <Nav />
+  <main id="main" tabindex="-1">
+    <div class="page-x pt-10 pb-6 md:pt-14">
+      <h1 class="text-h2 leading-tight font-semibold text-ink">{meta.ogTitle}</h1>
+      <p class="mt-3 max-w-2xl text-muted">{meta.ogDescription}</p>
+    </div>
+    <div class="page-x">
+      <Visualizer client:load mode={mode} examples={examples} />
+    </div>
+    <div class="page-x py-16 md:py-24">
+      <CheatSheet
+        title={sheet.title}
+        rules={sheet.rules}
+        legend={sheet.legend}
+        {...('source' in sheet ? { source: sheet.source } : {})}
+      />
+    </div>
+  </main>
+  <Footer />
+</Base>

@@ -1,10 +1,9 @@
 import type { Example, Simulation } from './useSimulation.ts';
 import { toolbar as t } from '../../data/ui.ts';
 
-const btn =
-  'inline-flex min-h-11 items-center justify-center gap-2 border border-line bg-surface px-4 text-small font-medium text-ink hover:border-line-strong disabled:opacity-50';
-const primary =
-  'inline-flex min-h-11 items-center justify-center gap-2 border border-accent bg-accent px-5 text-small font-semibold text-on-accent hover:shadow-glow disabled:opacity-50';
+const base = 'inline-flex min-h-11 items-center justify-center gap-2 border text-small disabled:opacity-50';
+const btn = `${base} border-line bg-surface px-4 font-medium text-ink hover:border-line-strong`;
+const primary = `${base} border-accent bg-accent px-5 font-semibold text-on-accent hover:shadow-glow`;
 
 /** Back · Step · Play: the presenter's controls. Also used in the sticky bottom bar on phones. */
 export function Transport({ sim, className = '' }: { sim: Simulation; className?: string }) {
@@ -123,7 +122,7 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
         </span>
       </label>
 
-      <div className="flex min-w-48 grow items-center gap-3">
+      <div className="flex basis-full items-center gap-3">
         <input
           type="range"
           min={0}
@@ -136,7 +135,7 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
           className="min-h-11 grow accent-(--accent)"
         />
         <span className="font-mono text-small whitespace-nowrap text-ink tabular-nums">
-          step {total ? sim.index + 1 : 0} / {total}
+          {t.scrubber.valueText(total ? sim.index + 1 : 0, total)}
         </span>
       </div>
     </div>

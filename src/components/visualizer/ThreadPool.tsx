@@ -28,7 +28,7 @@ export function ThreadPool({ s, active, hlTone }: Props) {
         info={(x) => (x as ApiItem).info}
       />
       <h4 className={`${sub} mt-4`}>{l.threadPoolSized(size)}</h4>
-      <ol aria-label={l.threadPool} className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
+      <ol aria-label={l.threadPool} className="grid grid-cols-2 gap-2">
         {Array.from({ length: shown }, (_, k) => {
           const w = workers[k];
           return w ? (
@@ -37,7 +37,7 @@ export function ThreadPool({ s, active, hlTone }: Props) {
               data-cid={itemCid(w)}
               data-region="pool"
               style={toneVar('io')}
-              className="border border-(--c) bg-[color-mix(in_srgb,var(--c)_12%,var(--surface))] px-2.5 py-1.5 font-mono text-small break-all text-ink"
+              className="border border-(--c) bg-[color-mix(in_srgb,var(--c)_12%,var(--surface))] px-2.5 py-1.5 font-mono text-small wrap-anywhere text-ink"
             >
               <span className="block text-label text-muted">{l.threadBusy(k + 1, w.info)}</span>
               {w.label}

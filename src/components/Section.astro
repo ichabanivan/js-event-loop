@@ -20,7 +20,7 @@ const tones: Record<Tone, string> = {
 ---
 
 <section id={id} aria-labelledby={labelledby} class={clsx('border-t border-line', tones[tone])}>
-  <div class={clsx('mx-auto w-full max-w-page px-5 py-16 sm:px-8 md:py-24', className)}>
+  <div class={clsx('page-x py-16 md:py-24', className)}>
     <slot />
   </div>
 </section>

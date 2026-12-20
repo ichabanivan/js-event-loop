@@ -83,7 +83,7 @@ export default function Visualizer({ mode, examples }: Props) {
       <Toolbar sim={sim} examples={examples} />
       {example && <p className="border-b border-line px-4 py-2 text-small text-muted">{example.summary}</p>}
 
-      <div className="grid gap-px bg-line min-[641px]:grid-cols-2 min-[1025px]:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1.3fr)]">
+      <div className="grid gap-px bg-line min-[641px]:grid-cols-2 min-[1025px]:grid-cols-[minmax(0,1.3fr)_minmax(0,0.85fr)_minmax(0,1.2fr)]">
         <div className={col}>
           <Panel
             num="01"
@@ -99,7 +99,6 @@ export default function Visualizer({ mode, examples }: Props) {
               onRun={() => void sim.run(sim.code, true)}
             />
           </Panel>
-          <ConsolePanel lines={s.console} active={hl === 'console'} hlTone={hlTone} />
         </div>
 
         <div className={`${col} max-[640px]:order-first`}>
@@ -113,6 +112,7 @@ export default function Visualizer({ mode, examples }: Props) {
             announce={!sim.playing}
           />
           <StackPanel frames={s.stack} active={hl === 'stack'} hlTone={hlTone} />
+          <ConsolePanel lines={s.console} active={hl === 'console'} hlTone={hlTone} />
         </div>
 
         <div className={`${col} min-[641px]:col-span-2 min-[1025px]:col-span-1`}>
