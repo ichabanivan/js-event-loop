@@ -1,0 +1,31 @@
+---
+import clsx from 'clsx';
+
+type Level = 'h1' | 'h2' | 'h3';
+type Size = 'display' | 'h1' | 'h2' | 'h3';
+
+interface Props {
+  as?: Level;
+  size?: Size;
+  /** Mono index label above the heading, e.g. "02". */
+  index?: string | undefined;
+  id?: string;
+  class?: string;
+}
+
+const { as: Tag = 'h2', size = Tag, index, id, class: className } = Astro.props;
+
+const sizes: Record<Size, string> = {
+  display: 'text-display leading-none font-semibold',
+  h1: 'text-h1 font-semibold',
+  h2: 'text-h2 leading-tight font-semibold',
+  h3: 'text-h3 leading-snug font-medium',
+};
+---
+
+<div class={clsx('flex flex-col gap-3', className)}>
+  {index && <span class="font-mono text-label text-accent">{index}</span>}
+  <Tag id={id} class={clsx('text-ink', sizes[size])}>
+    <slot />
+  </Tag>
+</div>

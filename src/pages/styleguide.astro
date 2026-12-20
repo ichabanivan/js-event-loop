@@ -1,0 +1,184 @@
+---
+// Internal, noindex reference page. Its labels are developer-facing and intentionally live here, not in src/data.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Section from '../components/Section.astro';
+import Heading from '../components/Heading.astro';
+import Button from '../components/Button.astro';
+import Card from '../components/Card.astro';
+import Tag, { type TagTone } from '../components/Tag.astro';
+import Kbd from '../components/Kbd.astro';
+import CheatSheet from '../components/CheatSheet.astro';
+import { rules } from '../data/rules.ts';
+import { site } from '../data/site.ts';
+import { ui } from '../data/ui.ts';
+
+const meta = {
+  title: `Styleguide | ${site.name}`,
+  description: 'Design tokens and components.',
+  ogTitle: 'Styleguide',
+  ogDescription: 'Design tokens and components.',
+};
+
+const colors = [
+  ['bg', 'bg-bg'],
+  ['surface', 'bg-surface'],
+  ['surface-2', 'bg-surface-2'],
+  ['ink', 'bg-ink'],
+  ['muted', 'bg-muted'],
+  ['line', 'bg-line'],
+  ['line-strong', 'bg-line-strong'],
+  ['accent', 'bg-accent'],
+  ['on-accent', 'bg-on-accent'],
+  ['sync', 'bg-sync'],
+  ['micro', 'bg-micro'],
+  ['macro', 'bg-macro'],
+  ['tick', 'bg-tick'],
+  ['io', 'bg-io'],
+  ['render', 'bg-render'],
+  ['frame', 'bg-frame'],
+  ['phase', 'bg-phase'],
+  ['danger', 'bg-danger'],
+] as const;
+
+const typeScale = [
+  ['display', 'text-display leading-none font-semibold'],
+  ['h1', 'text-h1 font-semibold'],
+  ['h2', 'text-h2 leading-tight font-semibold'],
+  ['h3', 'text-h3 font-medium'],
+  ['lead', 'text-lead'],
+  ['body', 'text-body'],
+  ['small', 'text-small'],
+  ['label', 'font-mono text-label uppercase'],
+] as const;
+
+const tones: TagTone[] = [
+  'neutral',
+  'accent',
+  'sync',
+  'micro',
+  'macro',
+  'tick',
+  'io',
+  'render',
+  'frame',
+  'phase',
+];
+const sample = rules.browser;
+---
+
+<Base meta={meta} noindex>
+  <Nav />
+  <main id="main" tabindex="-1">
+    <div class="mx-auto w-full max-w-page px-5 pt-16 pb-10 sm:px-8">
+      <p class="mb-6 font-mono text-label text-accent">00 — Styleguide</p>
+      <h1 class="text-h1 font-semibold">Instrument</h1>
+    </div>
+
+    <Section labelledby="sg-colors">
+      <Heading id="sg-colors" index="01">
+        Colors
+      </Heading>
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        {(['light', 'dark'] as const).map((theme) => (
+          <div data-theme={theme} class="border border-line bg-bg p-5 text-ink">
+            <p class="mb-4 font-mono text-label uppercase">{theme}</p>
+            <ul class="grid grid-cols-3 gap-3 sm:grid-cols-6">
+              {colors.map(([name, cls]) => (
+                <li class="flex flex-col gap-1.5">
+                  <span class:list={['aspect-square border border-line', cls]} />
+                  <span class="font-mono text-label">{name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </Section>
+
+    <Section labelledby="sg-type">
+      <Heading id="sg-type" index="02">
+        Type scale
+      </Heading>
+      <ul class="mt-10 flex flex-col gap-6">
+        {typeScale.map(([name, cls]) => (
+          <li class="flex flex-col gap-1 border-b border-line pb-6">
+            <span class="font-mono text-label text-muted">{name}</span>
+            <span class={cls}>The event loop, step by step.</span>
+          </li>
+        ))}
+      </ul>
+    </Section>
+
+    <Section labelledby="sg-buttons">
+      <Heading id="sg-buttons" index="03">
+        Buttons
+      </Heading>
+      <div class="mt-10 flex flex-wrap items-center gap-3">
+        <Button>
+          {ui.toolbar.step.label} <span aria-hidden="true">→</span>
+        </Button>
+        <Button variant="secondary">{ui.toolbar.back.label}</Button>
+        <Button variant="ghost">{ui.toolbar.play.label}</Button>
+        <Button size="lg" href="#sg-buttons">
+          Primary lg link
+        </Button>
+        <Button size="lg" variant="secondary" href="#sg-buttons">
+          Secondary lg link
+        </Button>
+      </div>
+    </Section>
+
+    <Section labelledby="sg-tags">
+      <Heading id="sg-tags" index="04">
+        Tags and keys
+      </Heading>
+      <div class="mt-10 flex flex-wrap gap-3">
+        {tones.map((tone) => (
+          <Tag tone={tone}>{tone}</Tag>
+        ))}
+      </div>
+      <p class="mt-8 flex flex-wrap items-center gap-2 text-muted">
+        <Kbd>←</Kbd>
+        <Kbd>→</Kbd>
+        <Kbd>Space</Kbd>
+        <Kbd>Ctrl/Cmd</Kbd>+<Kbd>Enter</Kbd>
+      </p>
+    </Section>
+
+    <Section labelledby="sg-headings">
+      <Heading id="sg-headings" index="05">
+        Headings and cards
+      </Heading>
+      <div class="mt-10 flex flex-col gap-8">
+        <Heading as="h3" size="h2" index="05.1">
+          Heading h2 size with index
+        </Heading>
+        <Heading as="h3">Heading h3, no index</Heading>
+      </div>
+      <ul class="mt-10 grid gap-6 md:grid-cols-3">
+        <li>
+          <Card index="01" title={ui.panels.callStack.title}>
+            <p>{ui.panels.callStack.subtitle}</p>
+          </Card>
+        </li>
+        <li>
+          <Card index="02" title={ui.panels.microtaskQueue.title}>
+            <p>{ui.panels.microtaskQueue.subtitle}</p>
+          </Card>
+        </li>
+        <li>
+          <Card index="03" title={ui.panels.taskQueue.title} href="#sg-headings" cta="Link card">
+            <p>{ui.panels.taskQueue.subtitle}</p>
+          </Card>
+        </li>
+      </ul>
+    </Section>
+
+    <Section labelledby="sg-cheat-title">
+      <CheatSheet id="sg-cheat" index="06" title={sample.title} rules={sample.rules} legend={sample.legend} />
+    </Section>
+  </main>
+  <Footer />
+</Base>

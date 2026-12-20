@@ -1,0 +1,37 @@
+---
+import clsx from 'clsx';
+
+export type TagTone =
+  'neutral' | 'accent' | 'sync' | 'micro' | 'macro' | 'tick' | 'io' | 'render' | 'frame' | 'phase';
+
+interface Props {
+  tone?: TagTone;
+  class?: string;
+}
+
+const { tone = 'neutral', class: className } = Astro.props;
+
+// Neutral fill with a colored edge and dot: region color stays calm (moodboard principle 2).
+const tones: Record<TagTone, string> = {
+  neutral: 'border-line-strong before:bg-muted',
+  accent: 'border-accent bg-accent/10 before:bg-accent',
+  sync: 'border-sync bg-sync/10 before:bg-sync',
+  micro: 'border-micro bg-micro/10 before:bg-micro',
+  macro: 'border-macro bg-macro/10 before:bg-macro',
+  tick: 'border-tick bg-tick/10 before:bg-tick',
+  io: 'border-io bg-io/10 before:bg-io',
+  render: 'border-render bg-render/10 before:bg-render',
+  frame: 'border-frame bg-frame/10 before:bg-frame',
+  phase: 'border-phase bg-phase/10 before:bg-phase',
+};
+---
+
+<span
+  class={clsx(
+    'inline-flex items-center gap-1.5 rounded-none border px-2 py-1 font-mono text-label text-ink uppercase before:size-1.5 before:content-[""]',
+    tones[tone],
+    className,
+  )}
+>
+  <slot />
+</span>

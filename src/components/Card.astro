@@ -1,0 +1,44 @@
+---
+import clsx from 'clsx';
+
+interface Props {
+  title: string;
+  /** Mono index label, e.g. "01". */
+  index?: string | undefined;
+  /** Makes the whole card a link. */
+  href?: string;
+  /** Link label shown at the bottom (needs href). */
+  cta?: string;
+  class?: string;
+}
+
+const { title, index, href, cta, class: className } = Astro.props;
+const Tag = href ? 'a' : 'article';
+---
+
+<Tag
+  href={href}
+  class={clsx(
+    'group flex h-full flex-col gap-4 rounded-none border border-line bg-surface p-6 sm:p-8',
+    href &&
+      'transition-[border-color,box-shadow] duration-(--duration-base) ease-out hover:border-accent hover:shadow-lift',
+    className,
+  )}
+>
+  {index && <span class="font-mono text-label text-accent">{index}</span>}
+  <h3 class="text-h3 leading-snug font-medium text-ink">{title}</h3>
+  <div class="text-muted">
+    <slot />
+  </div>
+  {href && cta && (
+    <span class="mt-auto inline-flex items-center gap-2 pt-2 font-medium text-accent">
+      {cta}
+      <span
+        aria-hidden="true"
+        class="transition-transform duration-(--duration-base) group-hover:translate-x-1"
+      >
+        →
+      </span>
+    </span>
+  )}
+</Tag>

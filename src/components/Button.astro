@@ -1,0 +1,46 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import clsx from 'clsx';
+
+type Variant = 'primary' | 'secondary' | 'ghost';
+type Size = 'md' | 'lg';
+
+interface Props {
+  variant?: Variant;
+  size?: Size;
+  href?: string;
+  type?: 'button' | 'submit';
+  class?: string;
+  attrs?: HTMLAttributes<'a'> & HTMLAttributes<'button'>;
+}
+
+const { variant = 'primary', size = 'md', href, type = 'button', class: className, attrs } = Astro.props;
+
+const variants: Record<Variant, string> = {
+  primary: 'bg-accent text-on-accent border-accent hover:bg-ink hover:border-ink',
+  secondary: 'bg-surface text-ink border-line-strong hover:border-ink',
+  ghost: 'border-transparent text-ink hover:text-accent underline-offset-4 hover:underline',
+};
+
+const sizes: Record<Size, string> = {
+  md: 'min-h-11 px-4 text-small',
+  lg: 'min-h-12 px-6 text-body',
+};
+
+const classes = clsx(
+  'inline-flex items-center justify-center gap-2 rounded-none border font-medium transition-colors duration-(--duration-fast) ease-out',
+  variants[variant],
+  sizes[size],
+  className,
+);
+---
+
+{href ? (
+  <a href={href} class={classes} {...attrs}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class={classes} {...attrs}>
+    <slot />
+  </button>
+)}

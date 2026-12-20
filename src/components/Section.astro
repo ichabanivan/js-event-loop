@@ -1,0 +1,26 @@
+---
+import clsx from 'clsx';
+
+type Tone = 'plain' | 'surface';
+
+interface Props {
+  id?: string;
+  tone?: Tone;
+  /** id of the heading that names this section (aria-labelledby). */
+  labelledby?: string;
+  class?: string;
+}
+
+const { id, tone = 'plain', labelledby, class: className } = Astro.props;
+
+const tones: Record<Tone, string> = {
+  plain: 'bg-bg',
+  surface: 'bg-surface',
+};
+---
+
+<section id={id} aria-labelledby={labelledby} class={clsx('border-t border-line', tones[tone])}>
+  <div class={clsx('mx-auto w-full max-w-page px-5 py-16 sm:px-8 md:py-24', className)}>
+    <slot />
+  </div>
+</section>
