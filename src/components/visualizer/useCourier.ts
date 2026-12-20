@@ -44,18 +44,17 @@ export function useCourier(scope: RefObject<HTMLElement | null>, index: number) 
       const layer = root?.querySelector<HTMLElement>('[data-courier-layer]');
       if (!before || !root || !layer) return;
 
+      // Measure every chip first, then create clones: interleaving reads and writes forces a reflow per chip.
+      const plans: Array<[HTMLElement, DOMRect, DOMRect]> = [];
       for (const el of root.querySelectorAll<HTMLElement>('[data-cid]')) {
         const prev = before.get(el.dataset['cid'] ?? '');
         const region = el.dataset['region'];
-        const from = prev
-          ? prev.region !== region
-            ? prev.rect
-            : null
-          : region !== 'stack'
-            ? origin.current
-            : null;
-        if (from) flights.current.push(fly(el, from, layer));
+        const moved = prev && prev.region !== region;
+        const from = moved ? prev.rect : !prev && region !== 'stack' ? origin.current : null;
+        const to = el.getBoundingClientRect();
+        if (from && to.width > 0) plans.push([el, from, to]); // a hidden chip has no place to land
       }
+      flights.current = plans.map(([el, from, to]) => fly(el, from, to, layer));
     },
     { scope, dependencies: [index] },
   );
@@ -63,8 +62,7 @@ export function useCourier(scope: RefObject<HTMLElement | null>, index: number) 
   return capture;
 }
 
-function fly(el: HTMLElement, from: DOMRect, layer: HTMLElement): gsap.core.Tween {
-  const to = el.getBoundingClientRect();
+function fly(el: HTMLElement, from: DOMRect, to: DOMRect, layer: HTMLElement): gsap.core.Tween {
   const clone = el.cloneNode(true) as HTMLElement;
   clone.removeAttribute('data-cid');
   clone.removeAttribute('data-top');

@@ -6,6 +6,14 @@ export const site = {
   locale: 'en_US',
   lang: 'en',
   credit: 'Several examples come from the book “Distributed Systems with Node.js” by Thomas Hunter II.',
+  /** schema.org fields for the JSON-LD in every page head. */
+  schema: {
+    inLanguage: 'en-US',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any (web browser)',
+    learningResourceType: 'interactive visualization',
+    teaches: 'The JavaScript event loop in browsers and Node.js',
+  },
 } as const;
 
 export type PageMeta = {

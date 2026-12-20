@@ -39,15 +39,26 @@ const label = nav.themeToggle;
 </button>
 
 <script>
+  /** Browser UI color follows the chosen theme, not only the system one. */
+  const syncThemeColor = () => {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+      m.removeAttribute('media');
+      m.setAttribute('content', bg);
+    });
+  };
+
   // The button is re-rendered on every View Transition, so bind again on each page load.
   const bind = () => {
     const root = document.documentElement;
+    syncThemeColor();
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
       btn.addEventListener('click', () => {
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
         root.dataset.theme = next;
         localStorage.setItem('theme', next);
+        syncThemeColor();
         btn.setAttribute('aria-pressed', String(next === 'dark'));
       });
     });

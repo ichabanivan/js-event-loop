@@ -17,12 +17,8 @@ const jsonLd = {
   name: site.name,
   description: meta.description,
   url: canonical.href,
-  applicationCategory: 'EducationalApplication',
-  operatingSystem: 'Any (web browser)',
-  inLanguage: 'en-US',
   isAccessibleForFree: true,
-  learningResourceType: 'interactive visualization',
-  teaches: 'The JavaScript event loop in browsers and Node.js',
+  ...site.schema,
 };
 ---
 
@@ -37,6 +33,7 @@ const jsonLd = {
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap-index.xml`} />
+    <!-- Server default for the first paint; ThemeToggle syncs it to the chosen theme's --bg. -->
     <meta name="theme-color" content="#f6f8ff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0f1e" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />

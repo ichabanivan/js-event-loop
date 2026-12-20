@@ -1,16 +1,6 @@
 // Every UI string of the visualizer. US English.
 // Replaces the Russian strings in index.html (snapshot f9394b3).
 
-export const header = {
-  title: 'Event Loop',
-  subtitle: 'step-by-step visualizer',
-  tabsLabel: 'Visualizer',
-  tabs: {
-    browser: 'Browser',
-    node: 'Node.js',
-  },
-} as const;
-
 /** Toolbar. `key` is the keyboard shortcut shown in tooltips. */
 export const toolbar = {
   example: { label: 'Example', aria: 'Choose an example' },
@@ -118,7 +108,6 @@ export const clock = {
 
 /** The event loop indicator between the call stack and the queues. */
 export const loopIndicator = {
-  waiting: 'Event loop: waiting for the call stack to clear',
   stackBusy: 'Event loop is waiting: the call stack is busy',
   idle: 'Event loop is idle',
   checkingQueues: 'Event loop: the call stack is empty → checking the queues',
@@ -126,7 +115,6 @@ export const loopIndicator = {
 } as const;
 
 export const intro = {
-  generic: 'Pick an example or write your own code, then press Run. Step with ← → or press Play.',
   browser:
     'Browser: watch code move through the call stack, Web APIs, the task queue and the microtask queue. Press Step to begin.',
   node: 'Node.js: watch callbacks move through the event loop phases, with the nextTick and promise queues running in between. Press Step to begin.',
@@ -155,22 +143,8 @@ export type SimTimings = {
 export const footnote = {
   /** Inline `code` in backticks, as in rules.ts. */
   timing: (t: SimTimings = SIM_DEFAULTS) =>
-    `This is a simulator with virtual time: fs.readFile takes ${t.readFileMs} ms, crypto.pbkdf2 ${t.pbkdf2Ms} ms, fetch ${t.fetchMs} ms, one Node.js loop iteration about ${t.nodeIterationMs} ms, and a run stops after ${t.maxSteps} steps.`,
+    `This is a simulator with virtual time: fs.readFile takes ${t.readFileMs} ms, crypto.pbkdf2 ${t.pbkdf2Ms} ms, fetch ${t.fetchMs} ms, Node.js startup ${SIM_DEFAULTS.nodeBootstrapMs} ms, one Node.js loop iteration about ${t.nodeIterationMs} ms, and a run stops after ${t.maxSteps} steps.`,
   supported:
     "Supported: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` and `blockFor(ms)` (simulates heavy synchronous work).",
   infiniteLoop: `Code that runs longer than ${SIM_DEFAULTS.timeoutMs / 1000} s (for example, an endless \`while\` loop) is stopped.`,
-} as const;
-
-export const ui = {
-  header,
-  toolbar,
-  editor,
-  panels,
-  phases,
-  phaseRing,
-  stepKinds,
-  clock,
-  loopIndicator,
-  intro,
-  footnote,
 } as const;

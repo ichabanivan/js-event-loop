@@ -8,6 +8,8 @@ import CheatSheet from '../components/CheatSheet.astro';
 import Visualizer from '../components/visualizer/Visualizer.tsx';
 import { pages } from '../data/site.ts';
 import { rules } from '../data/rules.ts';
+import { footnote } from '../data/ui.ts';
+import InlineCode from '../components/InlineCode.astro';
 
 interface Props {
   mode: Mode;
@@ -44,6 +46,13 @@ const examples = (await getCollection(collection))
     </div>
     <div class="page-x">
       <Visualizer client:load mode={mode} examples={examples} />
+      <div class="mt-4 flex max-w-4xl flex-col gap-1 text-small text-muted">
+        {[footnote.timing(), footnote.supported, footnote.infiniteLoop].map((text) => (
+          <p>
+            <InlineCode text={text} />
+          </p>
+        ))}
+      </div>
     </div>
     <div class="page-x py-16 md:py-24">
       <CheatSheet

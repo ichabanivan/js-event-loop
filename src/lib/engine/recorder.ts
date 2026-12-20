@@ -1,12 +1,10 @@
 // Turns the live state into one immutable Snapshot per step.
 import { messages } from '../../data/messages.ts';
+import { DEFAULT_POOL_SIZE } from './empty.ts';
 import { STOP, type ApiOp, type SimState } from './state.ts';
 import type { ApiItem, Item, Region, StackFrame, StepKind } from './types.ts';
 
 const { timers, network, threadPool } = messages;
-
-/** Pool size shown before the first pool job sets it (libuv's default). */
-export const DEFAULT_POOL_SIZE = 4;
 
 const items = (a: readonly Item[]): Item[] => a.map((x) => ({ id: x.id, label: x.label }));
 

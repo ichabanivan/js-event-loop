@@ -1,6 +1,7 @@
 // libuv thread pool: fs and crypto work runs on worker threads, callbacks go to the poll queue.
 import { messages } from '../../data/messages.ts';
-import { DEFAULT_POOL_SIZE, record } from './recorder.ts';
+import { DEFAULT_POOL_SIZE } from './empty.ts';
+import { record } from './recorder.ts';
 import { recordCall, setLine } from './stack.ts';
 import { nextId, type Fn, type PoolJob, type SimState } from './state.ts';
 import { pretty } from './transform.ts';

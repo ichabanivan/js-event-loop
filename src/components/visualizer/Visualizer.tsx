@@ -1,6 +1,7 @@
 // The visualizer island: toolbar, code + console, explanation + call stack, and the mode's board.
 import { useRef } from 'react';
-import type { Mode, Snapshot } from '../../lib/engine/types.ts';
+import { EMPTY_SNAPSHOT } from '../../lib/engine/empty.ts';
+import type { Mode } from '../../lib/engine/types.ts';
 import { intro, panels } from '../../data/ui.ts';
 import { BrowserBoard } from './BrowserBoard.tsx';
 import { CodeEditor } from './CodeEditor.tsx';
@@ -20,34 +21,12 @@ interface Props {
   examples: Example[];
 }
 
-/** Shown before the first run and after an error: every region empty. */
-const EMPTY: Snapshot = {
-  msg: '',
-  kind: 'idle',
-  hl: null,
-  clock: 0,
-  line: 0,
-  stack: [],
-  apis: [],
-  console: [],
-  tasks: [],
-  micro: [],
-  raf: [],
-  rendering: false,
-  nextTick: [],
-  promise: [],
-  q: { timers: [], pending: [], poll: [], check: [], close: [] },
-  phase: null,
-  iter: 0,
-  pool: { size: 4, workers: [null, null, null, null], waiting: [] },
-};
-
 export default function Visualizer({ mode, examples }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const sim = useSimulation(mode, examples, () => capture());
   const capture = useCourier(root, sim.index);
 
-  const s = sim.snapshot ?? EMPTY;
+  const s = sim.snapshot ?? EMPTY_SNAPSHOT;
   const hl = sim.snapshot ? panelFor(s.hl, mode) : null;
   const hlTone = kindTone[s.kind];
   const example = examples.find((e) => e.slug === sim.slug);

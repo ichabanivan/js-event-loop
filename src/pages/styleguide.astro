@@ -12,7 +12,7 @@ import Kbd from '../components/Kbd.astro';
 import CheatSheet from '../components/CheatSheet.astro';
 import { rules } from '../data/rules.ts';
 import { site } from '../data/site.ts';
-import { ui } from '../data/ui.ts';
+import { panels, toolbar } from '../data/ui.ts';
 
 const meta = {
   title: `Styleguide | ${site.name}`,
@@ -117,10 +117,10 @@ const sample = rules.browser;
       </Heading>
       <div class="mt-10 flex flex-wrap items-center gap-3">
         <Button>
-          {ui.toolbar.step.label} <span aria-hidden="true">→</span>
+          {toolbar.step.label} <span aria-hidden="true">→</span>
         </Button>
-        <Button variant="secondary">{ui.toolbar.back.label}</Button>
-        <Button variant="ghost">{ui.toolbar.play.label}</Button>
+        <Button variant="secondary">{toolbar.back.label}</Button>
+        <Button variant="ghost">{toolbar.play.label}</Button>
         <Button size="lg" href="#sg-buttons">
           Primary lg link
         </Button>
@@ -159,18 +159,18 @@ const sample = rules.browser;
       </div>
       <ul class="mt-10 grid gap-6 md:grid-cols-3">
         <li>
-          <Card index="01" title={ui.panels.callStack.title}>
-            <p>{ui.panels.callStack.subtitle}</p>
+          <Card index="01" title={panels.callStack.title}>
+            <p>{panels.callStack.subtitle}</p>
           </Card>
         </li>
         <li>
-          <Card index="02" title={ui.panels.microtaskQueue.title}>
-            <p>{ui.panels.microtaskQueue.subtitle}</p>
+          <Card index="02" title={panels.microtaskQueue.title}>
+            <p>{panels.microtaskQueue.subtitle}</p>
           </Card>
         </li>
         <li>
-          <Card index="03" title={ui.panels.taskQueue.title} href="#sg-headings" cta="Link card">
-            <p>{ui.panels.taskQueue.subtitle}</p>
+          <Card index="03" title={panels.taskQueue.title} href="#sg-headings" cta="Link card">
+            <p>{panels.taskQueue.subtitle}</p>
           </Card>
         </li>
       </ul>
