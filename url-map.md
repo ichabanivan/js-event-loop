@@ -1,11 +1,14 @@
 # URL map (Phase 0)
 
-Сайт ещё не задеплоен — живых URL и редиректов нет.
+The site has never been deployed, so there are no live URLs or redirects.
 
-| Старый URL | Статус | Заметки |
+| Old URL | Status | Planned |
 |---|---|---|
-| `/` (`/index.html`) | 200, единственный маршрут | вкладки JS / Node.js — только состояние клиента, без URL |
-| `/engine.js`, `/examples.js` | 200, ассеты | подключаются в index.html |
-| `/test.js` | dev-файл | исключить из деплоя |
-| `/robots.txt`, `/sitemap.xml`, `/favicon.ico` | 404 | создать при деплое |
-| `#js`, `#node`, ссылка на пример | не существуют | кандидаты: `#node/book-1-5` (вариант A) или `/js/`, `/node/` (вариант B) |
+| `/` (`/index.html`) | 200, the only route | Keep: becomes the intro page linking to both visualizers |
+| (JS tab, client state) | no URL | New: `/browser/` |
+| (Node.js tab, client state) | no URL | New: `/node/` |
+| `/engine.js`, `/examples.js` | 200, assets loaded by index.html | Replaced by bundled assets; no redirect needed (never public) |
+| `/test.js` | dev file | Excluded from the build |
+| `/robots.txt`, `/sitemap.xml`, `/favicon.ico`, `/404` | 404 | Create |
+
+No old non-English slugs exist, so no slug redirects are needed.
