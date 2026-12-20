@@ -183,8 +183,9 @@ export function NodeBoard({ s, hl, hlTone }: Props) {
         subtitle={m.subtitle}
         active={hl === 'nextTick' || hl === 'promise'}
         hlTone={hlTone}
+        className="@container"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @xl:grid-cols-2">
           <div>
             <h3 className="mb-2 font-mono text-label text-tick uppercase">{m.nextTick}</h3>
             <ChipList items={s.nextTick} region="nextTick" tone="tick" label={m.nextTick} />
