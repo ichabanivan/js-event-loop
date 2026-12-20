@@ -19,7 +19,7 @@ import { record } from './recorder.ts';
 import { makeJob, type Fn, type SimState } from './state.ts';
 import { submitToPool } from './threadPool.ts';
 import { addTimer, clearTimer } from './timers.ts';
-import { pretty } from './transform.ts';
+import { fnLabels, pretty } from './transform.ts';
 
 const { errors, microtasks, threadPool, render, blocking, nodeLoop } = messages;
 
@@ -167,12 +167,15 @@ export function createGlobals(
     },
   };
   const curLine = () => currentLine(sim);
-  /** The same API called without the transform's line tag (e.g. passed around as a value). */
-  // Keep this source text as is: `.then(console.log)` shows it via pretty() in the trace.
-  const untagged =
-    (n: ApiName) =>
-    (...a: unknown[]) =>
-      api[n](curLine(), ...a);
+  /**
+   * The same API called without the transform's line tag (e.g. `.then(console.log)` passes it as a value).
+   * Labelled with its public name, so chips read "console.log", not the wrapper's source.
+   */
+  const untagged = (n: ApiName, name: string = n) => {
+    const fn = (...a: unknown[]) => api[n](curLine(), ...a);
+    fnLabels.set(fn, name);
+    return fn;
+  };
   // Any property access on `process` in the browser reports it as Node-only.
   const browserProcess = new Proxy(
     {},
@@ -185,7 +188,7 @@ export function createGlobals(
   const clear = (id: unknown) => clearTimer(sim, id);
   const nodeModules = (): Record<string, unknown> => ({
     fs: {
-      readFile: untagged('readFile'),
+      readFile: untagged('readFile', 'fs.readFile'),
       promises: {
         readFile: (p: unknown) =>
           new SimPromise((r: Fn, j: Fn) =>
@@ -193,7 +196,7 @@ export function createGlobals(
           ),
       },
     },
-    crypto: { pbkdf2: untagged('pbkdf2') },
+    crypto: { pbkdf2: untagged('pbkdf2', 'crypto.pbkdf2') },
     net: { connect: connect, createConnection: connect },
   });
   const connect = (port: unknown) => connectSocket(sim, port);
@@ -215,9 +218,13 @@ export function createGlobals(
     requestAnimationFrame: untagged('requestAnimationFrame'),
     fetch: untagged('fetch'),
     blockFor: untagged('blockFor'),
-    console: { log: untagged('log'), info: untagged('log'), warn: untagged('log'), error: untagged('log') },
+    console: Object.fromEntries(
+      (['log', 'info', 'warn', 'error'] as const).map((k) => [k, untagged('log', `console.${k}`)]),
+    ),
     performance: { now: () => sim.clock },
-    process: isNode ? { nextTick: untagged('nextTick'), env: sim.env, platform: 'linux' } : browserProcess,
+    process: isNode
+      ? { nextTick: untagged('nextTick', 'process.nextTick'), env: sim.env, platform: 'linux' }
+      : browserProcess,
     __filename: isNode ? '/app/index.js' : undefined,
     require: isNode
       ? (name: unknown) => {
