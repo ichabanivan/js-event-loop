@@ -92,7 +92,7 @@ export const nodeRules = {
     },
   ],
   legend: [
-    { label: 'nextTick', color: 'nexttick' },
+    { label: 'nextTick', color: 'tick' },
     { label: 'promise', color: 'micro' },
     { label: 'phase callback', color: 'macro' },
     { label: 'libuv / I/O', color: 'io' },

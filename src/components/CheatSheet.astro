@@ -14,7 +14,7 @@ interface Props {
 
 const { title, rules, legend, source, index, id = 'cheat-sheet' } = Astro.props;
 
-// Legend colors from rules.ts → swatch class. rules.ts says `nexttick`, the token is `tick`.
+// Legend colors from rules.ts → swatch class.
 const swatches: Record<string, string> = {
   sync: 'bg-sync',
   micro: 'bg-micro',
@@ -23,7 +23,6 @@ const swatches: Record<string, string> = {
   render: 'bg-render',
   frame: 'bg-frame',
   phase: 'bg-phase',
-  nexttick: 'bg-tick',
   tick: 'bg-tick',
 };
 

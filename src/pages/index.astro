@@ -81,14 +81,17 @@ const entriesIndex = num(home.sections.length + 2);
   <Footer />
 </Base>
 
-<!-- Hero starts hidden only when it will animate; noscript keeps it visible without JS. -->
+<!-- Hero starts hidden only when it will animate; noscript and the timed fallback keep it visible if JS or GSAP fail. -->
 <style is:global>
   @media (prefers-reduced-motion: no-preference) {
-    [data-hero] {
+    html:not(.hero-fallback) [data-hero] {
       visibility: hidden;
     }
   }
 </style>
+<script is:inline>
+  window.__heroFallback = setTimeout(() => document.documentElement.classList.add('hero-fallback'), 2000);
+</script>
 <noscript>
   <style is:inline>
     [data-hero] {
@@ -104,6 +107,7 @@ const entriesIndex = num(home.sections.length + 2);
   let cleanups: Array<() => void> = [];
 
   document.addEventListener('astro:page-load', () => {
+    clearTimeout((window as Window & { __heroFallback?: number }).__heroFallback);
     const hero = document.querySelector<HTMLElement>('[data-hero-root]');
     if (!hero || prefersReducedMotion()) return;
 

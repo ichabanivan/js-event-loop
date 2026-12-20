@@ -50,6 +50,7 @@ export const nav = {
   browser: 'Browser',
   node: 'Node.js',
   skipToContent: 'Skip to content',
+  themeToggle: 'Dark theme',
 } as const;
 
 export const notFound = {
