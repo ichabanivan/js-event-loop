@@ -1,0 +1,68 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import { site, type PageMeta } from '../data/site.ts';
+
+interface Props {
+  meta: PageMeta;
+  noindex?: boolean;
+}
+
+const { meta, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(`${import.meta.env.BASE_URL}og.png`, Astro.site);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': ['WebApplication', 'LearningResource'],
+  name: site.name,
+  description: meta.description,
+  url: canonical.href,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Any (web browser)',
+  inLanguage: 'en-US',
+  isAccessibleForFree: true,
+  learningResourceType: 'interactive visualization',
+  teaches: 'The JavaScript event loop in browsers and Node.js',
+};
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap-index.xml`} />
+    <meta name="theme-color" content="#f6f8ff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0f1e" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={meta.ogTitle} />
+    <meta property="og:description" content={meta.ogDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <!-- theme is applied before paint to avoid a flash; choice persists across View Transitions -->
+    <script is:inline>
+      (() => {
+        const apply = (doc) => {
+          const saved = localStorage.getItem('theme');
+          const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+          doc.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        };
+        apply(document);
+        document.addEventListener('astro:before-swap', (e) => apply(e.newDocument));
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body class="bg-bg text-ink">
+    <slot />
+  </body>
+</html>

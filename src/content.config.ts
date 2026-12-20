@@ -1,0 +1,23 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const exampleSchema = z.object({
+  title: z.string(),
+  slug: z.string(),
+  order: z.number().int(),
+  realNodeCheck: z.boolean(),
+  summary: z.string(),
+  expected: z.array(z.string()).optional(),
+});
+
+export const collections = {
+  browserExamples: defineCollection({
+    loader: glob({ base: './src/content/examples/browser', pattern: '*.md' }),
+    schema: exampleSchema,
+  }),
+  nodeExamples: defineCollection({
+    loader: glob({ base: './src/content/examples/node', pattern: '*.md' }),
+    schema: exampleSchema,
+  }),
+};
