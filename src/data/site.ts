@@ -1,4 +1,5 @@
 // Site name, per-page meta and OG texts, and the intro page copy for `/`.
+import { exampleGroups } from './ui.ts';
 
 export const site = {
   name: 'Event Loop Visualizer',
@@ -106,9 +107,10 @@ export const home = {
       ],
     },
     {
-      heading: 'How to use it',
+      heading: 'How to learn with it',
       paragraphs: [
-        'Pick the browser or Node.js visualizer and choose an example. Press Step (→) to move forward, Back (←) to go back, or Play (Space) to watch it run. Press Edit to change the code or write your own, then Run (Ctrl/Cmd+Enter).',
+        `Take the examples in order. In the browser: “${exampleGroups.basics}”, then “${exampleGroups.promises}”, then “${exampleGroups.rendering}”. Then Node.js: “${exampleGroups.queues}”, “${exampleGroups.phases}”, and “${exampleGroups.io}”. When a run ends, Next example takes you on.`,
+        'Before you step, try Predict the output: put the console lines in the order you expect, then check. Then press Step (→) or Back (←), or Play (Space), and read why each step happens. Every console line is tagged with the queue or phase that printed it. Press Edit to change the code or write your own, then Run (Ctrl/Cmd+Enter).',
       ],
     },
   ],
