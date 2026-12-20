@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Loop — визуализатор (JS и Node.js)</title>
+<style>
+  :root {
+    --bg: #0f1218; --card: #171c25; --line: #262d3a; --text: #e6e9ef; --muted: #8a93a6;
+    --sync: #60a5fa; --micro: #c084fc; --macro: #fb923c; --io: #34d399; --render: #f472b6;
+    --phase: #2dd4bf; --error: #f87171; --idle: #94a3b8; --frame: #fcd34d;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 24px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+  h1 span { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 14px; }
+  .tabs { display: flex; gap: 4px; background: var(--card); padding: 4px; border-radius: 10px; }
+  .tabs button { border: 0; background: none; color: var(--muted); padding: 7px 16px; border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; }
+  .tabs button.on { background: #2a3242; color: var(--text); }
+  .toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 20px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .toolbar select, .toolbar button { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; cursor: pointer; }
+  .toolbar select { max-width: 340px; }
+  .toolbar button:hover { border-color: #3b4558; }
+  .toolbar button:focus-visible, .tabs button:focus-visible, select:focus-visible { outline: 2px solid var(--sync); outline-offset: 1px; }
+  .toolbar .primary { background: #2563eb; border-color: #2563eb; font-weight: 600; }
+  .toolbar .sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
+  #scrub { flex: 1; min-width: 160px; accent-color: var(--sync); }
+  #counter { font-family: var(--mono); color: var(--muted); min-width: 80px; text-align: right; }
+  .toolbar label { color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+  main { display: grid; grid-template-columns: minmax(320px, 1.05fr) minmax(230px, .7fr) minmax(430px, 1.6fr); gap: 14px; padding: 14px 20px; }
+  .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; transition: border-color .25s, box-shadow .25s; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; margin: 0 0 8px; color: var(--muted); font-weight: 700; }
+  .card h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+  .hl { border-color: var(--hl, var(--sync)); box-shadow: 0 0 0 1px var(--hl, var(--sync)), 0 0 18px -4px var(--hl, var(--sync)); }
+
+  /* code */
+  .code-card { display: flex; flex-direction: column; min-height: 360px; }
+  #editor, #codeview { flex: 1; margin: 0; font: 13px/1.6 var(--mono); background: #0c0f14; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 0; tab-size: 2; overflow: auto; min-height: 320px; }
+  #editor { padding: 8px 12px; resize: vertical; outline: none; white-space: pre; }
+  #codeview .ln { padding: 0 12px 0 0; white-space: pre; border-left: 3px solid transparent; }
+  #codeview .ln::before { content: attr(data-n); display: inline-block; width: 34px; padding-right: 10px; text-align: right; color: #4b5568; }
+  #codeview .ln.cur { background: rgba(252, 211, 77, .12); border-left-color: var(--frame); }
+  #codeview .cm { color: #6b7590; }
+  .hidden { display: none !important; }
+
+  /* console */
+  #console { font: 13px/1.5 var(--mono); min-height: 90px; max-height: 220px; overflow: auto; }
+  #console div { padding: 2px 6px; border-bottom: 1px solid #1d2330; }
+  #console div::before { content: '›'; color: var(--muted); margin-right: 8px; }
+  #console .error { color: var(--error); }
+  #console:empty::after { content: 'пока пусто'; color: #4b5568; }
+
+  /* explanation */
+  .explain { border-left: 4px solid var(--k, var(--sync)); min-height: 128px; }
+  .explain .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+  .explain .kind { color: var(--k); font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
+  .explain p { margin: 6px 0 0; font-size: 15px; }
+  #clock { font-family: var(--mono); }
+
+  /* stack */
+  .stack-card { flex: 1; display: flex; flex-direction: column; min-height: 260px; }
+  #stack { flex: 1; display: flex; flex-direction: column-reverse; justify-content: flex-start; gap: 6px; }
+  .frame { background: rgba(252, 211, 77, .1); border: 1px solid rgba(252, 211, 77, .45); color: #fde68a; border-radius: 8px; padding: 7px 10px; font: 12.5px var(--mono); word-break: break-word; }
+  .frame:last-child { box-shadow: 0 0 0 1px rgba(252, 211, 77, .6); }
+  #stack:empty::after { content: 'стек пуст'; color: #4b5568; margin: auto; }
+
+  /* chips (queue items) */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; align-items: flex-start; }
+  .chips:empty::after { content: 'пусто'; color: #4b5568; font-size: 12px; padding: 6px 2px; }
+  .chip { --c: var(--sync); border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--text); padding: 5px 9px; border-radius: 8px; font: 12px var(--mono); max-width: 100%; word-break: break-word; }
+  .chip small { display: block; color: var(--muted); font-family: system-ui, sans-serif; }
+  .enter { animation: pop .45s ease-out; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.06); } to { transform: none; opacity: 1; } }
+  #apis .chip, #libuv .chip { --c: var(--io); }
+  #tasks .chip, .phase .chip { --c: var(--macro); }
+  #micro .chip, #promise .chip { --c: var(--micro); }
+  #nextTick .chip { --c: var(--render); }
+  #raf .chip { --c: var(--render); }
+
+  /* JS tab */
+  .loopbar { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; padding: 0 4px; }
+  .loopbar svg { width: 30px; height: 30px; color: var(--k, var(--muted)); }
+  .spin svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #renderBox { margin-top: 8px; padding: 6px 10px; border-radius: 8px; border: 1px dashed var(--line); color: #4b5568; font-size: 12px; text-align: center; }
+  #renderBox.on { color: var(--render); border-color: var(--render); background: rgba(244, 114, 182, .1); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* Node tab */
+  .main-box { text-align: center; font-weight: 600; color: var(--muted); padding: 8px; }
+  .main-box.active { color: var(--text); }
+  .ring { display: grid; grid-template-columns: 1fr 22px 1fr 22px 1fr; grid-template-rows: auto auto auto; gap: 6px 0; align-items: stretch; }
+  .arrow { display: flex; align-items: center; justify-content: center; color: #4b5568; font-size: 16px; }
+  .phase { min-height: 108px; }
+  .phase h2 { display: flex; justify-content: space-between; }
+  .phase.active { --hl: var(--phase); border-color: var(--phase); box-shadow: 0 0 0 1px var(--phase), 0 0 22px -4px var(--phase); }
+  .phase.active h2 { color: var(--phase); }
+  .phase .desc { font-size: 11.5px; color: var(--muted); margin: -4px 0 6px; }
+  .phase.internal { opacity: .55; }
+  .vcell { display: flex; align-items: center; justify-content: center; color: #4b5568; font-size: 16px; }
+  .microbox { grid-column: 2 / 5; border-style: dashed; }
+  .microbox .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .microbox h3 { font-size: 11.5px; margin: 0 0 6px; color: var(--muted); font-weight: 600; }
+  .pool { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .worker { flex: 1 1 90px; border: 1px dashed var(--line); border-radius: 8px; padding: 5px 8px; font: 11.5px var(--mono); color: #4b5568; min-height: 44px; }
+  .worker.busy { border: 1px solid var(--io); color: var(--text); background: rgba(52, 211, 153, .1); }
+  .worker b { display: block; font: 600 10.5px system-ui; color: var(--muted); }
+  .sub { font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+
+  #app.js .node-only, #app.node .js-only { display: none; }
+
+  details.rules { margin: 0 20px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; }
+  details.rules summary { cursor: pointer; font-weight: 600; }
+  details.rules ol { margin: 10px 0; padding-left: 22px; }
+  details.rules li { margin: 5px 0; }
+  details.rules code, .note code { font-family: var(--mono); background: #0c0f14; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  .note { color: var(--muted); font-size: 12.5px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  @media (max-width: 1200px) { main { grid-template-columns: 1fr 1fr; } .right { grid-column: 1 / -1; } }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .enter, .spin svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Event Loop<span>пошаговый визуализатор</span></h1>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="js" class="on">JavaScript · браузер</button>
+    <button role="tab" data-tab="node">Node.js</button>
+  </nav>
+</header>
+
+<div class="toolbar">
+  <select id="example" aria-label="Пример"></select>
+  <button id="runBtn" class="primary" title="Запустить код (Ctrl+Enter)">▶ Запустить</button>
+  <button id="editBtn" title="Редактировать код">✎ Редактировать</button>
+  <span class="sep"></span>
+  <button id="first" title="В начало (Home)" aria-label="В начало">⏮</button>
+  <button id="prev" title="Шаг назад (←)" aria-label="Шаг назад">◀</button>
+  <button id="play" title="Пауза / продолжить (пробел)" aria-label="Пауза или продолжить">⏸</button>
+  <button id="next" title="Шаг вперёд (→)" aria-label="Шаг вперёд">▶</button>
+  <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Шаг">
+  <span id="counter">0 / 0</span>
+  <label>скорость <input type="range" id="speed" min="0" max="100" value="55" aria-label="Скорость"></label>
+</div>
+
+<main id="app" class="js">
+  <section class="col">
+    <div class="card code-card">
+      <h2>Код <small id="codeHint">нажмите «Запустить» или Ctrl+Enter</small></h2>
+      <textarea id="editor" spellcheck="false" aria-label="Редактор кода"></textarea>
+      <pre id="codeview" class="hidden"></pre>
+    </div>
+    <div class="card" data-hl="console"><h2>Консоль</h2><div id="console"></div></div>
+  </section>
+
+  <section class="col">
+    <div class="card explain" id="explain" aria-live="polite">
+      <div class="meta"><span class="kind" id="kind">готов</span><span id="clock">t = 0 мс</span></div>
+      <p id="msg">Выберите пример или напишите свой код и нажмите «Запустить». Потом шагайте стрелками ← → или включите автопроигрывание.</p>
+    </div>
+    <div class="card stack-card" data-hl="stack"><h2>Call Stack <small>один поток — одна вещь за раз</small></h2><div id="stack"></div></div>
+  </section>
+
+  <section class="col right">
+    <!-- Browser -->
+    <div class="card js-only" data-hl="apis"><h2>Web APIs <small>таймеры и сеть работают вне JS-потока</small></h2><div id="apis" class="chips"></div></div>
+    <div class="loopbar js-only" id="loopbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+      <span id="loopText">Event Loop: ждёт, пока опустеет стек</span>
+    </div>
+    <div class="card js-only" data-hl="micro"><h2>Microtask Queue <small>then / await / queueMicrotask — выполняются ВСЕ</small></h2><div id="micro" class="chips"></div></div>
+    <div class="card js-only" data-hl="tasks"><h2>Task Queue · macrotask <small>setTimeout, события, сеть — по ОДНОЙ за круг</small></h2><div id="tasks" class="chips"></div></div>
+    <div class="card js-only" data-hl="raf"><h2>requestAnimationFrame → Render <small>~каждые 16 мс, если стек свободен</small></h2><div id="raf" class="chips"></div><div id="renderBox">Style → Layout → Paint</div></div>
+
+    <!-- Node.js -->
+    <div class="card main-box node-only" id="mainBox">main: синхронный код модуля (до старта цикла)</div>
+    <div class="ring node-only">
+      <div class="card phase" data-phase="timers"><h2>① timers <span></span></h2><div class="desc">setTimeout / setInterval</div><div class="chips" id="q-timers"></div></div>
+      <div class="arrow">→</div>
+      <div class="card phase" data-phase="pending"><h2>② pending callbacks <span></span></h2><div class="desc">отложенные системные ошибки (TCP)</div><div class="chips" id="q-pending"></div></div>
+      <div class="arrow">→</div>
+      <div class="card phase internal"><h2>③ idle, prepare</h2><div class="desc">внутренняя фаза libuv — JS не выполняется</div></div>
+
+      <div class="vcell">↑</div>
+      <div class="card microbox" data-hl="micro-node">
+        <h2>Микрозадачи <small>после КАЖДОГО колбэка любой фазы и после main</small></h2>
+        <div class="two">
+          <div data-hl="nextTick"><h3>1. process.nextTick</h3><div class="chips" id="nextTick"></div></div>
+          <div data-hl="promise"><h3>2. Promise / queueMicrotask</h3><div class="chips" id="promise"></div></div>
+        </div>
+      </div>
+      <div class="vcell">↓</div>
+
+      <div class="card phase" data-phase="close"><h2>⑥ close callbacks <span></span></h2><div class="desc">socket.on('close')</div><div class="chips" id="q-close"></div></div>
+      <div class="arrow">←</div>
+      <div class="card phase" data-phase="check"><h2>⑤ check <span></span></h2><div class="desc">setImmediate</div><div class="chips" id="q-check"></div></div>
+      <div class="arrow">←</div>
+      <div class="card phase" data-phase="poll"><h2>④ poll <span></span></h2><div class="desc">I/O-колбэки (fs, сеть); здесь цикл ждёт</div><div class="chips" id="q-poll"></div></div>
+    </div>
+    <div class="card node-only" data-hl="pool" id="libuvCard">
+      <h2>libuv <small>работает параллельно JS</small></h2>
+      <div class="sub">Таймеры и сокеты (ядро ОС)</div>
+      <div class="chips" id="libuv"></div>
+      <div class="sub" id="poolTitle">Пул потоков (fs, crypto, dns.lookup, zlib)</div>
+      <div class="pool" id="pool"></div>
+      <div class="sub">Ждут свободный поток</div>
+      <div class="chips" id="waiting"></div>
+    </div>
+  </section>
+</main>
+
+<details class="rules" id="rules-js" open>
+  <summary>Правила браузерного event loop — шпаргалка</summary>
+  <ol>
+    <li><b>Один поток, один стек.</b> Пока в стеке что-то есть, никакой колбэк не выполнится и страница не перерисуется.</li>
+    <li><b>Web APIs</b> (таймеры, сеть, DOM-события) работают вне JS. Когда результат готов, колбэк лишь <i>ставится в очередь</i>.</li>
+    <li><b>Один круг цикла:</b> взять <b>одну</b> задачу (macrotask) → выполнить <b>все</b> микрозадачи → если пора кадр: колбэки <code>requestAnimationFrame</code> → рендер → следующий круг.</li>
+    <li><b>Микрозадачи:</b> <code>then/catch/finally</code>, продолжение после <code>await</code>, <code>queueMicrotask</code>. Новые микрозадачи выполняются в том же проходе, поэтому бесконечная цепочка «морит голодом» и таймеры, и рендер.</li>
+    <li><b>async-функция работает синхронно до первого <code>await</code>.</b> Код после <code>await</code> всегда идёт микрозадачей, даже для <code>await null</code>.</li>
+    <li><code>setTimeout(fn, 0)</code> задаёт <b>минимальную</b> задержку, а не точное время. После 5 уровней вложенности браузер поднимает её до 4 мс.</li>
+    <li>Если промис разрешается другим промисом (<code>resolve(promise)</code>, <code>return promise</code> из async), появляются <b>лишние тики</b> микрозадач.</li>
+    <li>Долгий синхронный код (книга: «don't starve the event loop») блокирует всё. Режьте работу на части или выносите её в Web Worker.</li>
+  </ol>
+  <div class="legend"><span><i style="background:var(--sync)"></i>синхронно</span><span><i style="background:var(--micro)"></i>микрозадача</span><span><i style="background:var(--macro)"></i>макрозадача</span><span><i style="background:var(--io)"></i>I/O, сеть</span><span><i style="background:var(--render)"></i>рендер</span><span><i style="background:var(--frame)"></i>кадр стека</span></div>
+</details>
+
+<details class="rules hidden" id="rules-node" open>
+  <summary>Правила event loop в Node.js — шпаргалка (по книге «Distributed Systems with Node.js» и докам Node)</summary>
+  <ol>
+    <li><b>Сначала весь синхронный код модуля</b>, затем очереди nextTick и промисов, и только потом стартует цикл.</li>
+    <li><b>Фазы по кругу:</b> timers → pending → idle/prepare → <b>poll</b> → check → close. У каждой фазы своя FIFO-очередь. Фаза выполняет свои колбэки и переходит к следующей.</li>
+    <li><b>После каждого колбэка</b> (Node ≥ 11) выполняется <b>вся</b> очередь <code>process.nextTick</code>, затем <b>вся</b> очередь промисов. nextTick приоритетнее промисов.</li>
+    <li><code>setTimeout(fn, 0)</code> в Node означает 1 мс. В главном модуле порядок <code>setTimeout(0)</code> и <code>setImmediate</code> <b>не гарантирован</b>. Внутри I/O-колбэка <code>setImmediate</code> выполняется первым всегда.</li>
+    <li><code>setImmediate</code>, вызванный в фазе check, попадёт в check <b>следующей</b> итерации, так что цикл живёт. Рекурсивный <code>process.nextTick</code> управление не отдаёт никогда: «never break up work using process.nextTick()».</li>
+    <li><b>poll:</b> если колбэков нет и setImmediate не ждут, цикл ждёт здесь завершения I/O или ближайшего таймера.</li>
+    <li><b>Пул потоков libuv</b> обслуживает fs, crypto, dns.lookup и zlib: по умолчанию 4 потока, <code>UV_THREADPOOL_SIZE</code> до 1024. Сеть работает на неблокирующих сокетах ОС, без пула.</li>
+    <li><b>Не выпускайте Zalgo:</b> колбэк должен быть всегда асинхронным. Раннюю ошибку отдавайте через <code>process.nextTick(cb, err)</code>.</li>
+    <li>Процесс завершается, когда не осталось активных таймеров, I/O и колбэков. Необработанное исключение или rejection роняют процесс.</li>
+  </ol>
+  <div class="legend"><span><i style="background:var(--render)"></i>nextTick</span><span><i style="background:var(--micro)"></i>промис</span><span><i style="background:var(--macro)"></i>колбэк фазы</span><span><i style="background:var(--io)"></i>libuv / I/O</span><span><i style="background:var(--phase)"></i>активная фаза</span><span><i style="background:var(--frame)"></i>кадр стека</span></div>
+</details>
+<p class="note" style="margin: 0 20px 24px">
+  Это симулятор с виртуальным временем: fs.readFile длится 3 мс, crypto.pbkdf2 40 мс, fetch 30 мс, одна итерация цикла Node ≈ 1 мс, лимит 900 шагов.
+  Поддерживаются <code>setTimeout/Interval</code>, <code>setImmediate</code>, <code>process.nextTick</code>, <code>Promise</code>, <code>async/await</code>, <code>queueMicrotask</code>,
+  <code>requestAnimationFrame</code>, <code>fetch</code>, <code>require('fs'|'crypto'|'net')</code> и <code>blockFor(ms)</code> (имитация тяжёлой синхронной работы).
+  Код не должен содержать бесконечный <code>while</code>: его не остановить.
+</p>
+
+<script src="engine.js"></script>
+<script src="examples.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KIND = {
+    sync: ['синхронно', '--sync'], micro: ['микрозадача', '--micro'], macro: ['макрозадача', '--macro'], io: ['I/O', '--io'],
+    render: ['рендер', '--render'], phase: ['фаза цикла', '--phase'], idle: ['ожидание', '--idle'], done: ['готово', '--idle'], error: ['стоп', '--error'],
+  };
+  const state = {
+    js: { ex: 0, code: EXAMPLES.js[0].code, trace: [], i: 0 },
+    node: { ex: 0, code: EXAMPLES.node[0].code, trace: [], i: 0 },
+  };
+  let tab = 'js', timer = null, playing = false, editing = true, lastIds = new Set();
+  const cur = () => state[tab];
+
+  function fillExamples() {
+    $('example').innerHTML = EXAMPLES[tab].map((e, i) => `<option value="${i}">${e.title}</option>`).join('');
+    $('example').value = cur().ex;
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function setEditing(on) {
+    editing = on;
+    $('editor').classList.toggle('hidden', !on);
+    $('codeview').classList.toggle('hidden', on);
+    $('codeHint').textContent = on ? 'нажмите «Запустить» или Ctrl+Enter' : 'подсвечена выполняемая строка';
+    if (on) { stop(); $('editor').focus(); }
+  }
+
+  function runCode(autoplay) {
+    stop();
+    const s = cur();
+    s.code = $('editor').value;
+    const r = EventLoopSim.simulate(s.code, tab === 'node' ? 'node' : 'browser');
+    if (r.error) {
+      s.trace = [];
+      setEditing(true);
+      paintExplain({ kind: 'error', msg: r.error, clock: 0 });
+      return;
+    }
+    s.trace = r.trace; s.i = 0;
+    $('codeview').innerHTML = s.code.split('\n').map((ln, i) =>
+      `<div class="ln" data-n="${i + 1}">${/^\s*\/\//.test(ln) ? `<span class="cm">${esc(ln)}</span>` : esc(ln) || ' '}</div>`).join('');
+    setEditing(false);
+    lastIds = new Set();
+    $('scrub').max = s.trace.length - 1;
+    show(0);
+    if (autoplay) play();
+  }
+
+  function paintExplain(t) {
+    const [name, v] = KIND[t.kind] || KIND.sync;
+    $('explain').style.setProperty('--k', `var(${v})`);
+    $('kind').textContent = name;
+    $('msg').textContent = t.msg;
+    let c = `t = ${t.clock} мс`;
+    if (tab === 'node' && t.phase) c += t.phase === 'main' ? ' · main' : ` · итерация ${t.iter}`;
+    $('clock').textContent = c;
+  }
+
+  function chips(el, items, extra) {
+    el.innerHTML = items.map((x) => `<div class="chip${lastIds.has(x.id) ? '' : ' enter'}">${esc(x.label)}${extra && extra(x) ? `<small>${esc(extra(x))}</small>` : ''}</div>`).join('');
+  }
+
+  function show(i) {
+    const s = cur();
+    if (!s.trace.length) return;
+    i = Math.max(0, Math.min(s.trace.length - 1, i));
+    s.i = i;
+    const t = s.trace[i];
+    $('scrub').value = i;
+    $('counter').textContent = `${i + 1} / ${s.trace.length}`;
+    paintExplain(t);
+
+    // code line
+    $('codeview').querySelectorAll('.cur').forEach((n) => n.classList.remove('cur'));
+    const ln = $('codeview').children[t.line - 1];
+    if (ln) { ln.classList.add('cur'); ln.scrollIntoView({ block: 'nearest' }); }
+
+    // stack
+    $('stack').innerHTML = t.stack.map((f) => `<div class="frame${lastIds.has(f.id) ? '' : ' enter'}">${esc(f.label)}</div>`).join('');
+
+    // console
+    const prevLen = i > 0 ? s.trace[i - 1].console.length : 0;
+    $('console').innerHTML = t.console.map((c, k) => `<div class="${c.type === 'error' ? 'error' : ''}${k >= prevLen ? ' enter' : ''}">${esc(c.text)}</div>`).join('');
+    $('console').scrollTop = 1e6;
+
+    // highlight
+    document.querySelectorAll('.hl').forEach((n) => n.classList.remove('hl'));
+    const hlColor = (KIND[t.kind] || KIND.sync)[1];
+    const hlEl = document.querySelector(`[data-hl="${t.hl}"]`) || (t.hl === 'micro' && tab === 'node' && document.querySelector('[data-hl="promise"]'));
+    if (hlEl) { hlEl.classList.add('hl'); hlEl.style.setProperty('--hl', `var(${hlColor})`); }
+
+    if (tab === 'js') {
+      chips($('apis'), t.apis, (a) => a.info);
+      chips($('tasks'), t.tasks);
+      chips($('micro'), t.micro);
+      chips($('raf'), t.raf);
+      $('renderBox').classList.toggle('on', t.rendering);
+      const lb = $('loopbar');
+      const busy = ['tasks', 'micro', 'raf'].includes(t.hl) && t.kind !== 'sync';
+      lb.classList.toggle('spin', busy);
+      lb.style.setProperty('--k', `var(${hlColor})`);
+      $('loopText').textContent = t.kind === 'done' ? 'Event Loop: всё выполнено'
+        : t.stack.length ? 'Event Loop ждёт: стек занят' : t.kind === 'idle' ? 'Event Loop простаивает' : 'Event Loop: стек пуст → смотрит в очереди';
+    } else {
+      $('mainBox').classList.toggle('active', t.phase === 'main');
+      $('mainBox').classList.toggle('hl', t.phase === 'main');
+      document.querySelectorAll('.phase[data-phase]').forEach((p) => {
+        const name = p.dataset.phase;
+        p.classList.toggle('active', t.phase === name);
+        chips($('q-' + name), t.q[name]);
+        p.querySelector('h2 span').textContent = t.q[name].length || '';
+      });
+      chips($('nextTick'), t.nextTick);
+      chips($('promise'), t.promise);
+      chips($('libuv'), t.apis, (a) => a.info);
+      const size = t.pool.size;
+      $('poolTitle').textContent = `Пул потоков: ${size} ${size === 1 ? 'поток' : size < 5 ? 'потока' : 'потоков'} (fs, crypto, dns.lookup, zlib)`;
+      const shown = Math.min(size, 8);
+      let html = '';
+      for (let k = 0; k < shown; k++) {
+        const w = t.pool.workers[k];
+        html += w ? `<div class="worker busy${lastIds.has(w.id) ? '' : ' enter'}"><b>поток ${k + 1} · ${esc(w.info)}</b>${esc(w.label)}</div>` : `<div class="worker"><b>поток ${k + 1}</b>свободен</div>`;
+      }
+      if (size > shown) html += `<div class="worker"><b>…</b>ещё ${size - shown}</div>`;
+      $('pool').innerHTML = html;
+      chips($('waiting'), t.pool.waiting);
+    }
+
+    lastIds = new Set();
+    const add = (a) => a.forEach((x) => x && lastIds.add(x.id));
+    add(t.stack); add(t.apis); add(t.tasks); add(t.micro); add(t.raf); add(t.nextTick); add(t.promise);
+    Object.values(t.q).forEach(add); add(t.pool.workers); add(t.pool.waiting);
+    if (i === s.trace.length - 1) stop();
+  }
+
+  const delay = () => 2200 - +$('speed').value * 20;
+  function play() {
+    if (!cur().trace.length) return runCode(true);
+    if (cur().i >= cur().trace.length - 1) show(0);
+    playing = true; $('play').textContent = '⏸';
+    clearTimeout(timer);
+    const tick = () => { if (!playing) return; show(cur().i + 1); if (playing) timer = setTimeout(tick, delay()); };
+    timer = setTimeout(tick, delay());
+  }
+  function stop() { playing = false; clearTimeout(timer); $('play').textContent = '⏵'; }
+
+  function switchTab(name) {
+    stop();
+    cur().code = $('editor').value;
+    tab = name;
+    document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+    $('app').className = name;
+    $('rules-js').classList.toggle('hidden', name !== 'js');
+    $('rules-node').classList.toggle('hidden', name !== 'node');
+    fillExamples();
+    $('editor').value = cur().code;
+    if (cur().trace.length) { runCode(false); } else { setEditing(true); clearPanels(); }
+  }
+  function clearPanels() {
+    ['stack', 'console', 'apis', 'tasks', 'micro', 'raf', 'nextTick', 'promise', 'libuv', 'pool', 'waiting', 'q-timers', 'q-pending', 'q-poll', 'q-check', 'q-close'].forEach((id) => { $(id).innerHTML = ''; });
+    $('counter').textContent = '0 / 0';
+    paintExplain({ kind: 'idle', clock: 0, msg: tab === 'node'
+      ? 'Node.js: смотрите, как колбэки проходят фазы цикла и как между ними выполняются nextTick и промисы. Нажмите «Запустить».'
+      : 'Браузер: смотрите, как код идёт через стек, Web APIs, очередь задач и очередь микрозадач. Нажмите «Запустить».' });
+  }
+
+  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $('example').addEventListener('change', (e) => {
+    const s = cur(); s.ex = +e.target.value;
+    $('editor').value = EXAMPLES[tab][s.ex].code;
+    runCode(false);
+  });
+  $('runBtn').addEventListener('click', () => runCode(true));
+  $('editBtn').addEventListener('click', () => setEditing(true));
+  $('play').addEventListener('click', () => (playing ? stop() : play()));
+  $('next').addEventListener('click', () => { stop(); show(cur().i + 1); });
+  $('prev').addEventListener('click', () => { stop(); show(cur().i - 1); });
+  $('first').addEventListener('click', () => { stop(); show(0); });
+  $('scrub').addEventListener('input', (e) => { stop(); show(+e.target.value); });
+  $('editor').addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCode(true); }
+    if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (editing || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range') return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); stop(); show(cur().i + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); show(cur().i - 1); }
+    else if (e.key === ' ') { e.preventDefault(); playing ? stop() : play(); }
+    else if (e.key === 'Home') { stop(); show(0); }
+  });
+
+  fillExamples();
+  $('editor').value = cur().code;
+  runCode(false);
+})();
+</script>
+</body>
+</html>
