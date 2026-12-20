@@ -33,6 +33,26 @@ export const editor = {
   leaveHint: 'Press Esc, then Tab to leave the editor',
 } as const;
 
+/** "Predict the output": guess the console order before stepping. */
+export const predict = {
+  title: 'Predict the output',
+  intro: 'Before you step, click the lines in the order you think they will print.',
+  pool: 'Lines to place',
+  yours: 'Your order',
+  emptyYours: 'Click a line above to place it first',
+  undo: 'Undo',
+  reset: 'Start over',
+  reveal: 'Show the answer',
+  answer: 'Real order',
+  score: (right: number, total: number) =>
+    right === total
+      ? `All ${total} in the right place. Step through to see why.`
+      : `${right} of ${total} in the right place. Step through to see why.`,
+  placeAria: (text: string) => `Place “${text}” next`,
+  right: 'right place',
+  wrong: 'wrong place',
+} as const;
+
 export const panels = {
   code: {
     title: 'Code',

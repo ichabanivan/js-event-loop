@@ -37,22 +37,29 @@ export function ConsolePanel({ lines, active, hlTone }: Props) {
 
 const consoleCopy = panels.console;
 
+/** Where a line was printed from, as a colored tag (shared with the Predict panel). */
+export function SourceTag({ source }: { source: ConsoleLine['source'] }) {
+  const from = (source && source in sourceTone ? source : 'main') as ConsoleSource;
+  return (
+    <span
+      aria-hidden="true"
+      style={toneVar(sourceTone[from])}
+      className="w-24 shrink-0 truncate border-l-2 border-(--c) pl-1.5 text-label text-muted"
+    >
+      {consoleCopy.source[from]}
+    </span>
+  );
+}
+
 /** One printed line with a tag naming the queue or phase it came from. */
 function ConsoleRow({ line }: { line: ConsoleLine }) {
   const from = (line.source && line.source in sourceTone ? line.source : 'main') as ConsoleSource;
-  const label = consoleCopy.source[from];
   return (
     <li
       className={`flex items-baseline gap-2 ${line.type === 'error' ? 'text-danger' : 'text-ink'}`}
-      aria-label={consoleCopy.sourceAria(line.text, label)}
+      aria-label={consoleCopy.sourceAria(line.text, consoleCopy.source[from])}
     >
-      <span
-        aria-hidden="true"
-        style={toneVar(sourceTone[from])}
-        className="w-20 shrink-0 truncate border-l-2 border-(--c) pl-1.5 text-label text-muted"
-      >
-        {label}
-      </span>
+      <SourceTag source={line.source} />
       <span className="min-w-0 wrap-anywhere">{line.text}</span>
     </li>
   );

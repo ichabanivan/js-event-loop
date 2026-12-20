@@ -9,6 +9,7 @@ import { ConsolePanel } from './ConsolePanel.tsx';
 import { ExplainCard } from './ExplainCard.tsx';
 import { NodeBoard } from './NodeBoard.tsx';
 import { Panel } from './QueuePanel.tsx';
+import { Predict } from './Predict.tsx';
 import { StackPanel } from './StackPanel.tsx';
 import { Toolbar, Transport } from './Toolbar.tsx';
 import { kindTone, panelFor } from './regions.ts';
@@ -60,6 +61,9 @@ export default function Visualizer({ mode, examples }: Props) {
               onRun={() => void sim.run(sim.code, true)}
             />
           </Panel>
+          {!sim.editing && sim.trace.length > 0 && (
+            <Predict key={`${sim.slug}:${sim.code}`} seed={sim.slug} answer={sim.trace.at(-1)!.console} />
+          )}
         </div>
 
         <div className={`${col} max-sm:order-first`}>
