@@ -149,6 +149,9 @@ export function transform(src: string): string {
 /** Explicit chip labels for runtime-made functions (resolve/reject). */
 export const fnLabels = new WeakMap<object, string>();
 
+/** Longest callback label before it is cut with an ellipsis. */
+const LABEL_MAX = 46;
+
 /** Readable label for a callback, reversing the transform noise. */
 export function pretty(fn: unknown): string {
   if (typeof fn !== 'function') return String(fn);
@@ -169,7 +172,7 @@ export function pretty(fn: unknown): string {
     .replace(/,\)/g, ')')
     .replace(/\s+/g, ' ')
     .trim();
-  return s.length > 46 ? s.slice(0, 45) + '…' : s;
+  return s.length > LABEL_MAX ? s.slice(0, LABEL_MAX - 1) + '…' : s;
 }
 
 /** True for user functions that push their own frame via __enter. */

@@ -69,7 +69,11 @@ function realNode(code: string): string[] {
 describe('examples', () => {
   test('example files were found', () => {
     assert.ok(examples.length > 20);
-    for (const slug of STARVATION) assert.ok(examples.some((e) => e.slug === slug), slug);
+    for (const slug of STARVATION)
+      assert.ok(
+        examples.some((e) => e.slug === slug),
+        slug,
+      );
   });
   for (const ex of examples) {
     test(`${ex.mode}/${ex.slug}`, () => {
@@ -87,7 +91,9 @@ describe('examples', () => {
 
 describe('transform', () => {
   test('await inside strings and comments is untouched', () => {
-    const out = transform('async function f() { const s = "await me"; // await\n await 1; return `await ${s}`; }');
+    const out = transform(
+      'async function f() { const s = "await me"; // await\n await 1; return `await ${s}`; }',
+    );
     assert.match(out, /"await me"/);
     assert.match(out, /\/\/ await\n/);
     assert.match(out, /`await \$\{s\}`/);
@@ -105,7 +111,10 @@ describe('transform', () => {
   });
 
   test('named functions get their own stack frame', () => {
-    const trace = run('function outer() { inner(); }\nfunction inner() { console.log(1); }\nouter();', 'browser');
+    const trace = run(
+      'function outer() { inner(); }\nfunction inner() { console.log(1); }\nouter();',
+      'browser',
+    );
     const deepest = trace.find((s) => s.stack.some((f) => f.label === 'inner()'));
     assert.deepEqual(
       deepest?.stack.map((f) => f.label),
@@ -138,7 +147,8 @@ describe('snapshots', () => {
 
 describe('bug fixes', () => {
   test('(a) ECONNREFUSED: error handlers run before close handlers', () => {
-    const code = "const s = require('net').connect(1);\ns.on('error', () => console.log('error'));\ns.on('close', () => console.log('close'));";
+    const code =
+      "const s = require('net').connect(1);\ns.on('error', () => console.log('error'));\ns.on('close', () => console.log('close'));";
     assert.deepEqual(lastConsole(run(code, 'node')), ['error', 'close']);
   });
 
@@ -163,7 +173,9 @@ describe('bug fixes', () => {
     assert.ok(!flat.some((s) => s.msg.includes(note)));
     const nested = examples.find((e) => e.slug === 'nested-settimeout-clamp');
     assert.ok(nested);
-    const msgs = run(nested.code, 'browser').filter((s) => s.msg.startsWith('setTimeout: the browser starts'));
+    const msgs = run(nested.code, 'browser').filter((s) =>
+      s.msg.startsWith('setTimeout: the browser starts'),
+    );
     // 8 timers: nesting levels 0..5 are not clamped, levels 6 and 7 are
     assert.deepEqual(
       msgs.map((s) => s.msg.includes(note)),
