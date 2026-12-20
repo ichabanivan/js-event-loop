@@ -36,6 +36,8 @@ export interface Worker extends Item {
 export interface ConsoleLine {
   readonly text: string;
   readonly type: 'log' | 'error';
+  /** Queue or phase of the callback that printed it; absent for the main script. */
+  readonly source?: Region;
 }
 
 export interface Snapshot {

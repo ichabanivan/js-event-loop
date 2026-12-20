@@ -12,6 +12,7 @@ import {
   exitFunction,
   popFrame,
   pushFrame,
+  consoleLine,
   recordCall,
   setLine,
 } from './stack.ts';
@@ -66,7 +67,7 @@ export function createGlobals(
         `console.log(${args.map((a) => formatValue(a)).join(', ')})`.replace(LOG_FRAME_TRIM, '$1…)'),
         line,
       );
-      sim.console.push({ text, type: 'log' });
+      sim.console.push(consoleLine(sim, text, 'log'));
       record(sim, messages.console.log(text), 'sync', 'console');
       popFrame(sim);
     },

@@ -104,6 +104,8 @@ export interface SimState {
   unhandled: PromiseState[];
   /** Step to record when a self-framed function pushes its frame (see runJob). */
   pendingEnter: { msg: string; kind: StepKind; hl: Region; sourceId: number } | null;
+  /** Queue or phase of the callback running now (null while the main script runs). */
+  runningFrom: Region | null;
 }
 
 export function createState(mode: Mode, timings: SimTimings): SimState {
@@ -113,6 +115,7 @@ export function createState(mode: Mode, timings: SimTimings): SimState {
     microRegion: isNode ? 'promise' : 'micro',
     timings,
     trace: [],
+    runningFrom: null,
     clock: 0,
     stack: [],
     apis: [],

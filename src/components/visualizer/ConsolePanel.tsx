@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import type { ConsoleLine } from '../../lib/engine/types.ts';
 import { panels } from '../../data/ui.ts';
 import { Panel } from './QueuePanel.tsx';
-import type { Tone } from './regions.ts';
+import { sourceTone, toneVar, type ConsoleSource, type Tone } from './regions.ts';
 
 interface Props {
   lines: readonly ConsoleLine[];
@@ -26,18 +26,34 @@ export function ConsolePanel({ lines, active, hlTone }: Props) {
         className="max-h-56 min-h-16 overflow-y-auto border border-line bg-surface-2 p-3 font-mono text-small"
       >
         {lines.length ? (
-          lines.map((l, i) => (
-            <li key={i} className={l.type === 'error' ? 'text-danger' : 'text-ink'}>
-              <span aria-hidden="true" className="mr-2 text-muted">
-                ›
-              </span>
-              {l.text}
-            </li>
-          ))
+          lines.map((l, i) => <ConsoleRow key={i} line={l} />)
         ) : (
           <li className="text-muted">{panels.console.empty}</li>
         )}
       </ol>
     </Panel>
+  );
+}
+
+const consoleCopy = panels.console;
+
+/** One printed line with a tag naming the queue or phase it came from. */
+function ConsoleRow({ line }: { line: ConsoleLine }) {
+  const from = (line.source && line.source in sourceTone ? line.source : 'main') as ConsoleSource;
+  const label = consoleCopy.source[from];
+  return (
+    <li
+      className={`flex items-baseline gap-2 ${line.type === 'error' ? 'text-danger' : 'text-ink'}`}
+      aria-label={consoleCopy.sourceAria(line.text, label)}
+    >
+      <span
+        aria-hidden="true"
+        style={toneVar(sourceTone[from])}
+        className="w-20 shrink-0 truncate border-l-2 border-(--c) pl-1.5 text-label text-muted"
+      >
+        {label}
+      </span>
+      <span className="min-w-0 wrap-anywhere">{line.text}</span>
+    </li>
   );
 }

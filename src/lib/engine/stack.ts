@@ -4,7 +4,7 @@ import { formatValue } from './format.ts';
 import { record } from './recorder.ts';
 import { CRASH, isSentinel, nextId, type Frame, type Job, type SimState } from './state.ts';
 import { selfFramed } from './transform.ts';
-import type { Region, StepKind } from './types.ts';
+import type { ConsoleLine, Region, StepKind } from './types.ts';
 
 const { frames, errors } = messages;
 
@@ -67,6 +67,8 @@ export function runJob(sim: SimState, job: Job, msg: string, kind: StepKind, hl:
     pushFrame(sim, job.label, job.line, job.id);
     record(sim, msg, kind, hl);
   }
+  const outer = sim.runningFrom;
+  sim.runningFrom = hl;
   try {
     job.fn(...(job.args ?? []));
   } catch (e) {
@@ -75,6 +77,8 @@ export function runJob(sim: SimState, job: Job, msg: string, kind: StepKind, hl:
     sim.stack.length = depth;
     reportUncaught(sim, e);
     return;
+  } finally {
+    sim.runningFrom = outer;
   }
   sim.pendingEnter = null;
   if (!own) {
@@ -83,9 +87,15 @@ export function runJob(sim: SimState, job: Job, msg: string, kind: StepKind, hl:
   }
 }
 
+/** A console line tagged with the queue or phase it was printed from. */
+export const consoleLine = (sim: SimState, text: string, type: ConsoleLine['type']): ConsoleLine =>
+  sim.runningFrom ? { text, type, source: sim.runningFrom } : { text, type };
+
 /** The browser logs the error and goes on; Node crashes the process. */
 export function reportUncaught(sim: SimState, e: unknown, inPromise = false): void {
-  sim.console.push({ text: `Uncaught ${inPromise ? '(in promise) ' : ''}${formatValue(e)}`, type: 'error' });
+  sim.console.push(
+    consoleLine(sim, `Uncaught ${inPromise ? '(in promise) ' : ''}${formatValue(e)}`, 'error'),
+  );
   if (sim.isNode) {
     record(sim, errors.uncaughtNode(formatValue(e)), 'error', 'console', true);
     throw CRASH;

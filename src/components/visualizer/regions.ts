@@ -29,6 +29,22 @@ export const kindTone: Record<StepKind, Tone> = {
   error: 'danger',
 };
 
+/** Where a console line came from → its color: the same colors as the queues and the legend. */
+export const sourceTone = {
+  main: 'sync',
+  micro: 'micro',
+  promise: 'micro',
+  nextTick: 'tick',
+  tasks: 'macro',
+  raf: 'render',
+  timers: 'macro',
+  pending: 'macro',
+  poll: 'macro',
+  check: 'macro',
+  close: 'macro',
+} as const satisfies Record<string, Tone>;
+export type ConsoleSource = keyof typeof sourceTone;
+
 /** Dynamic colors go through a CSS variable, never a runtime class name. */
 export const toneVar = (tone: Tone): CSSProperties => ({ '--c': `var(--${tone})` }) as CSSProperties;
 

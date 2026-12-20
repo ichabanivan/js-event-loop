@@ -40,7 +40,25 @@ export const panels = {
     hintRunning: 'The highlighted line is running',
     line: (n: number) => `line ${n}`,
   },
-  console: { title: 'Console', empty: 'Nothing logged yet' },
+  console: {
+    title: 'Console',
+    empty: 'Nothing logged yet',
+    /** Tag on each line: where the code that printed it was queued. */
+    source: {
+      main: 'sync',
+      micro: 'microtask',
+      promise: 'promise',
+      nextTick: 'nextTick',
+      tasks: 'task',
+      raf: 'rAF',
+      timers: 'timers',
+      pending: 'pending',
+      poll: 'poll',
+      check: 'check',
+      close: 'close',
+    },
+    sourceAria: (text: string, from: string) => `${text}, printed from ${from}`,
+  },
   explain: { aria: 'Step explanation' },
   callStack: {
     title: 'Call stack',
