@@ -76,12 +76,16 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
 
       const theme = EditorView.theme({
         '&': {
-          maxHeight: '40rem',
+          maxHeight: 'var(--code-max-height)',
           backgroundColor: 'var(--surface)',
           color: 'var(--ink)',
           fontSize: 'var(--text-code)',
         },
-        '.cm-scroller': { overflow: 'auto', fontFamily: 'var(--font-mono)', lineHeight: '1.65' },
+        '.cm-scroller': {
+          overflow: 'auto',
+          fontFamily: 'var(--font-mono)',
+          lineHeight: 'var(--code-leading)',
+        },
         '.cm-content': { caretColor: 'var(--accent)' },
         '&.cm-focused': { outline: '2px solid var(--accent)', outlineOffset: '2px' },
         '.cm-gutters': {
@@ -165,7 +169,11 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
   return (
     <div>
       <div ref={host} className="min-h-40 border border-line">
-        {!ready && <pre className="overflow-x-auto p-3 font-mono text-code text-ink">{code}</pre>}
+        {!ready && (
+          <pre className="max-h-(--code-max-height) overflow-hidden py-1 pr-3 pl-12 font-mono text-code leading-(--code-leading) whitespace-pre-wrap text-ink">
+            {code}
+          </pre>
+        )}
       </div>
       <p className="mt-2 min-h-5 font-mono text-label text-muted" aria-live="polite">
         {focused ? editorText.leaveHint : ''}

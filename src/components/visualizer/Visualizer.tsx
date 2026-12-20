@@ -33,7 +33,8 @@ export default function Visualizer({ mode, examples }: Props) {
 
   usePresenterKeys(root, sim);
 
-  const col = 'flex min-w-0 flex-col gap-px bg-line [&>*:last-child]:grow';
+  // inline-size containment: no column's content (e.g. the editor before its styles mount) can resize the grid.
+  const col = 'flex min-w-0 flex-col gap-px bg-line [contain:inline-size] [&>*:last-child]:grow';
   return (
     <div ref={root} className="relative border border-line bg-surface pb-dock sm:pb-0">
       <Toolbar sim={sim} examples={examples} />

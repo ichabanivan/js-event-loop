@@ -3,6 +3,25 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 
+/* Metric-matched fallbacks: text lays out the same before and after the web font swaps in (no layout shift).
+   Measured in Chrome against Geist: width ×1.0263, ascent 101/1000, descent 29/1000. */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 102.63%;
+  ascent-override: 98.41%;
+  descent-override: 28.26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Mono Fallback';
+  src: local('Courier New'), local('Liberation Mono');
+  size-adjust: 99.98%;
+  ascent-override: 101.02%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* Theme values: switched by [data-theme] on <html>. Region hues are tuned per theme for AA on surfaces. */
@@ -26,6 +45,8 @@
   --frame: #7c5f00;
   --phase: #0b6e78;
   --danger: #c22727;
+  --code-leading: 1.65;
+  --code-max-height: 40rem;
   --accent-wash: color-mix(in srgb, var(--accent) 14%, transparent);
   --accent-wash-strong: color-mix(in srgb, var(--accent) 28%, transparent);
 }
@@ -73,8 +94,8 @@
 }
 
 @theme {
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Geist Variable', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, monospace;
 
   /* type scale: label · small · body · lead · h3 · h2 · h1 · display */
   --text-label: 0.75rem;
