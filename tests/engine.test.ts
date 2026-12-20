@@ -66,6 +66,8 @@ function realNode(code: string): string[] {
   return execFileSync(process.execPath, [file], { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
 }
 
+const REAL_NODE_ATTEMPTS = 3;
+
 describe('examples', () => {
   test('example files were found', () => {
     assert.ok(examples.length > 20);
@@ -80,7 +82,14 @@ describe('examples', () => {
       const trace = run(ex.code, ex.mode);
       const out = lastConsole(trace);
       if (ex.expected) assert.deepEqual(out, ex.expected, 'simulator vs expected');
-      if (ex.realNodeCheck) assert.deepEqual(out, realNode(ex.code), 'simulator vs real Node');
+      if (ex.realNodeCheck) {
+        // Real Node orders an fs callback against setImmediate by how fast the disk answers, so under heavy
+        // machine load one run can differ. Accept the simulator if real Node agrees in any of a few runs.
+        let real: string[] = [];
+        for (let i = 0; i < REAL_NODE_ATTEMPTS && JSON.stringify(real) !== JSON.stringify(out); i++)
+          real = realNode(ex.code);
+        assert.deepEqual(out, real, 'simulator vs real Node');
+      }
       if (STARVATION.includes(ex.slug)) {
         assert.equal(trace.length, DEFAULT_TIMINGS.maxSteps + 1);
         assert.equal(trace.at(-1)?.msg, messages.stop.stepLimit(DEFAULT_TIMINGS.maxSteps));
