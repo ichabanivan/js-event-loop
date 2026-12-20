@@ -202,6 +202,9 @@ export const nodeLoop = {
 export const stop = {
   stepLimit: (maxSteps: number) =>
     `Stopped after ${maxSteps} steps: the simulator's step limit was reached. If the queues never empty (endless microtasks or nextTick calls), the event loop is starved, and a real tab or process would hang here`,
+  /** Wall-clock limit hit while running user code in the worker. */
+  timeout: (seconds: number) =>
+    `Your code ran for more than ${seconds} s without finishing, so it was stopped. Check for an endless loop.`,
 } as const;
 
 export const messages = {

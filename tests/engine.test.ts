@@ -1,0 +1,185 @@
+// Engine tests. Run: node --test tests/
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+import { messages } from '../src/data/messages.ts';
+import { DEFAULT_TIMINGS, simulate } from '../src/lib/engine/index.ts';
+import { transform } from '../src/lib/engine/transform.ts';
+import type { Mode, Snapshot } from '../src/lib/engine/types.ts';
+
+const ROOT = new URL('../src/content/examples/', import.meta.url);
+const PRELUDE = 'const blockFor = (ms) => { const e = Date.now() + ms; while (Date.now() < e); };\n';
+const STARVATION = ['microtask-starvation', 'book-nexttick-starvation'];
+
+interface Example {
+  mode: Mode;
+  slug: string;
+  realNodeCheck: boolean;
+  expected?: string[];
+  code: string;
+}
+
+// shortcut: parses only the frontmatter fields the tests use (plain or quoted one-line YAML strings).
+function parseExample(mode: Mode, text: string): Example {
+  const [, fm = '', body = ''] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text) ?? [];
+  const code = /```js\n([\s\S]*?)\n```/.exec(body)?.[1];
+  assert.ok(code, 'example body must contain a ```js block');
+  const unquote = (raw: string) => {
+    const s = raw.trim();
+    if (s.startsWith('"')) return String(JSON.parse(s));
+    return s.startsWith("'") ? s.slice(1, -1).replaceAll("''", "'") : s;
+  };
+  const ex: Example = {
+    mode,
+    slug: unquote(/^slug:(.*)$/m.exec(fm)?.[1] ?? ''),
+    realNodeCheck: /^realNodeCheck:\s*true\s*$/m.test(fm),
+    code,
+  };
+  const exp = /^expected:(.*)$/m.exec(fm);
+  if (exp) {
+    if (exp[1]?.trim() === '[]') ex.expected = [];
+    else ex.expected = [...fm.slice(exp.index).matchAll(/^\s+-\s+(.*)$/gm)].map((m) => unquote(m[1] ?? ''));
+  }
+  return ex;
+}
+
+const examples: Example[] = (['browser', 'node'] as const).flatMap((mode) =>
+  readdirSync(new URL(mode + '/', ROOT))
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => parseExample(mode, readFileSync(new URL(`${mode}/${f}`, ROOT), 'utf8'))),
+);
+
+function run(code: string, mode: Mode): Snapshot[] {
+  const r = simulate(code, mode);
+  assert.ok(r.ok, r.ok ? '' : r.error);
+  return [...r.trace];
+}
+const lastConsole = (trace: Snapshot[]) => (trace.at(-1)?.console ?? []).map((c) => c.text);
+
+const tmp = mkdtempSync(join(tmpdir(), 'el-'));
+function realNode(code: string): string[] {
+  const file = join(tmp, `ex-${Math.random().toString(36).slice(2)}.cjs`);
+  writeFileSync(file, PRELUDE + code);
+  return execFileSync(process.execPath, [file], { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+}
+
+describe('examples', () => {
+  test('example files were found', () => {
+    assert.ok(examples.length > 20);
+    for (const slug of STARVATION) assert.ok(examples.some((e) => e.slug === slug), slug);
+  });
+  for (const ex of examples) {
+    test(`${ex.mode}/${ex.slug}`, () => {
+      const trace = run(ex.code, ex.mode);
+      const out = lastConsole(trace);
+      if (ex.expected) assert.deepEqual(out, ex.expected, 'simulator vs expected');
+      if (ex.realNodeCheck) assert.deepEqual(out, realNode(ex.code), 'simulator vs real Node');
+      if (STARVATION.includes(ex.slug)) {
+        assert.equal(trace.length, DEFAULT_TIMINGS.maxSteps + 1);
+        assert.equal(trace.at(-1)?.msg, messages.stop.stepLimit(DEFAULT_TIMINGS.maxSteps));
+      } else assert.equal(trace.at(-1)?.kind, 'done');
+    });
+  }
+});
+
+describe('transform', () => {
+  test('await inside strings and comments is untouched', () => {
+    const out = transform('async function f() { const s = "await me"; // await\n await 1; return `await ${s}`; }');
+    assert.match(out, /"await me"/);
+    assert.match(out, /\/\/ await\n/);
+    assert.match(out, /`await \$\{s\}`/);
+    assert.match(out, /yield 1/);
+  });
+
+  test('async arrow functions run as async', () => {
+    const trace = run(
+      "const f = async (x) => { await null; console.log('after', x); };\nf(1); console.log('sync');",
+      'browser',
+    );
+    assert.deepEqual(lastConsole(trace), ['sync', 'after 1']);
+    const bare = run("const g = async x => { await x; console.log(x); };\ng('bare');", 'browser');
+    assert.deepEqual(lastConsole(bare), ['bare']);
+  });
+
+  test('named functions get their own stack frame', () => {
+    const trace = run('function outer() { inner(); }\nfunction inner() { console.log(1); }\nouter();', 'browser');
+    const deepest = trace.find((s) => s.stack.some((f) => f.label === 'inner()'));
+    assert.deepEqual(
+      deepest?.stack.map((f) => f.label),
+      [messages.frames.mainFrame.browser, 'outer()', 'inner()'],
+    );
+  });
+
+  test('template literals with braces inside function bodies', () => {
+    const code = "function f(o) { return `{ ${o.a} } ${'}'} ${ { b: 2 }.b }`; }\nconsole.log(f({ a: 1 }));";
+    assert.deepEqual(lastConsole(run(code, 'browser')), ['{ 1 } } 2']);
+  });
+});
+
+describe('snapshots', () => {
+  test('frames from queued jobs carry sourceId; timer ids stay stable from apis to the task queue', () => {
+    const trace = run("setTimeout(() => console.log('t'), 0);", 'browser');
+    const id = trace.find((s) => s.apis.length)?.apis[0]?.id;
+    assert.ok(id !== undefined);
+    assert.ok(trace.some((s) => s.tasks.some((t) => t.id === id)));
+    assert.ok(trace.some((s) => s.stack.some((f) => f.sourceId === id)));
+  });
+
+  test('a thread pool callback keeps the worker job id in the poll queue', () => {
+    const trace = run("require('fs').readFile('x', () => {});", 'node');
+    const id = trace.find((s) => s.pool.workers.some(Boolean))?.pool.workers.find(Boolean)?.id;
+    assert.ok(id !== undefined);
+    assert.ok(trace.some((s) => s.q.poll.some((t) => t.id === id)));
+  });
+});
+
+describe('bug fixes', () => {
+  test('(a) ECONNREFUSED: error handlers run before close handlers', () => {
+    const code = "const s = require('net').connect(1);\ns.on('error', () => console.log('error'));\ns.on('close', () => console.log('close'));";
+    assert.deepEqual(lastConsole(run(code, 'node')), ['error', 'close']);
+  });
+
+  test('(b) Node-only APIs in the browser, browser-only APIs in Node', () => {
+    const errorsOf = (code: string, mode: Mode) =>
+      (run(code, mode).at(-1)?.console ?? []).filter((c) => c.type === 'error').map((c) => c.text);
+    const nodeOnly = (n: string) => `Uncaught ReferenceError: ${messages.errors.nodeOnlyApi(n)}`;
+    assert.deepEqual(errorsOf('setImmediate(() => {});', 'browser'), [nodeOnly('setImmediate')]);
+    assert.deepEqual(errorsOf('process.nextTick(() => {});', 'browser'), [nodeOnly('process')]);
+    assert.deepEqual(errorsOf('console.log(process.env);', 'browser'), [nodeOnly('process')]);
+    assert.deepEqual(errorsOf("require('fs');", 'browser'), [nodeOnly('require')]);
+    assert.deepEqual(errorsOf("fs.readFile('x', () => {});", 'browser'), [nodeOnly('fs')]);
+    assert.deepEqual(errorsOf('crypto.pbkdf2(1, 2, 3, 4, 5, () => {});', 'browser'), [nodeOnly('crypto')]);
+    assert.deepEqual(errorsOf('requestAnimationFrame(() => {});', 'node'), [
+      `Uncaught ReferenceError: ${messages.errors.browserOnlyApi('requestAnimationFrame')}`,
+    ]);
+  });
+
+  test('(c) the 4 ms nesting note appears only when the clamp applied', () => {
+    const note = 'nesting level > 5';
+    const flat = run('setTimeout(() => {}, 1.5); setTimeout(() => {}, -3); setTimeout(() => {});', 'browser');
+    assert.ok(!flat.some((s) => s.msg.includes(note)));
+    const nested = examples.find((e) => e.slug === 'nested-settimeout-clamp');
+    assert.ok(nested);
+    const msgs = run(nested.code, 'browser').filter((s) => s.msg.startsWith('setTimeout: the browser starts'));
+    // 8 timers: nesting levels 0..5 are not clamped, levels 6 and 7 are
+    assert.deepEqual(
+      msgs.map((s) => s.msg.includes(note)),
+      [false, false, false, false, false, false, true, true],
+    );
+  });
+
+  test('(d) the step cap uses the stop message', () => {
+    const r = simulate('setTimeout(() => {}, 0);', 'browser', { maxSteps: 3 });
+    assert.ok(r.ok);
+    assert.equal(r.trace.at(-1)?.msg, messages.stop.stepLimit(3));
+    assert.ok(!r.trace.some((s) => /starv/i.test(s.msg) && s !== r.trace.at(-1)));
+  });
+
+  test('compile errors come back as ok: false', () => {
+    const r = simulate('function f( {', 'browser');
+    assert.equal(r.ok, false);
+  });
+});

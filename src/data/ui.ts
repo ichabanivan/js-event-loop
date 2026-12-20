@@ -128,11 +128,14 @@ export const intro = {
 
 /** Virtual-time constants the footnote describes. Keep in sync with the engine. */
 export const SIM_DEFAULTS = {
-  readFileMs: 3,
+  readFileMs: 0.5,
   pbkdf2Ms: 40,
   fetchMs: 30,
   nodeIterationMs: 1,
+  /** Virtual time before the first timers phase (Node.js startup). Not part of SimTimings. */
+  nodeBootstrapMs: 0.5,
   maxSteps: 900,
+  timeoutMs: 5000,
 } as const;
 
 export type SimTimings = { readFileMs: number; pbkdf2Ms: number; fetchMs: number; nodeIterationMs: number; maxSteps: number };
@@ -143,7 +146,7 @@ export const footnote = {
     `This is a simulator with virtual time: fs.readFile takes ${t.readFileMs} ms, crypto.pbkdf2 ${t.pbkdf2Ms} ms, fetch ${t.fetchMs} ms, one Node.js loop iteration about ${t.nodeIterationMs} ms, and a run stops after ${t.maxSteps} steps.`,
   supported:
     "Supported: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` and `blockFor(ms)` (simulates heavy synchronous work).",
-  infiniteLoop: "Don't write an endless `while` loop: it can't be stopped.",
+  infiniteLoop: `Code that runs longer than ${SIM_DEFAULTS.timeoutMs / 1000} s (for example, an endless \`while\` loop) is stopped.`,
 } as const;
 
 export const ui = {
