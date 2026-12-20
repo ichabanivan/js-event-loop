@@ -79,7 +79,10 @@ export const panels = {
     },
     sourceAria: (text: string, from: string) => `${text}, printed from ${from}`,
   },
-  explain: { aria: 'Step explanation' },
+  explain: {
+    aria: 'Step explanation',
+    next: (title: string) => `Next example: ${title}`,
+  },
   callStack: {
     title: 'Call stack',
     subtitle: 'One thread, one thing at a time',

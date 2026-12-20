@@ -12,9 +12,11 @@ interface Props {
   iter: number;
   /** Announce to screen readers (manual steps only, silent during autoplay). */
   announce: boolean;
+  /** At the last step: the next example in the learning path. */
+  next?: { title: string; go: () => void } | undefined;
 }
 
-export function ExplainCard({ mode, kind, msg, time, phase, iter, announce }: Props) {
+export function ExplainCard({ mode, kind, msg, time, phase, iter, announce, next }: Props) {
   const tone = kind === 'ready' ? 'accent' : kindTone[kind];
   const where = mode === 'node' && phase ? (phase === 'main' ? clock.main : clock.iteration(iter)) : null;
   return (
@@ -30,6 +32,15 @@ export function ExplainCard({ mode, kind, msg, time, phase, iter, announce }: Pr
       <p className={`min-h-[4lh] text-lead leading-snug ${kind === 'error' ? 'text-danger' : 'text-ink'}`}>
         {msg}
       </p>
+      {next && (
+        <button
+          type="button"
+          onClick={next.go}
+          className="mt-3 min-h-11 border border-accent px-3 text-left text-small text-accent hover:bg-accent-wash"
+        >
+          {panels.explain.next(next.title)} <span aria-hidden="true">→</span>
+        </button>
+      )}
       <p className="sr-only" aria-live="polite">
         {announce ? msg : ''}
       </p>

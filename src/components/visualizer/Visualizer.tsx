@@ -31,6 +31,8 @@ export default function Visualizer({ mode, examples }: Props) {
   const hl = sim.snapshot ? panelFor(s.hl, mode) : null;
   const hlTone = kindTone[s.kind];
   const example = examples.find((e) => e.slug === sim.slug);
+  const atEnd = !sim.editing && sim.trace.length > 0 && sim.index === sim.trace.length - 1;
+  const nextExample = atEnd ? examples[examples.findIndex((e) => e.slug === sim.slug) + 1] : undefined;
 
   usePresenterKeys(root, sim);
 
@@ -75,6 +77,16 @@ export default function Visualizer({ mode, examples }: Props) {
             phase={s.phase}
             iter={s.iter}
             announce={!sim.playing}
+            next={
+              nextExample && {
+                title: nextExample.title,
+                go: () => {
+                  sim.selectExample(nextExample.slug);
+                  // The button unmounts with the old run: keep focus in the visualizer so arrow keys still step.
+                  root.current?.focus();
+                },
+              }
+            }
           />
           <StackPanel frames={s.stack} active={hl === 'stack'} hlTone={hlTone} />
           <ConsolePanel lines={s.console} active={hl === 'console'} hlTone={hlTone} />
