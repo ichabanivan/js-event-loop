@@ -79,7 +79,7 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
   const total = sim.trace.length;
   const none = !total || sim.editing;
   return (
-    <div className="flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-line bg-surface px-4 py-3">
+    <div className="flex flex-wrap items-end gap-x-3 gap-y-2 border-b border-line bg-surface px-4 py-3 sm:gap-x-4">
       <label className="flex min-w-0 grow flex-col gap-1 sm:grow-0">
         <span className={fieldLabel}>{t.example.label}</span>
         <select
@@ -104,7 +104,7 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
 
       <div className="flex gap-2">
         <Action copy={t.restart} onClick={sim.restart} off={none}>
-          <Icon>⇤</Icon> {t.restart.label}
+          <Icon>⇤</Icon> <span className="max-sm:sr-only">{t.restart.label}</span>
         </Action>
         {sim.editing ? (
           <Action
@@ -123,7 +123,7 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
       </div>
 
       <label className="flex flex-col gap-1">
-        <span className={fieldLabel}>{t.speed.label}</span>
+        <span className={`${fieldLabel} max-sm:sr-only`}>{t.speed.label}</span>
         <span className="flex min-h-11 items-center gap-2 text-small text-muted">
           {t.speed.slow}
           <input
@@ -133,7 +133,7 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
             value={sim.speed}
             onChange={(e) => sim.setSpeed(Number(e.target.value))}
             aria-label={t.speed.aria}
-            className="w-24 accent-(--accent)"
+            className="w-20 accent-(--accent) sm:w-24"
           />
           {t.speed.fast}
         </span>
