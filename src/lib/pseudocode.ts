@@ -3,7 +3,7 @@ import type { Mode, Snapshot } from './engine/types.ts';
 
 export const pseudocode: Record<Mode, readonly string[]> = {
   browser: [
-    'runScript(); // the script is the first task',
+    'runScript();',
     'while (true) {',
     '  if (taskQueue.length > 0) {',
     '    const task = taskQueue.takeOldest();',
@@ -14,7 +14,7 @@ export const pseudocode: Record<Mode, readonly string[]> = {
     '  }',
     '  if (isFrameDue()) {',
     '    for (const cb of rafCallbacks) run(cb);',
-    '    render(); // style, layout, paint',
+    '    render();',
     '  }',
     '  waitUntil(taskQueue.length > 0 || isFrameDue());',
     '}',

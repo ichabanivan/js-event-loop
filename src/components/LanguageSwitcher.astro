@@ -1,10 +1,13 @@
 ---
 // The current page in another language. A <details> disclosure: works without JS, fits narrow headers.
+import { pages } from '../data/site.ts';
 import { languageNames, localeHref, locales, routeOf, text, toLocale } from '../lib/i18n.ts';
 
 const current = toLocale(Astro.currentLocale);
 const { nav } = text(current);
-const route = routeOf(Astro.url.pathname);
+// Pages that exist only once (404, styleguide) switch to the other language's home page.
+const path = routeOf(Astro.url.pathname);
+const route = `/${path}` in pages ? path : '';
 ---
 
 <details class="group relative">

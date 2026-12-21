@@ -28,8 +28,7 @@ export function popFrame(sim: SimState): void {
   sim.stack.pop();
 }
 
-/** Move the top frame to `line` (the line of the API call being made). */
-/** Start of every API call. Each one then pushes its own frame, so the depth check comes first:
+/** Start of every API call: move the top frame to `line`. Each call then pushes its own frame, so the depth check comes first:
  *  at the limit the call throws before it queues anything. */
 export function setLine(sim: SimState, line: number): void {
   checkDepth(sim);
