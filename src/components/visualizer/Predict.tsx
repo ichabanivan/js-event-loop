@@ -7,7 +7,7 @@ import { toneVar } from './regions.ts';
 import { SourceTag } from './ConsolePanel.tsx';
 
 /** More lines than this make the puzzle a chore, so the panel is hidden. */
-const MAX_LINES = 10;
+const MAX_LINES = 12;
 const MIN_LINES = 2;
 
 interface Props {

@@ -24,6 +24,7 @@ export const exampleGroups = {
   queues: 'nextTick, promises and timers',
   phases: 'Event loop phases',
   io: 'Thread pool and starvation',
+  together: 'Everything together',
 } as const;
 export type ExampleGroup = keyof typeof exampleGroups;
 

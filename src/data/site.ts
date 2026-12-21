@@ -109,7 +109,7 @@ export const home = {
     {
       heading: 'How to learn with it',
       paragraphs: [
-        `Take the examples in order. In the browser: “${exampleGroups.basics}”, then “${exampleGroups.promises}”, then “${exampleGroups.rendering}”. Then Node.js: “${exampleGroups.queues}”, “${exampleGroups.phases}”, and “${exampleGroups.io}”. When a run ends, Next example takes you on.`,
+        `Take the examples in order. In the browser: “${exampleGroups.basics}”, then “${exampleGroups.promises}”, then “${exampleGroups.rendering}”. Then Node.js: “${exampleGroups.queues}”, “${exampleGroups.phases}”, and “${exampleGroups.io}”. Each page ends with “${exampleGroups.together}”: one script that uses every kind of work at once. When a run ends, Next example takes you on.`,
         'Before you step, try Predict the output: put the console lines in the order you expect, then check. Then press Step (→) or Back (←), or Play (Space), and read why each step happens. Every console line is tagged with the queue or phase that printed it. Press Edit to change the code or write your own, then Run (Ctrl/Cmd+Enter).',
       ],
     },
