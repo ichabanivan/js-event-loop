@@ -58,6 +58,7 @@ export function pseudocodeLines(mode: Mode, s: Snapshot): number[] {
   if (ctx === 'promise' || (ctx === null && s.kind === 'micro')) return main ? [3] : [9];
   if (ctx !== null || (s.kind === 'macro' && s.stack.length)) return [7];
   if (s.kind === 'phase') return [5];
-  if (s.kind === 'idle' || s.kind === 'io' || s.kind === 'macro') return [6]; // a callback became ready
+  if (s.kind === 'macro') return [5]; // a timer expired; it runs when the loop reaches the timers phase
+  if (s.kind === 'idle' || s.kind === 'io') return [6];
   return main ? [1] : [7];
 }

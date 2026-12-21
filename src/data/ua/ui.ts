@@ -185,7 +185,7 @@ const footnote = {
   supported:
     "Підтримується: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` і `blockFor(ms)` (імітує важку синхронну роботу).",
   infiniteLoop: `Код, що виконується довше за ${SIM_DEFAULTS.timeoutMs / 1000} с (наприклад, нескінченний цикл \`while\`), зупиняється.`,
-  stackLimit: `Стек викликів вміщує ${SIM_DEFAULTS.maxStackFrames} ${plural(SIM_DEFAULTS.maxStackFrames, 'кадр', 'кадри', 'кадрів')}; ще один викидає \`RangeError: Maximum call stack size exceeded\` (справжні рушії дозволяють близько 10 000).`,
+  stackLimit: `Стек викликів вміщує ${SIM_DEFAULTS.maxStackFrames} ${plural(SIM_DEFAULTS.maxStackFrames, 'кадр', 'кадри', 'кадрів')}; ще один виклик викидає \`RangeError: Maximum call stack size exceeded\` (справжні рушії дозволяють близько 10 000).`,
 };
 
 export const ui: UiStrings = {
