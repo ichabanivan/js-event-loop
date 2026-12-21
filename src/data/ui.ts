@@ -25,6 +25,7 @@ export const exampleGroups = {
   phases: 'Event loop phases',
   io: 'Thread pool and starvation',
   together: 'Everything together',
+  practice: 'Practice: predict the output',
 } as const;
 export type ExampleGroup = keyof typeof exampleGroups;
 
