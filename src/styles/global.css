@@ -226,6 +226,13 @@
 .dg .t-tone {
   fill: var(--c);
 }
+/* A surface-colored outline, so a label stays readable where a line or gridline crosses it. */
+.dg .halo {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 8px;
+  stroke-linejoin: round;
+}
 .dg .box {
   fill: color-mix(in srgb, var(--c, var(--line-strong)) 14%, var(--surface));
   stroke: var(--c, var(--line-strong));
@@ -276,7 +283,8 @@
 }
 
 /* Paused figures stop where they are. */
-.dg-figure[data-paused] * {
+.dg-figure[data-paused] *,
+.dg-figure[data-offscreen] * {
   animation-play-state: paused !important;
 }
 

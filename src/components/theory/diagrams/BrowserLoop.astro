@@ -43,7 +43,7 @@ const css = [
       <path d="M0 0L10 5L0 10z" class="head"></path>
     </marker>
   </defs>
-  <!-- arrows between stations, the microtask loop, and the way back -->
+  <!-- arrows between stations, the microtask loop, and the way back (round the right side, clear of the rAF note) -->
   <path d={`M${30 + W} ${Y + H / 2} H262`} class="arrow" marker-end="url(#bl-head)"></path>
   <path d={`M${270 + W} ${Y + H / 2} H502`} class="arrow" marker-end="url(#bl-head)"></path>
   <path
@@ -53,7 +53,7 @@ const css = [
     marker-end="url(#bl-head)"
   ></path>
   <path
-    d={`M600 ${Y + H} V226 H120 V${Y + H + 6}`}
+    d={`M${510 + W} ${Y + H / 2} H710 V226 H120 V${Y + H + 6}`}
     class="arrow"
     style="--c: var(--accent)"
     marker-end="url(#bl-head)"

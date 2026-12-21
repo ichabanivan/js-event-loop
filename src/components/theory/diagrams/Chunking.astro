@@ -78,12 +78,9 @@ const tones = ['--macro', '--macro', '--micro'];
   ))}
   {[0, 20, 40, 60, 80, 100, 120].map((ms) => (
     <text x={sx(ms)} y="280" text-anchor="middle" class="t-muted t-small">
-      {ms}
+      {ms === MAX ? `${ms} ${t.ms}` : ms}
     </text>
   ))}
-  <text x={X1} y="296" text-anchor="end" class="t-muted t-small">
-    {t.ms}
-  </text>
 
   <g class="ch-click" style="--c: var(--accent)">
     <line

@@ -1,5 +1,6 @@
 ---
 // Two threads, each with its own stack, heap and loop; data crosses only as messages.
+// Tones match the runtime diagram: stack --sync, heap neutral, event loop --accent (not the queue colors).
 import type { TheoryStrings } from '../../../data/theory.ts';
 import Steps from '../Steps.astro';
 import { loop, movesThrough, still, type PathStop } from '../svg.ts';
@@ -52,7 +53,7 @@ const css = `${movesThrough('wk-env', env, 0.5)} .wk-env{${loop('wk-env', T)}}`;
             height="34"
             rx="4"
             class="box"
-            style={`--c: var(${['--sync', '--micro', '--macro'][i]})`}
+            style={`--c: var(${['--sync', '--line-strong', '--accent'][i]}); ${i === 2 ? 'stroke-dasharray: 5 4' : ''}`}
           />
           <text x={s.x + 30} y={84 + i * 44}>
             {p}

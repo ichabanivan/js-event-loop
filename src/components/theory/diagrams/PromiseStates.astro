@@ -12,7 +12,8 @@ const { t } = Astro.props;
 const P = { x: 110, y: 130 };
 const F = { x: 450, y: 60 };
 const R = { x: 450, y: 200 };
-const rel = (p: { x: number; y: number }) => `${p.x - P.x} ${p.y - P.y}`;
+// The token stops at the pill's left end, clear of its label.
+const rel = (p: { x: number; y: number }) => `${p.x - 62 - P.x} ${p.y - P.y}`;
 const N = 8; // 0 pending · 1-2 resolve · 3 hold · 4 pending · 5-6 reject · 7 hold
 const T = 10;
 const token: PathStop[] = [

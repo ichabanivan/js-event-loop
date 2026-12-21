@@ -1,7 +1,7 @@
 ---
 // Chart: A fulfills at 30 ms, B rejects at 50 ms, C fulfills at 80 ms; when each combinator settles.
 import type { TheoryStrings } from '../../../data/theory.ts';
-import { loop, still, sweepsX, visibleBetween } from '../svg.ts';
+import { loop, still, sweepsX, textWidth, visibleBetween } from '../svg.ts';
 
 interface Props {
   t: TheoryStrings['diagrams']['combinators'];
@@ -96,6 +96,16 @@ const tone = (ok: boolean) => `--c: var(${ok ? '--io' : '--danger'})`;
       />
       <g class={`cb-r${i}`} style={tone(r.ok)}>
         <rect x={sx(r.at) - 9} y={resY(i) + 2} width="18" height="18" rx="3" class="solid" />
+        {/* a label left of its marker sits on the waiting line: back it with the surface */}
+        {r.at > 60 && (
+          <rect
+            x={sx(r.at) - 20 - textWidth(`${r.ok ? t.fulfilled : t.rejected}: ${r.note}`, 12)}
+            y={resY(i) + 2}
+            width={textWidth(`${r.ok ? t.fulfilled : t.rejected}: ${r.note}`, 12) + 8}
+            height="18"
+            style="fill: var(--surface)"
+          />
+        )}
         <text
           x={r.at > 60 ? sx(r.at) - 16 : sx(r.at) + 16}
           y={resY(i) + 16}

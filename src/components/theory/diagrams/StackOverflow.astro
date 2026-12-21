@@ -35,9 +35,9 @@ const css = [
 
 <style is:inline set:html={css}></style>
 <svg viewBox="0 0 720 310" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 11.5 / 13)}>
-  <rect x="10" y="40" width="330" height="110" rx="4" class="panel"></rect>
+  <rect x="10" y="60" width="330" height="110" rx="4" class="panel"></rect>
   {code.map((line, i) => (
-    <text x="30" y={72 + i * 22} xml:space="preserve">
+    <text x="30" y={92 + i * 22} xml:space="preserve">
       {line}
     </text>
   ))}
@@ -47,12 +47,12 @@ const css = [
     </marker>
   </defs>
   <path
-    d="M200 90 C 270 90, 270 68, 186 68"
+    d="M240 109 C 300 109, 300 87, 216 87"
     class="arrow"
     style="--c: var(--danger); stroke-width: 2"
     marker-end="url(#so-head)"
   ></path>
-  <text x="312" y="84" class="t-tone t-small" style="--c: var(--danger)">
+  <text x="294" y="103" class="t-tone t-small" style="--c: var(--danger)">
     ↺
   </text>
 
@@ -61,14 +61,14 @@ const css = [
   </text>
   <rect x={FX - 10} y={LIMIT_Y} width={FW + 20} height={300 - LIMIT_Y} rx="4" class="area"></rect>
   <line
-    x1={FX - 30}
-    x2={FX + FW + 30}
+    x1={FX - 170}
+    x2={FX + FW + 20}
     y1={LIMIT_Y}
     y2={LIMIT_Y}
     class="line"
     style="stroke: var(--danger); stroke-dasharray: 6 4"
   ></line>
-  <text x={FX + FW + 30} y={LIMIT_Y - 6} text-anchor="end" class="t-tone t-small" style="--c: var(--danger)">
+  <text x={FX - 20} y={LIMIT_Y - 6} text-anchor="end" class="t-tone t-small" style="--c: var(--danger)">
     {t.limit}
   </text>
   {Array.from({ length: FRAMES + 2 }, (_, i) => (
@@ -89,12 +89,12 @@ const css = [
   ))}
 
   <g class="so-err">
-    <rect x="0" y="176" width="400" height="44" rx="4" class="box" style="--c: var(--danger)"></rect>
-    <circle cx="26" cy="198" r="11" class="solid" style="--c: var(--danger)"></circle>
-    <text x="26" y="203" text-anchor="middle" style="fill: var(--surface)">
+    <rect x="10" y="196" width="390" height="44" rx="4" class="box" style="--c: var(--danger)"></rect>
+    <circle cx="34" cy="218" r="11" class="solid" style="--c: var(--danger)"></circle>
+    <text x="34" y="223" text-anchor="middle" style="fill: var(--surface)">
       ✕
     </text>
-    <text x="46" y="203" class="t-tone t-small" style="--c: var(--danger)">
+    <text x="54" y="223" class="t-tone t-small" style="--c: var(--danger)">
       RangeError: Maximum call stack size exceeded
     </text>
   </g>
