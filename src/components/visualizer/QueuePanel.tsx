@@ -1,7 +1,7 @@
 // Numbered instrument panel, chips and a generic queue panel.
 import type { ReactNode } from 'react';
 import type { Item } from '../../lib/engine/types.ts';
-import { panels } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
 import { itemCid, toneVar, type Tone } from './regions.ts';
 
 interface PanelProps {
@@ -79,6 +79,7 @@ interface ChipListProps {
 }
 
 export function ChipList({ items, region, tone, label, info }: ChipListProps) {
+  const { panels } = useUi();
   if (!items.length) return <p className="font-mono text-small text-muted">{panels.emptyQueue}</p>;
   return (
     <ol aria-label={label} className="flex flex-wrap gap-2">

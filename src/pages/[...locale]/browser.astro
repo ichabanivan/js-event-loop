@@ -1,0 +1,8 @@
+---
+import VisualizerPage from '../../layouts/VisualizerPage.astro';
+import { localePaths } from '../../lib/i18n.ts';
+
+export const getStaticPaths = localePaths;
+---
+
+<VisualizerPage mode="browser" />

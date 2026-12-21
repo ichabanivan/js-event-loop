@@ -47,13 +47,17 @@ expected: # optional: console output the tests expect
 ```
 ````
 
+Each example also needs a translation per language in `src/content/examples/<mode>/<locale>/<same file>.md` (`ru`, `ua`): only `title` and `summary` in the frontmatter, plus the translated walkthrough if the English file has one. The code is always taken from the English file. A missing translation fails the build.
+
 Then run `npm test`. Use `realNodeCheck: false` for code that depends on the browser (`requestAnimationFrame`, `fetch`) or on timing that real Node.js does not guarantee.
 
 ## Where things live
 
 | Path | Contents |
 | --- | --- |
-| `src/data/` | All copy: page text and meta (`site.ts`), UI labels (`ui.ts`), step explanations (`messages.ts`), cheat sheets (`rules.ts`) |
+| `src/data/` | All copy in English, the source: page text and meta (`site.ts`), UI labels (`ui.ts`), step explanations (`messages.ts`), cheat sheets (`rules.ts`) |
+| `src/data/ru/`, `src/data/ua/` | The same files in Russian and Ukrainian; their types come from the English files, so a missing key fails `astro check` |
+| `src/lib/locales.ts`, `src/lib/i18n.ts` | Languages (Astro `i18n` routing: English at `/`, then `/ru/` and `/ua/`) and helpers for localized text and links |
 | `src/content/examples/` | The examples |
 | `src/lib/engine/` | The simulator: `transform.ts` rewrites code; `runtime.ts` wires state, promises, timers, network, thread pool and the browser and Node.js loops; `worker.ts` and `client.ts` run it off the main thread |
 | `src/components/visualizer/` | The React island: toolbar, editor (CodeMirror), boards, the "courier" chip animation |

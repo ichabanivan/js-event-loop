@@ -1,16 +1,20 @@
 ---
-import Base from '../layouts/Base.astro';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
-import Section from '../components/Section.astro';
-import Heading from '../components/Heading.astro';
-import Button from '../components/Button.astro';
-import Card from '../components/Card.astro';
-import HeroDemo from '../components/home/HeroDemo.astro';
-import InlineCode from '../components/InlineCode.astro';
-import { href } from '../lib/site-paths.ts';
-import { num } from '../lib/format.ts';
-import { home, pages, site } from '../data/site.ts';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Section from '../../components/Section.astro';
+import Heading from '../../components/Heading.astro';
+import Button from '../../components/Button.astro';
+import Card from '../../components/Card.astro';
+import HeroDemo from '../../components/home/HeroDemo.astro';
+import InlineCode from '../../components/InlineCode.astro';
+import { num } from '../../lib/format.ts';
+import { localeHref, localePaths, text, toLocale } from '../../lib/i18n.ts';
+
+export const getStaticPaths = localePaths;
+
+const locale = toLocale(Astro.currentLocale);
+const { home, pages, site } = text(locale);
 
 // Two-line hero: the clause after the first comma is the accent line.
 const comma = home.heading.indexOf(', ');
@@ -18,8 +22,8 @@ const [line1, line2] =
   comma === -1 ? [home.heading, ''] : [home.heading.slice(0, comma + 1), home.heading.slice(comma + 2)];
 const heroLabel = `${num(1)} — ${site.name}`;
 const entries = [
-  { href: href('browser/'), meta: pages['/browser/'], cta: home.cta.browser },
-  { href: href('node/'), meta: pages['/node/'], cta: home.cta.node },
+  { href: localeHref(locale, 'browser/'), meta: pages['/browser/'], cta: home.cta.browser },
+  { href: localeHref(locale, 'node/'), meta: pages['/node/'], cta: home.cta.node },
 ];
 const entriesIndex = num(home.sections.length + 2);
 ---
@@ -111,8 +115,8 @@ const entriesIndex = num(home.sections.length + 2);
 </noscript>
 
 <script>
-  import { gsap, SplitText, startLenis } from '../lib/gsap.ts';
-  import { duration, ease, prefersReducedMotion, rhythm } from '../lib/motion.ts';
+  import { gsap, SplitText, startLenis } from '../../lib/gsap.ts';
+  import { duration, ease, prefersReducedMotion, rhythm } from '../../lib/motion.ts';
 
   let cleanups: Array<() => void> = [];
 

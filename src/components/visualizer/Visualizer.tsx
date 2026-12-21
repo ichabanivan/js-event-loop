@@ -2,7 +2,7 @@
 import { useRef } from 'react';
 import { EMPTY_SNAPSHOT } from '../../lib/engine/empty.ts';
 import type { Mode } from '../../lib/engine/types.ts';
-import { intro, panels } from '../../data/ui.ts';
+import { uiFor, type Locale } from '../../lib/locales.ts';
 import { BrowserBoard } from './BrowserBoard.tsx';
 import { CodeEditor } from './CodeEditor.tsx';
 import { ConsolePanel } from './ConsolePanel.tsx';
@@ -16,16 +16,19 @@ import { Toolbar, Transport } from './Toolbar.tsx';
 import { kindTone, panelFor } from './regions.ts';
 import { useCourier } from './useCourier.ts';
 import { usePresenterKeys } from './usePresenterKeys.ts';
+import { LocaleContext } from './useUi.ts';
 import { useSimulation, type Example } from './useSimulation.ts';
 
 interface Props {
   mode: Mode;
+  locale: Locale;
   examples: Example[];
 }
 
-export default function Visualizer({ mode, examples }: Props) {
+export default function Visualizer({ mode, locale, examples }: Props) {
+  const { intro, panels } = uiFor(locale);
   const root = useRef<HTMLDivElement>(null);
-  const sim = useSimulation(mode, examples, () => capture());
+  const sim = useSimulation(mode, locale, examples, () => capture());
   const capture = useCourier(root, sim.index);
 
   const s = sim.snapshot ?? EMPTY_SNAPSHOT;
@@ -40,7 +43,7 @@ export default function Visualizer({ mode, examples }: Props) {
   // inline-size containment: no column's content (e.g. the editor before its styles mount) can resize the grid.
   const col = 'flex min-w-0 flex-col gap-px bg-line [contain:inline-size] [&>*:last-child]:grow';
   return (
-    <>
+    <LocaleContext.Provider value={locale}>
       <div
         ref={root}
         tabIndex={-1}
@@ -115,6 +118,6 @@ export default function Visualizer({ mode, examples }: Props) {
       {example?.walkthrough && sim.code === example.code && (
         <Walkthrough title={example.title} text={example.walkthrough} />
       )}
-    </>
+    </LocaleContext.Provider>
   );
 }

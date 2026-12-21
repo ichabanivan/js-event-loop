@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { ConsoleLine } from '../../lib/engine/types.ts';
-import { panels } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
 import { Panel } from './QueuePanel.tsx';
 import { sourceTone, toneVar, type ConsoleSource, type Tone } from './regions.ts';
 
@@ -11,6 +11,7 @@ interface Props {
 }
 
 export function ConsolePanel({ lines, active, hlTone }: Props) {
+  const { panels } = useUi();
   const box = useRef<HTMLOListElement>(null);
   // Keep the newest line visible by scrolling the console itself, never the page.
   useLayoutEffect(() => {
@@ -35,10 +36,9 @@ export function ConsolePanel({ lines, active, hlTone }: Props) {
   );
 }
 
-const consoleCopy = panels.console;
-
 /** Where a line was printed from, as a colored tag (shared with the Predict panel). */
 export function SourceTag({ source }: { source: ConsoleLine['source'] }) {
+  const consoleCopy = useUi().panels.console;
   const from = (source && source in sourceTone ? source : 'main') as ConsoleSource;
   return (
     <span
@@ -53,6 +53,7 @@ export function SourceTag({ source }: { source: ConsoleLine['source'] }) {
 
 /** One printed line with a tag naming the queue or phase it came from. */
 function ConsoleRow({ line }: { line: ConsoleLine }) {
+  const consoleCopy = useUi().panels.console;
   const from = (line.source && line.source in sourceTone ? line.source : 'main') as ConsoleSource;
   return (
     <li

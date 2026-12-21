@@ -1,5 +1,5 @@
 import type { StackFrame } from '../../lib/engine/types.ts';
-import { panels } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
 import { Chip, Panel } from './QueuePanel.tsx';
 import { frameCid, type Tone } from './regions.ts';
 
@@ -11,6 +11,7 @@ interface Props {
 
 /** Call stack, drawn bottom-up; the top frame is the one running now. */
 export function StackPanel({ frames, active, hlTone }: Props) {
+  const { panels } = useUi();
   const p = panels.callStack;
   return (
     <Panel

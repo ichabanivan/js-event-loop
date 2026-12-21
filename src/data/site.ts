@@ -1,5 +1,6 @@
 // Site name, per-page meta and OG texts, and the intro page copy for `/`.
 import { exampleGroups } from './ui.ts';
+import type { Widen } from '../lib/locales.ts';
 
 export const site = {
   name: 'Event Loop Visualizer',
@@ -60,6 +61,8 @@ export const nav = {
   node: 'Node.js',
   skipToContent: 'Skip to content',
   themeToggle: 'Dark theme',
+  /** Label of the language switcher. */
+  language: 'Language',
 } as const;
 
 export const notFound = {
@@ -115,3 +118,7 @@ export const home = {
     },
   ],
 } as const;
+
+/** Every translatable table above; src/data/<locale>/site.ts exports the same shape. */
+export const siteText = { site, pages, nav, notFound, home };
+export type SiteStrings = Widen<typeof siteText>;

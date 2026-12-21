@@ -1,5 +1,5 @@
 import type { ApiItem, Snapshot } from '../../lib/engine/types.ts';
-import { panels } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
 import { ChipList, Panel } from './QueuePanel.tsx';
 import { itemCid, toneVar, type Tone } from './regions.ts';
 
@@ -13,6 +13,7 @@ interface Props {
 
 /** libuv: timers and sockets, thread pool slots, and jobs waiting for a free thread. */
 export function ThreadPool({ s, active, hlTone }: Props) {
+  const { panels } = useUi();
   const l = panels.libuv;
   const { size, workers, waiting } = s.pool;
   const shown = Math.min(size, MAX_SLOTS);

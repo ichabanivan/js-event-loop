@@ -1,7 +1,7 @@
 // "Predict the output": the learner orders the console lines before stepping, then checks the guess.
 import { useMemo, useState } from 'react';
 import type { ConsoleLine } from '../../lib/engine/types.ts';
-import { predict as t } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
 import { Panel } from './QueuePanel.tsx';
 import { toneVar } from './regions.ts';
 import { SourceTag } from './ConsolePanel.tsx';
@@ -33,6 +33,7 @@ function shuffled(n: number, seed: string): number[] {
 const chip = 'border border-line bg-surface px-2 py-1 text-left font-mono text-small text-ink';
 
 export function Predict({ answer, seed }: Props) {
+  const { predict: t } = useUi();
   const lines = answer.filter((l) => l.type === 'log');
   const pool = useMemo(() => shuffled(lines.length, seed), [lines.length, seed]);
   const [picked, setPicked] = useState<number[]>([]);

@@ -1,9 +1,11 @@
 // Main-thread API: one worker per run, killed after DEFAULT_TIMINGS.timeoutMs.
-import { messages } from '../../data/messages.ts';
+import { messagesFor } from '../../data/messages.ts';
+import type { Locale } from '../locales.ts';
 import { DEFAULT_TIMINGS } from './index.ts';
 import type { Mode, SimResult } from './types.ts';
 
-export function runSimulation(code: string, mode: Mode): Promise<SimResult> {
+export function runSimulation(code: string, mode: Mode, locale: Locale): Promise<SimResult> {
+  const messages = messagesFor(locale);
   return new Promise((resolve) => {
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     const finish = (result: SimResult) => {
@@ -19,6 +21,6 @@ export function runSimulation(code: string, mode: Mode): Promise<SimResult> {
     worker.addEventListener('error', (e) =>
       finish({ ok: false, error: messages.program.codeError(e.message) }),
     );
-    worker.postMessage({ code, mode });
+    worker.postMessage({ code, mode, locale });
   });
 }

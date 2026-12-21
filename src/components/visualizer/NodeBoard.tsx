@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { PhaseName, Region, Snapshot } from '../../lib/engine/types.ts';
-import { panels, phaseRing, phases } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
 import { duration, ease, prefersReducedMotion } from '../../lib/motion.ts';
 import { num } from '../../lib/format.ts';
 import { ChipList, Panel } from './QueuePanel.tsx';
@@ -32,6 +32,7 @@ const shortName = (name: string) => name.split(/[ ,]/)[0];
 
 /** Decorative ring: six segments, a needle on the active phase and the iteration in the middle. */
 function PhaseRing({ active, iter }: { active: number; iter: number }) {
+  const { phaseRing, phases } = useUi();
   return (
     <svg aria-hidden="true" viewBox="-152 -125 304 250" className="w-full max-w-80 shrink-0">
       {phases.map((p, i) => {
@@ -84,6 +85,7 @@ function PhaseRing({ active, iter }: { active: number; iter: number }) {
 }
 
 export function NodeBoard({ s, hl, hlTone }: Props) {
+  const { panels, phaseRing, phases } = useUi();
   const scope = useRef<HTMLDivElement>(null);
   const rotation = useRef(0);
   const active = phases.findIndex((p) => p.id === s.phase);

@@ -22,4 +22,9 @@ export const collections = {
     loader: glob({ base: './src/content/examples/node', pattern: '*.md' }),
     schema: exampleSchema,
   }),
+  /** `<mode>/<locale>/<file>.md`: title, summary and walkthrough; the code comes from the English file. */
+  exampleTranslations: defineCollection({
+    loader: glob({ base: './src/content/examples', pattern: '*/*/*.md' }),
+    schema: z.object({ title: z.string(), summary: z.string() }),
+  }),
 };

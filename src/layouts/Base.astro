@@ -1,7 +1,8 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
-import { site, type PageMeta } from '../data/site.ts';
+import type { PageMeta } from '../data/site.ts';
+import { localeHref, locales, routeOf, text, toLocale } from '../lib/i18n.ts';
 
 interface Props {
   meta: PageMeta;
@@ -9,6 +10,13 @@ interface Props {
 }
 
 const { meta, noindex = false } = Astro.props;
+const { site } = text(toLocale(Astro.currentLocale));
+const route = routeOf(Astro.url.pathname);
+/** The same page in every language, for hreflang (en doubles as x-default). */
+const alternates = locales.map((l) => ({
+  lang: text(l).site.lang,
+  href: new URL(localeHref(l, route), Astro.site).href,
+}));
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(`${import.meta.env.BASE_URL}og.png`, Astro.site);
 const jsonLd = {
@@ -31,6 +39,8 @@ const jsonLd = {
     <meta name="description" content={meta.description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && alternates.map(({ lang, href }) => <link rel="alternate" hreflang={lang} href={href} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={alternates[0]!.href} />}
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap-index.xml`} />
     <!-- Server default for the first paint; ThemeToggle syncs it to the chosen theme's --bg. -->

@@ -1,5 +1,6 @@
 // Every UI string of the visualizer. US English.
 // Replaces the Russian strings in index.html (snapshot f9394b3).
+import type { Widen } from '../lib/locales.ts';
 
 /** Toolbar. `key` is the keyboard shortcut shown in tooltips. */
 export const toolbar = {
@@ -208,3 +209,21 @@ export const footnote = {
     "Supported: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` and `blockFor(ms)` (simulates heavy synchronous work).",
   infiniteLoop: `Code that runs longer than ${SIM_DEFAULTS.timeoutMs / 1000} s (for example, an endless \`while\` loop) is stopped.`,
 } as const;
+
+/** Every translatable table above; src/data/<locale>/ui.ts exports the same shape. */
+export const ui = {
+  toolbar,
+  exampleGroups,
+  editor,
+  predict,
+  walkthrough,
+  panels,
+  phases,
+  phaseRing,
+  stepKinds,
+  clock,
+  loopIndicator,
+  intro,
+  footnote,
+};
+export type UiStrings = Widen<typeof ui>;

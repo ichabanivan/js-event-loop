@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { exampleGroups, toolbar as t, type ExampleGroup } from '../../data/ui.ts';
+import type { ExampleGroup } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
 import { PLAYBACK, type Example, type Simulation } from './useSimulation.ts';
 
 type Copy = { label: string; title: string; aria: string };
@@ -46,6 +47,7 @@ const Icon = ({ children }: { children: string }) => <span aria-hidden="true">{c
 
 /** Back · Step · Play: the presenter's controls. Also used in the sticky bottom bar on phones. */
 export function Transport({ sim, className = '' }: { sim: Simulation; className?: string }) {
+  const { toolbar: t } = useUi();
   const none = !sim.trace.length || sim.editing;
   const atEnd = sim.index >= sim.trace.length - 1;
   const play = sim.playing ? t.pause : t.play;
@@ -76,6 +78,7 @@ const groupBy = (examples: readonly Example[]) =>
   }, []);
 
 export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly Example[] }) {
+  const { exampleGroups, toolbar: t } = useUi();
   const total = sim.trace.length;
   const none = !total || sim.editing;
   return (

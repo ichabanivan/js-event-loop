@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { runSimulation } from '../../lib/engine/client.ts';
 import type { Mode, Snapshot } from '../../lib/engine/types.ts';
 import type { ExampleGroup } from '../../data/ui.ts';
+import type { Locale } from '../../lib/locales.ts';
 
 export interface Example {
   slug: string;
@@ -22,7 +23,12 @@ const delayFor = (speed: number) => {
   return slowestMs - ((speed - min) / (max - min)) * (slowestMs - fastestMs);
 };
 
-export function useSimulation(mode: Mode, examples: readonly Example[], onBeforeForward?: () => void) {
+export function useSimulation(
+  mode: Mode,
+  locale: Locale,
+  examples: readonly Example[],
+  onBeforeForward?: () => void,
+) {
   const [slug, setSlug] = useState(examples[0]?.slug ?? '');
   const [code, setCode] = useState(examples[0]?.code ?? '');
   const [trace, setTrace] = useState<readonly Snapshot[]>([]);
@@ -47,7 +53,7 @@ export function useSimulation(mode: Mode, examples: readonly Example[], onBefore
       setRunning(true);
       setTrace([]); // never show the new code against the old trace
       setIndex(0);
-      const result = await runSimulation(src, mode).catch(
+      const result = await runSimulation(src, mode, locale).catch(
         (e: unknown) => ({ ok: false, error: String(e) }) as const,
       );
       if (id !== runId.current) return; // a newer run replaced this one
@@ -63,7 +69,7 @@ export function useSimulation(mode: Mode, examples: readonly Example[], onBefore
         setEditing(true);
       }
     },
-    [mode],
+    [mode, locale],
   );
 
   const selectExample = useCallback(

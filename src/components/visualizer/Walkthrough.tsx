@@ -1,7 +1,7 @@
 // Book-style explanation of the current example, from the prose after its code fence.
 // shortcut: a tiny markdown subset (### headings, "1." and "-" lists, `code`, **bold**); add a parser if authors need more.
 import type { ReactNode } from 'react';
-import { walkthrough as copy } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
 
 /** `code` and **bold** spans inside a line of prose. */
 function inline(text: string): ReactNode[] {
@@ -46,6 +46,7 @@ function Block({ text }: { text: string }) {
 }
 
 export function Walkthrough({ title, text }: { title: string; text: string }) {
+  const { walkthrough: copy } = useUi();
   return (
     <section aria-labelledby="walkthrough-title" className="mt-12 max-w-3xl">
       <h2 id="walkthrough-title" className="text-h3 font-semibold text-ink">

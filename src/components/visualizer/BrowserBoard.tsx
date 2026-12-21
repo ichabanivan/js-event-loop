@@ -1,5 +1,6 @@
 import type { ApiItem, Region, Snapshot } from '../../lib/engine/types.ts';
-import { loopIndicator, panels } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
+import type { UiStrings } from '../../data/ui.ts';
 import { QueuePanel } from './QueuePanel.tsx';
 import { toneVar, type Tone } from './regions.ts';
 
@@ -9,7 +10,7 @@ interface Props {
   hlTone: Tone;
 }
 
-const loopText = (s: Snapshot) =>
+const loopText = (s: Snapshot, loopIndicator: UiStrings['loopIndicator']) =>
   s.kind === 'done'
     ? loopIndicator.done
     : s.stack.length
@@ -19,6 +20,7 @@ const loopText = (s: Snapshot) =>
         : loopIndicator.checkingQueues;
 
 export function BrowserBoard({ s, hl, hlTone }: Props) {
+  const { loopIndicator, panels } = useUi();
   const busy = !s.stack.length && s.kind !== 'done' && s.kind !== 'idle';
   return (
     <div className="grid gap-px bg-line">
@@ -48,7 +50,7 @@ export function BrowserBoard({ s, hl, hlTone }: Props) {
           <path d="M21 12a9 9 0 1 1-3-6.7" />
           <path d="M21 4v5h-5" />
         </svg>
-        {loopText(s)}
+        {loopText(s, loopIndicator)}
       </p>
       <QueuePanel
         num="05"

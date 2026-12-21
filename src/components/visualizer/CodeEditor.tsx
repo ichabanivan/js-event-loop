@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { EditorView } from 'codemirror';
 import type { Compartment, StateEffectType } from '@codemirror/state';
-import { editor as editorText } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
 
 interface Props {
   code: string;
@@ -21,6 +21,7 @@ interface Cm {
 }
 
 export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
+  const { editor: editorText } = useUi();
   const host = useRef<HTMLDivElement>(null);
   const cm = useRef<Cm | null>(null);
   const [ready, setReady] = useState(false);

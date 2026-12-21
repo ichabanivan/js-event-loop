@@ -1,5 +1,6 @@
 ---
-import { nav } from '../data/site.ts';
+import { text, toLocale } from '../lib/i18n.ts';
+const { nav } = text(toLocale(Astro.currentLocale));
 const label = nav.themeToggle;
 ---
 

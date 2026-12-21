@@ -15,6 +15,9 @@
 //   nodeLoop    → engine.js 528-529, 631, 636, 658, 662, 672
 //   PHASE_INFO  → engine.js 621-627
 //   stop        → engine.js 698
+import type { Locale, Widen } from '../lib/locales.ts';
+import { messages as ru } from './ru/messages.ts';
+import { messages as ua } from './ua/messages.ts';
 
 export const frames = {
   /** A function call pushes a frame. */
@@ -219,7 +222,7 @@ export const stop = {
     `Your code ran for more than ${seconds} s without finishing, so it was stopped. Check for an endless loop.`,
 } as const;
 
-export const messages = {
+const en = {
   frames,
   program,
   errors,
@@ -237,3 +240,17 @@ export const messages = {
   PHASE_INFO,
   PHASE_NAMES,
 } as const;
+
+/** src/data/<locale>/messages.ts exports `messages` in this shape. */
+export type Messages = Widen<typeof en>;
+const byLocale: Record<Locale, Messages> = { en, ru, ua };
+export const messagesFor = (locale: Locale) => byLocale[locale];
+
+/**
+ * The current run's texts. Engine modules destructure this when they load, so the worker
+ * calls setLocale() BEFORE it imports the engine (see worker.ts).
+ */
+export let messages: Messages = en;
+export const setLocale = (locale: Locale) => {
+  messages = byLocale[locale];
+};

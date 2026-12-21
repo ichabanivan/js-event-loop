@@ -1,6 +1,6 @@
 // Source transform: tag API calls with line numbers, give named functions a stack frame,
 // turn async/await into generators. Ported from engine.js.
-import { errors } from '../../data/messages.ts';
+import { messages } from '../../data/messages.ts';
 
 // shortcut: regex-based (outside strings/comments only). Handles async functions, arrows (block or
 // expression body) and methods; parameters with nested parentheses (e.g. default calls) are not rewritten.
@@ -213,7 +213,7 @@ export function transform(src: string): string {
   for (const h of heads) {
     const open = h.i + h.len - 1;
     const close = matchBrace(code, open);
-    if (close < 0) throw new SyntaxError(errors.missingBrace);
+    if (close < 0) throw new SyntaxError(messages.errors.missingBrace);
     const L = code.slice(0, h.i).split('\n').length;
     const body = code.slice(open + 1, close);
     const label = JSON.stringify(

@@ -1,14 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import type { Mode } from '../lib/engine/types.ts';
 import Base from './Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import CheatSheet from '../components/CheatSheet.astro';
 import Visualizer from '../components/visualizer/Visualizer.tsx';
-import { pages } from '../data/site.ts';
-import { rules } from '../data/rules.ts';
-import { footnote } from '../data/ui.ts';
+import { text, toLocale } from '../lib/i18n.ts';
 import InlineCode from '../components/InlineCode.astro';
 
 interface Props {
@@ -16,6 +14,9 @@ interface Props {
 }
 
 const { mode } = Astro.props;
+const locale = toLocale(Astro.currentLocale);
+const { pages, rules, ui } = text(locale);
+const { footnote } = ui;
 const meta = pages[`/${mode}/`];
 const sheet = rules[mode];
 const collection = mode === 'node' ? 'nodeExamples' : 'browserExamples';
@@ -30,16 +31,29 @@ const extractCode = (id: string, body = '') => {
 /** Optional book-style walkthrough: everything after the code fence. */
 const extractWalkthrough = (body = '') => body.split(/```js\r?\n[\s\S]*?```/)[1]?.trim() || undefined;
 
-const examples = (await getCollection(collection))
-  .sort((a, b) => a.data.order - b.data.order)
-  .map(({ id, data, body }) => ({
-    slug: data.slug,
-    group: data.group,
-    title: data.title,
-    summary: data.summary,
-    code: extractCode(id, body),
-    walkthrough: extractWalkthrough(body),
-  }));
+/** Title, summary and walkthrough in this page's language; a missing translation fails the build. */
+const localized = async (id: string, data: { title: string; summary: string }, body = '') => {
+  if (locale === 'en')
+    return { title: data.title, summary: data.summary, walkthrough: extractWalkthrough(body) };
+  const entry = await getEntry('exampleTranslations', `${mode}/${locale}/${id}`);
+  if (!entry) throw new Error(`Example "${mode}/${id}" has no ${locale} translation`);
+  return {
+    title: entry.data.title,
+    summary: entry.data.summary,
+    walkthrough: entry.body?.trim() || undefined,
+  };
+};
+
+const examples = await Promise.all(
+  (await getCollection(collection))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async ({ id, data, body }) => ({
+      slug: data.slug,
+      group: data.group,
+      code: extractCode(id, body),
+      ...(await localized(id, data, body)),
+    })),
+);
 ---
 
 <Base meta={meta}>
@@ -50,7 +64,7 @@ const examples = (await getCollection(collection))
       <p class="mt-3 max-w-2xl text-muted">{meta.ogDescription}</p>
     </div>
     <div class="page-x">
-      <Visualizer client:load mode={mode} examples={examples} />
+      <Visualizer client:load mode={mode} locale={locale} examples={examples} />
       <div class="mt-4 flex max-w-4xl flex-col gap-1 text-small text-muted">
         {[footnote.timing(), footnote.supported, footnote.infiniteLoop].map((text) => (
           <p>

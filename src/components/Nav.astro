@@ -1,12 +1,14 @@
 ---
-import { nav, site } from '../data/site.ts';
 import ThemeToggle from './ThemeToggle.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { localeHref, text, toLocale } from '../lib/i18n.ts';
 
-import { href } from '../lib/site-paths.ts';
+const locale = toLocale(Astro.currentLocale);
+const { nav, site } = text(locale);
 const links = [
-  { href: href(), label: nav.home },
-  { href: href('browser/'), label: nav.browser },
-  { href: href('node/'), label: nav.node },
+  { href: localeHref(locale), label: nav.home },
+  { href: localeHref(locale, 'browser/'), label: nav.browser },
+  { href: localeHref(locale, 'node/'), label: nav.node },
 ];
 const current = Astro.url.pathname.replace(/\/?$/, '/');
 ---
@@ -20,7 +22,7 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
 <header class="sticky top-0 z-(--z-header) border-b border-line bg-bg/90 backdrop-blur">
   <div class="page-x flex items-center gap-2 py-2 sm:gap-6">
     <a
-      href={href()}
+      href={localeHref(locale)}
       class="mr-auto inline-flex min-h-11 items-center gap-2 font-mono whitespace-nowrap text-label text-ink uppercase hover:text-accent"
     >
       <span aria-hidden="true" class="size-2 bg-accent"></span>
@@ -41,6 +43,7 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
         ))}
       </ul>
     </nav>
+    <LanguageSwitcher />
     <ThemeToggle />
   </div>
 </header>

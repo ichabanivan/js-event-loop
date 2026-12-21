@@ -1,5 +1,5 @@
 import type { Mode, StepKind } from '../../lib/engine/types.ts';
-import { clock, panels, stepKinds } from '../../data/ui.ts';
+import { useUi } from './useUi.ts';
 import { formatMs, kindTone, toneVar } from './regions.ts';
 
 interface Props {
@@ -17,6 +17,7 @@ interface Props {
 }
 
 export function ExplainCard({ mode, kind, msg, time, phase, iter, announce, next }: Props) {
+  const { clock, panels, stepKinds } = useUi();
   const tone = kind === 'ready' ? 'accent' : kindTone[kind];
   const where = mode === 'node' && phase ? (phase === 'main' ? clock.main : clock.iteration(iter)) : null;
   return (

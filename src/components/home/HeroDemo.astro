@@ -1,5 +1,6 @@
 ---
-import { home } from '../../data/site.ts';
+import { text, toLocale } from '../../lib/i18n.ts';
+const { home } = text(toLocale(Astro.currentLocale));
 
 const d = home.demo;
 const box = 'flex min-h-28 flex-col gap-2 border border-line bg-surface p-3';

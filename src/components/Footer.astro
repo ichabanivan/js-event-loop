@@ -1,5 +1,6 @@
 ---
-import { site } from '../data/site.ts';
+import { text, toLocale } from '../lib/i18n.ts';
+const { site } = text(toLocale(Astro.currentLocale));
 ---
 
 <footer class="border-t border-line bg-bg">

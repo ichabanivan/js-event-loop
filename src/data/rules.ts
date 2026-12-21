@@ -1,5 +1,6 @@
 // Cheat sheets and color legends. `body` may contain inline `code` in backticks.
 // Replaces the Russian <details> blocks in index.html (snapshot f9394b3), lines 219-247.
+import type { Widen } from '../lib/locales.ts';
 
 export type Rule = { readonly title: string; readonly body: string };
 /** Region colors, named after their --token in global.css. */
@@ -104,3 +105,5 @@ export const nodeRules = {
 } as const;
 
 export const rules = { browser: browserRules, node: nodeRules } as const;
+/** src/data/<locale>/rules.ts exports `rules` in this shape. */
+export type RulesStrings = Widen<typeof rules>;

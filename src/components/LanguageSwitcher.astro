@@ -1,0 +1,35 @@
+---
+// The current page in another language. A <details> disclosure: works without JS, fits narrow headers.
+import { languageNames, localeHref, locales, routeOf, text, toLocale } from '../lib/i18n.ts';
+
+const current = toLocale(Astro.currentLocale);
+const { nav } = text(current);
+const route = routeOf(Astro.url.pathname);
+---
+
+<details class="group relative">
+  <summary
+    aria-label={`${nav.language}: ${languageNames[current]}`}
+    class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 px-2 font-mono text-label text-muted uppercase hover:text-ink [&::-webkit-details-marker]:hidden"
+  >
+    {current}
+    <svg class="size-3 transition-transform group-open:rotate-180" viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+    </svg>
+  </summary>
+  <ul class="absolute right-0 z-(--z-header) mt-1 min-w-40 border border-line bg-surface py-1">
+    {locales.map((l) => (
+      <li>
+        <a
+          href={localeHref(l, route)}
+          hreflang={text(l).site.lang}
+          lang={text(l).site.lang}
+          aria-current={l === current ? 'page' : undefined}
+          class="flex min-h-11 items-center px-4 text-small text-muted hover:text-ink aria-[current=page]:text-ink aria-[current=page]:font-semibold"
+        >
+          {languageNames[l]}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>

@@ -9,6 +9,14 @@ export default defineConfig({
   base: '/js-event-loop',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
-  integrations: [react(), sitemap({ filter: (page) => !page.includes('/styleguide/') })],
+  // `en` lives at the root; keep `locales` in sync with src/lib/locales.ts.
+  i18n: { defaultLocale: 'en', locales: ['en', 'ru', 'ua'], routing: { prefixDefaultLocale: false } },
+  integrations: [
+    react(),
+    sitemap({
+      filter: (page) => !page.includes('/styleguide/'),
+      i18n: { defaultLocale: 'en', locales: { en: 'en', ru: 'ru', ua: 'uk' } },
+    }),
+  ],
   vite: { plugins: [tailwindcss()] },
 });
