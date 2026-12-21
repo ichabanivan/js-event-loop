@@ -82,12 +82,12 @@ export const parts = [
         id: 'runtime',
         title: 'The runtime: engine, APIs and queues',
         blocks: [
-          'The runtime is everything around your code that makes it run. It has a few parts that work together. The call stack is where code runs. The heap is where objects live. Web APIs (in the browser) or libuv (in Node.js) do the slow work outside the JavaScript thread. Queues hold callbacks that are ready to run. When the stack is empty, the event loop moves the next callback onto it.',
+          'The runtime is everything around your code that makes it run. It has a few parts that work together. The call stack is where code runs. The heap is where objects live. Web APIs (in the browser) or libuv (a C library inside Node.js) do the slow work outside the JavaScript thread. Queues hold callbacks that are ready to run. When the stack is empty, the event loop moves the next callback onto it.',
           { diagram: 'runtime' },
           'Web APIs are not part of the JavaScript language. Timers, `fetch`, DOM events and the Geolocation API are examples. The browser writes them in native code (often C++) and gives them to JavaScript as functions. That is why a timer keeps counting while your code runs: the counting happens outside the JavaScript thread.',
           {
             points: [
-              'Call stack: where functions run, one frame per call.',
+              'Call stack: where functions run, one entry (a frame) per call.',
               'Heap: memory for objects, with no order.',
               'Queues: callbacks waiting for their turn.',
               'Web APIs or libuv: slow work done outside the JavaScript thread.',
@@ -103,7 +103,7 @@ export const parts = [
         blocks: [
           'A queue works like a line at a ticket office. New items join at the back (enqueue). Items leave from the front (dequeue). The oldest item always leaves first. This rule is called first in, first out, or FIFO.',
           { diagram: 'queue' },
-          'The event loop uses queues so that callbacks run in the order they became ready. Two timers with the same delay run in the order you set them. Two promise handlers run in the order they were queued. A handler is queued when its promise settles, or right away if the promise has already settled.',
+          'The event loop uses queues so that callbacks run in the order they became ready. Two timers with the same delay run in the order you set them. Two promise handlers run in the order they were queued. A handler is queued once its promise has a result, or right away if it already has one.',
         ],
         practice: [{ mode: 'browser', slug: 'timers-different-delays' }],
       },
@@ -111,7 +111,7 @@ export const parts = [
         id: 'stack',
         title: 'Stack: last in, first out',
         blocks: [
-          'A stack works like a pile of boxes. You can only put a box on top (push) or take the top box off (pop). The bottom stays where it is. The last box in is the first one out. This rule is called last in, first out, or LIFO. Each box is called a frame.',
+          'A stack works like a pile of boxes. You can only put a box on top (push) or take the top box off (pop). The bottom stays where it is. The last box in is the first one out. This rule is called last in, first out, or LIFO. On the call stack, each box is called a frame.',
           { diagram: 'stack' },
           'The call stack is a stack of function calls. The function on top is the one running right now. Every function below it is waiting for the function above it to return.',
         ],
@@ -122,7 +122,7 @@ export const parts = [
         blocks: [
           'The heap is a large area of memory where objects, arrays and functions live. Unlike a queue or a stack, it has no order. So it never decides what runs next. A stack frame does not hold an object itself. It holds a reference: an address that points to the object in the heap.',
           { diagram: 'heap' },
-          'When nothing references an object any more, the garbage collector frees its memory. A callback keeps alive everything it references until it has run. For example, a timer callback holds on to its outer variables. It lets them go when the timer fires or when you cancel it with `clearTimeout`.',
+          'When nothing references an object any more, the engine’s garbage collector frees its memory. A callback keeps alive everything it references until it has run. For example, a timer callback holds on to the variables it uses from the code around it. It lets them go when the timer fires or when you cancel it with `clearTimeout`.',
           {
             note: 'Primitive values, such as numbers, can be stored right in the frame. Objects live in the heap and are shared by reference. Engines may optimize this, but the model explains how JavaScript behaves.',
           },
@@ -148,8 +148,8 @@ printSquare(4);`,
             output: '16',
           },
           { diagram: 'call-stack' },
-          'A task is one piece of work that the engine runs from start to finish. It can have one step or many. One `console.log` is a single step. A function with three `console.log` calls is a three-step task. Either way, it runs to the end before anything else can start.',
-          'You also see the stack in error messages. Sometimes code throws an exception and nothing catches it. Then the console prints the stack at that moment. The function that threw is on top. Below it is every function that was waiting for it, down to the global code.',
+          'A task is one piece of work that the engine runs from start to finish, such as the whole script above. It can have one step or many. One `console.log` is a single step. A function with three `console.log` calls is a three-step task. Either way, it runs to the end before anything else can start.',
+          'You also see the stack in error messages. Sometimes code throws an error and nothing catches it. Then the console prints the stack at that moment. The function that threw is on top. Below it is every function that was waiting for it, down to the global code.',
           { diagram: 'stack-trace' },
         ],
         practice: [{ mode: 'browser', slug: 'deep-call-stack' }],
@@ -182,13 +182,13 @@ countDown(3); // RangeError: Maximum call stack size exceeded`,
         id: 'sync-async',
         title: 'Now and later',
         blocks: [
-          'Synchronous code runs now, line by line. Asynchronous code finishes later. Most asynchronous APIs have two halves. The call itself runs now. The callback runs later, after the current code has finished. Two words you will meet before Part 3 explains them: a task is a callback the event loop runs on a turn of its own, such as a timer. A microtask is a small callback that runs right after the current code, before the next task.',
+          'Synchronous code runs now, line by line. Asynchronous code finishes later. Most asynchronous APIs have two halves. The call itself runs now. The callback runs later, after the current code has finished. Two words come up before Part 3 explains them. A task is a callback the event loop runs as a separate job, such as a timer callback. A microtask is a small callback that runs right after the current code, before the next task.',
           { diagram: 'sync-async' },
           {
             points: [
               '`setTimeout(fn, ms)` registers the timer now. `fn` runs later, as a task.',
-              'The function passed to `new Promise(…)` runs now. `Promise.resolve(value)` with a plain value and `Promise.reject(error)` return a settled promise now.',
-              'Handlers passed to `then`, `catch` and `finally` always run later, as microtasks. This is true even when the promise is already settled.',
+              'The function passed to `new Promise(…)` runs now. `Promise.resolve(value)` with a plain value and `Promise.reject(error)` return a promise that already has its result.',
+              'Handlers passed to `then`, `catch` and `finally` always run later, as microtasks. This is true even when the promise already has its result.',
               '`fetch(url)` sends the request now and returns a pending promise. Its `then` handlers run later, after the response arrives.',
             ],
           },
@@ -224,7 +224,7 @@ Promise.resolve().then(() => console.log('2: later, a microtask'));`,
         id: 'promises',
         title: 'Promises',
         blocks: [
-          'A promise is an object that stands for a result that is not ready yet. Think of the receipt you get when you order food: the meal is not ready, but the receipt says it will come. A promise starts pending. Later it settles at most once (it may also stay pending forever). It is either fulfilled with a value or rejected with an error. After that it never changes.',
+          'A promise is an object that stands for a result that is not ready yet. Think of the receipt you get when you order food: the meal is not ready, but the receipt says it will come. A promise starts pending. Later it settles: it becomes either fulfilled with a value or rejected with an error. After that it never changes. (It may also stay pending forever.)',
           { diagram: 'promise-states' },
           {
             code: `const promise = new Promise((resolve, reject) => {
@@ -240,7 +240,7 @@ promise.then(
           },
           {
             points: [
-              'If the executor throws, the promise is rejected with that error.',
+              'The function passed to `new Promise` is the executor. If it throws, the promise is rejected with that error.',
               'Only the first call to `resolve` or `reject` counts. Later calls are ignored.',
               '`catch(f)` is a shorthand for `then(null, f)`. `finally(f)` runs in both cases. It gets no value and passes the result on unchanged, unless `f` throws or returns a rejected promise.',
               'You can attach a handler to a promise that is already settled. The handler still runs, but always later, as a microtask.',
@@ -257,7 +257,7 @@ promise.then(
         title: 'Chaining and errors',
         blocks: [
           'Every call to `then` returns a new promise, so you can chain calls one after another. What a handler returns becomes the value for the next handler. If a handler returns a promise, the chain waits for it.',
-          'If a handler throws, or a promise in the chain rejects, control jumps to the nearest `catch`. The `then` handlers in between are skipped.',
+          'If a handler throws, or a promise in the chain rejects, the chain jumps to the nearest `catch`. The `then` handlers in between are skipped.',
           { diagram: 'promise-chain' },
           {
             code: `fetch('/user.json')
@@ -282,7 +282,7 @@ promise.then(
         id: 'promise-api',
         title: 'Promise.all, allSettled, race and any',
         blocks: [
-          'Four static methods combine several promises into one. They differ in when the combined promise settles. Take three requests as an example. A succeeds after 30 ms. B fails after 50 ms. C succeeds after 80 ms.',
+          'Four methods on `Promise` combine several promises into one. They differ in when the combined promise settles. Take three requests as an example. A succeeds after 30 ms. B fails after 50 ms. C succeeds after 80 ms.',
           { diagram: 'combinators' },
           {
             points: [
@@ -366,7 +366,7 @@ for await (const page of pages('/commits')) {
   console.log(page.length);
 }`,
           },
-          'Each `next()` call on an async iterator returns a promise. So every step goes through the microtask queue, like any other `await`. A plain `for…of` loop and the spread syntax do not work on async iterables.',
+          'For each piece, the loop calls `next()` on the generator, and each call returns a promise. So every step goes through the microtask queue, like any other `await`. A plain `for…of` loop and the spread syntax `...` cannot read such a sequence.',
         ],
       },
     ],
@@ -406,7 +406,7 @@ console.log('code');`,
         id: 'browser-loop',
         title: 'The browser event loop',
         blocks: [
-          'The idea is simple. The event loop is an endless loop: the engine waits for a task, runs it, and waits again. While it waits, it uses almost no CPU. Each turn of the loop has three steps. It takes one task. Then it runs every microtask. Then it lets the browser render, if a new frame is due. A frame here is one picture of the page on the screen. It has nothing to do with stack frames.',
+          'The event loop is an endless loop: the engine waits for a task, runs it, and waits again. While it waits, it uses almost no CPU. Each turn of the loop has three steps. It takes one task. Then it runs every microtask. Then it lets the browser render, if a new frame is due. A frame here is one picture of the page on the screen. It has nothing to do with stack frames.',
           { diagram: 'browser-loop' },
           {
             title: P,
@@ -569,7 +569,7 @@ while (loopIsAlive()) { // timers, I/O or handles left
         blocks: [
           'Some long computations must not block the page. For them, use a Web Worker. A worker runs in its own thread, with its own call stack, heap and event loop. Node.js has the same idea in `worker_threads`.',
           { diagram: 'workers' },
-          'Two event loops never share variables (`SharedArrayBuffer` is the one deliberate exception). They talk only by sending messages. `postMessage` copies the data (or transfers an `ArrayBuffer`) and adds a message task to the other side’s queue. Workers have no access to the DOM, so use them for computation. Several workers can use several CPU cores at once.',
+          'The page and the worker never share variables (`SharedArrayBuffer` is the one deliberate exception). They talk only by sending messages. `postMessage` copies the data (or transfers an `ArrayBuffer`) and adds a message task to the other side’s queue. Workers have no access to the DOM, so use them for computation. Several workers can use several CPU cores at once.',
           {
             title: P,
             code: `// inside a worker: its own thread, no rendering step
@@ -653,7 +653,7 @@ export const diagrams = {
     call: 'setTimeout(cb)',
     narration: [
       'The script calls `setTimeout(cb)`: a frame goes on the call stack.',
-      'The browser takes the timer. `setTimeout` returns at once, and the script goes on.',
+      'The timer moves to the Web APIs. `setTimeout` returns at once, and the script goes on.',
       'The timer counts outside JavaScript, while JavaScript is busy with other work.',
       'Time is up: `cb` joins the task queue and waits for its turn.',
       'The call stack is empty, so the event loop moves `cb` onto it, and `cb` runs.',
@@ -696,7 +696,7 @@ export const diagrams = {
     heap: 'Heap: no order, stores objects',
     gc: 'no references: freed',
     narration: [
-      'Variables in the frames point to objects in the heap. Two variables can point to the same object.',
+      'Variables in the frames point to objects in the heap. `u` and `user` point to the same object.',
       'Nothing points to `{ old }` any more, so the garbage collector frees its memory.',
       'Its memory can be used for new objects.',
     ],
@@ -737,7 +737,7 @@ export const diagrams = {
     narration: [
       'The script calls `countDown(3)`.',
       'Each `countDown` calls itself again before returning, so frames only pile up.',
-      'One more frame would cross the stack size limit.',
+      'The next frame crosses the stack size limit.',
       'The engine throws `RangeError: Maximum call stack size exceeded`.',
     ],
   },
@@ -747,7 +747,7 @@ export const diagrams = {
     now: 'runs now: synchronous',
     later: 'runs later: asynchronous',
     narration: [
-      'First the synchronous part runs: the executor, and the `fetch` call itself.',
+      'The "now" lines run first: the executor and the `fetch` call itself.',
       '`.then` itself is called now. Later, after the current code has finished, the functions passed to it run.',
     ],
   },
@@ -873,7 +873,7 @@ export const diagrams = {
     narration: [
       'The main module runs first, then every nextTick and promise callback.',
       'timers: callbacks of `setTimeout` and `setInterval` whose time is up.',
-      'pending: some system errors left over from the previous turn.',
+      'pending: callbacks put off from the previous turn, such as some system errors.',
       'idle, prepare: used inside Node.js only.',
       'poll: I/O callbacks. When there is nothing else to do, Node.js waits here.',
       'check: `setImmediate` callbacks.',

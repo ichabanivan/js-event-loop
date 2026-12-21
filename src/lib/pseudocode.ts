@@ -5,14 +5,16 @@ export const pseudocode: Record<Mode, readonly string[]> = {
   browser: [
     'runScript(); // the script is the first task',
     'while (true) {',
-    '  const task = taskQueue.takeOldest();',
-    '  run(task);',
-    '  while (microtaskQueue.length > 0) {',
-    '    run(microtaskQueue.takeOldest());',
+    '  if (taskQueue.length > 0) {',
+    '    const task = taskQueue.takeOldest();',
+    '    run(task);',
+    '    while (microtaskQueue.length > 0) {',
+    '      run(microtaskQueue.takeOldest());',
+    '    }',
     '  }',
     '  if (isFrameDue()) {',
     '    for (const cb of rafCallbacks) run(cb);',
-    '    styleLayoutPaint();',
+    '    render(); // style, layout, paint',
     '  }',
     '  waitUntil(taskQueue.length > 0 || isFrameDue());',
     '}',
@@ -42,13 +44,13 @@ export function pseudocodeLines(mode: Mode, s: Snapshot): number[] {
   const ctx = s.from ?? (bottom && bottom.sourceId === undefined ? 'script' : null);
   if (mode === 'browser') {
     if (ctx === 'script') return [1];
-    if (ctx === 'tasks') return [4];
-    if (ctx === 'micro') return [6];
-    if (ctx === 'raf') return [9];
-    if (s.kind === 'macro') return s.stack.length ? [3] : [12]; // empty stack: a timer expired and queued its task
-    if (s.kind === 'micro') return [5, 6];
-    if (s.kind === 'render') return s.stack.length ? [9] : [8, 9, 10];
-    if (s.kind === 'idle' || s.kind === 'io') return [12];
+    if (ctx === 'tasks') return [5];
+    if (ctx === 'micro') return [7];
+    if (ctx === 'raf') return [11];
+    if (s.kind === 'macro') return s.stack.length ? [4] : [14]; // empty stack: a timer expired and queued its task
+    if (s.kind === 'micro') return [6, 7];
+    if (s.kind === 'render') return s.stack.length ? [11] : [10, 11, 12];
+    if (s.kind === 'idle' || s.kind === 'io') return [14];
     return [1];
   }
   const main = s.phase === 'main' || s.phase === null;

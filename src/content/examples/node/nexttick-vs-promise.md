@@ -4,7 +4,7 @@ slug: nexttick-vs-promise
 order: 1
 group: queues
 realNodeCheck: true
-summary: 'The nextTick queue drains before the promise queue, but a nextTick queued from inside a promise callback waits until the promise queue drains.'
+summary: 'The nextTick queue drains before the promise queue, but a nextTick queued from inside a promise callback waits until the promise queue drains. This order is for a CommonJS script; in an ES module the promises run first.'
 expected:
   - 'sync'
   - 'nextTick 1'

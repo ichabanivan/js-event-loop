@@ -250,9 +250,10 @@ describe('pseudocode panel', () => {
       "setTimeout(() => console.log('t'), 0);\nPromise.resolve().then(() => console.log('m'));\nconsole.log('s');";
     const p = path(code, 'browser');
     assert.equal(p[0], '1');
-    const micro = p.findIndex((k) => k === '6' || k === '5+6');
-    const task = p.indexOf('4');
+    const micro = p.findIndex((k) => k === '7' || k === '6+7');
+    const task = p.indexOf('5');
     assert.ok(micro > 0 && task > micro, p.join(' → '));
+    for (const k of p) for (const n of k.split('+')) assert.ok(Number(n) <= pseudocode.browser.length);
   });
 
   test('node: nextTick before promises in the main module, then a phase callback', () => {
