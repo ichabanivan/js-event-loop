@@ -14,7 +14,7 @@ export const pseudocode: Record<Mode, readonly string[]> = {
     '    for (const cb of rafCallbacks) run(cb);',
     '    styleLayoutPaint();',
     '  }',
-    '  if (taskQueue.length === 0) waitForTask();',
+    '  waitUntil(taskQueue.length > 0 || isFrameDue());',
     '}',
   ],
   node: [
@@ -45,7 +45,7 @@ export function pseudocodeLines(mode: Mode, s: Snapshot): number[] {
     if (ctx === 'tasks') return [4];
     if (ctx === 'micro') return [6];
     if (ctx === 'raf') return [9];
-    if (s.kind === 'macro') return [3];
+    if (s.kind === 'macro') return s.stack.length ? [3] : [12]; // empty stack: a timer expired and queued its task
     if (s.kind === 'micro') return [5, 6];
     if (s.kind === 'render') return s.stack.length ? [9] : [8, 9, 10];
     if (s.kind === 'idle' || s.kind === 'io') return [12];
@@ -56,8 +56,8 @@ export function pseudocodeLines(mode: Mode, s: Snapshot): number[] {
   if (ctx === 'nextTick' || (ctx === null && s.kind === 'micro' && s.hl === 'nextTick'))
     return main ? [2] : [8];
   if (ctx === 'promise' || (ctx === null && s.kind === 'micro')) return main ? [3] : [9];
-  if (ctx !== null || s.kind === 'macro') return [7];
+  if (ctx !== null || (s.kind === 'macro' && s.stack.length)) return [7];
   if (s.kind === 'phase') return [5];
-  if (s.kind === 'idle' || s.kind === 'io') return [6];
+  if (s.kind === 'idle' || s.kind === 'io' || s.kind === 'macro') return [6]; // a callback became ready
   return main ? [1] : [7];
 }

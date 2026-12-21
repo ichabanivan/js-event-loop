@@ -27,10 +27,10 @@ const css = steps
 ---
 
 <style is:inline set:html={css}></style>
-<ol class="dg-steps mt-4 grid border-t border-line pt-3" style={still(seconds, at)}>
+<ol role="list" class="dg-steps sticky left-0 mt-4 grid border-t border-line pt-3" style={still(seconds, at)}>
   {steps.map((s, i) => (
     <li class={`${id}-s${i} col-start-1 row-start-1 flex gap-3 text-small leading-relaxed text-ink`}>
-      <span class="font-mono text-label leading-6 text-accent">
+      <span aria-hidden="true" class="font-mono text-label leading-6 text-accent">
         {i + 1}/{steps.length}
       </span>
       <span>

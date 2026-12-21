@@ -216,7 +216,7 @@
   fill: var(--muted);
 }
 .dg .t-small {
-  font-size: 11px;
+  font-size: 12px;
 }
 .dg .t-title {
   font-family: var(--font-sans);
@@ -280,19 +280,27 @@
   animation-play-state: paused !important;
 }
 
-/* Reduced motion: freeze each diagram at a meaningful moment instead of jumping to its last keyframe. */
-@media (prefers-reduced-motion: reduce) {
-  .dg *,
-  .dg-steps > * {
-    animation-duration: var(--T, 1ms) !important;
-    animation-iteration-count: infinite !important;
-    animation-delay: var(--still, 0s) !important;
-    animation-play-state: paused !important;
+/* Reduced motion: freeze each diagram at a meaningful moment and show its narration as a plain list.
+   In the base layer on purpose: the global reduced-motion rule there is !important, and a layered
+   !important beats any unlayered one. */
+@layer base {
+  @media (prefers-reduced-motion: reduce) {
+    .dg * {
+      animation-duration: var(--T, 1ms) !important;
+      animation-iteration-count: infinite !important;
+      animation-delay: var(--still, 0s) !important;
+      animation-play-state: paused !important;
+    }
+    .dg-steps > * {
+      animation: none !important;
+      grid-area: auto !important;
+    }
+    .dg-pause {
+      display: none;
+    }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dg-pause {
-    display: none;
-  }
+html {
+  scroll-padding-top: 5rem;
 }

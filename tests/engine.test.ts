@@ -264,3 +264,18 @@ describe('pseudocode panel', () => {
     for (const k of p) for (const n of k.split('+')) assert.ok(Number(n) <= pseudocode.node.length);
   });
 });
+
+describe('stack limit', () => {
+  test('an API call at the limit throws before it queues anything', () => {
+    const code =
+      "let depth = 0;\nfunction f() { depth++; setTimeout(() => console.log('timer')); f(); }\ntry { f(); } catch (e) { console.log(e.name); }";
+    const r = simulate(code, 'browser');
+    assert.ok(r.ok);
+    const out = r.trace.at(-1)!.console.map((l) => l.text);
+    const timers = out.filter((t) => t === 'timer').length;
+    assert.equal(out[0], 'RangeError');
+    // one timer per call that got past setTimeout; the call that hit the limit queued none
+    assert.ok(timers > 0 && timers < 40, String(timers));
+    assert.equal(r.trace.at(-1)!.apis.length, 0);
+  });
+});

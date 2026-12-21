@@ -19,9 +19,9 @@ const T = 10;
 const CLICK = 25;
 const FRAME = 1000 / 60;
 
-// setTimeout chunks: 10 ms of work, then a 4 ms gap (the nested timer clamp)
-const chunks = Array.from({ length: 8 }, (_, k) => [14 * k, 14 * k + 10] as const);
-const gaps = chunks.slice(0, -1).map(([, e]) => [e, e + 4] as const);
+// setTimeout chunks: 10 ms of work, then a ~1 ms gap (the next timer was set first, so its 4 ms minimum has passed)
+const chunks = Array.from({ length: 8 }, (_, k) => [11 * k, 11 * k + 10] as const);
+const gaps = chunks.slice(0, -1).map(([, e]) => [e, e + 1] as const);
 // a frame due at f paints in the first gap that ends after f
 const framesDue = Array.from({ length: 6 }, (_, i) => (i + 1) * FRAME);
 const gapPaintAt = [
@@ -39,8 +39,8 @@ const rows = [
   {
     label: t.rows[1],
     bars: chunks,
-    handled: Math.max(CLICK, clickGap[0]) + 1,
-    paints: gapPaintAt.map((p) => p + 2),
+    handled: Math.max(CLICK, clickGap[0]),
+    paints: [...gapPaintAt, chunks.at(-1)![1]],
   },
   { label: t.rows[2], bars: chunks.map((_, k) => [k * 10, k * 10 + 10] as const), handled: 80, paints: [80] },
 ];
@@ -140,3 +140,4 @@ const tones = ['--macro', '--macro', '--micro'];
   </g>
   <line x1={X0} x2={X0} y1="30" y2="262" class="ch-cur" style="stroke: var(--accent); stroke-width: 2"></line>
 </svg>
+<p class="sr-only">{t.summary}</p>

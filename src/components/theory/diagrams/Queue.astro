@@ -36,7 +36,7 @@ const css = labels
 ---
 
 <style is:inline set:html={css}></style>
-<svg viewBox="0 0 720 240" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.02)}>
+<svg viewBox="0 0 720 240" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.5 / 8)}>
   <defs>
     <marker id="q-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M0 0L10 5L0 10z" class="head"></path>
@@ -78,3 +78,4 @@ const css = labels
     );
   })}
 </svg>
+<p class="sr-only">{t.summary}</p>

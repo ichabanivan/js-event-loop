@@ -44,7 +44,7 @@ const numbered = parts.map((part) => ({
     <div class="page-x grid gap-12 pb-24 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <nav
         aria-labelledby="toc-title"
-        class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto"
+        class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pl-1"
       >
         <p id="toc-title" class="mb-4 font-mono text-label text-muted uppercase">
           {page.toc}
@@ -79,7 +79,7 @@ const numbered = parts.map((part) => ({
               {part.title}
             </h2>
             {part.chapters.map((c) => (
-              <article id={c.id} aria-labelledby={`${c.id}-title`} class="mb-16 scroll-mt-20">
+              <article id={c.id} aria-labelledby={`${c.id}-title`} class="mb-16">
                 <Heading as="h3" size="h3" index={c.no} id={`${c.id}-title`}>
                   {c.title}
                 </Heading>

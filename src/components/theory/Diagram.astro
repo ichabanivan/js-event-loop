@@ -56,6 +56,6 @@ const components: Record<DiagramId, (props: { t: never }) => unknown> = {
 const Component = components[id];
 ---
 
-<Figure caption={strings.caption} pause={pause} play={play}>
+<Figure id={`dg-${id}`} caption={strings.caption} pause={pause} play={play}>
   <Component t={strings as never} />
 </Figure>

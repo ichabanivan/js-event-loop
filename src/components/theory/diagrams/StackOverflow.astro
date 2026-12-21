@@ -9,7 +9,7 @@ interface Props {
 }
 const { t } = Astro.props;
 
-const code = ['function foo() {', '  return foo();', '}', 'foo();'];
+const code = ['function countDown(n) {', '  return countDown(n - 1);', '}', 'countDown(3);'];
 const FRAMES = 9; // fit under the limit; frame 10 crosses it
 const N = FRAMES + 4; // 0 script · 1..9 foo · 10 one too many · 11-12 error
 const FX = 420;
@@ -52,7 +52,7 @@ const css = [
     style="--c: var(--danger); stroke-width: 2"
     marker-end="url(#so-head)"
   ></path>
-  <text x="272" y="84" class="t-tone t-small" style="--c: var(--danger)">
+  <text x="312" y="84" class="t-tone t-small" style="--c: var(--danger)">
     ↺
   </text>
 
@@ -83,7 +83,7 @@ const css = [
         style={`--c: var(${i > FRAMES ? '--danger' : '--sync'})`}
       />
       <text x={FX + 12} y={slotY(i) + 15} class="t-small">
-        {i === 0 ? 'script' : 'foo()'}
+        {i === 0 ? 'script' : `countDown(${4 - i})`}
       </text>
     </g>
   ))}

@@ -69,7 +69,7 @@ export const parts = [
         title: 'One thread, one thing at a time',
         blocks: [
           'At its core, JavaScript is synchronous, blocking and single-threaded. The engine does one operation at a time. The next operation waits until the current one is done.',
-          'A process is a whole running program. A thread is one line of work inside a process. One process can have several threads. Picture a car trip from A to B as the process. Starting the engine, steering and checking the map are steps along the way. With one driver, the steps happen one after another, never at the same moment.',
+          'A process is a whole running program. A thread is one line of work inside a process. One process can have several threads. Picture a car trip from A to B as the process. Starting the engine, steering and checking the map are steps along the way. With one driver, the steps happen one after another, never at the same moment. A second driver would be a second thread.',
           { diagram: 'process-thread' },
           'Your JavaScript code gets one such thread, called the main thread. Yet a page still reacts to clicks while it waits for the network. A Node.js server still serves thousands of connections. How?',
           'The trick is that the slow work does not happen in JavaScript. The browser or Node.js does it elsewhere: on other threads or in the operating system. When the result is ready, your callback gets a turn. A callback is a function you hand over now so that someone can call it later. The event loop decides when each callback runs.',
@@ -103,7 +103,7 @@ export const parts = [
         blocks: [
           'A queue works like a line at a ticket office. New items join at the back (enqueue). Items leave from the front (dequeue). The oldest item always leaves first. This rule is called first in, first out, or FIFO.',
           { diagram: 'queue' },
-          'The event loop uses queues so that callbacks run in the order they became ready. Two timers with the same delay run in the order you set them. Two promise handlers run in the order their promises settled.',
+          'The event loop uses queues so that callbacks run in the order they became ready. Two timers with the same delay run in the order you set them. Two promise handlers run in the order they were queued. A handler is queued when its promise settles, or right away if the promise has already settled.',
         ],
         practice: [{ mode: 'browser', slug: 'timers-different-delays' }],
       },
@@ -182,12 +182,12 @@ countDown(3); // RangeError: Maximum call stack size exceeded`,
         id: 'sync-async',
         title: 'Now and later',
         blocks: [
-          'Synchronous code runs now, line by line. Asynchronous code finishes later. Most asynchronous APIs have two halves. The call itself runs now. The callback runs later, after the current code has finished.',
+          'Synchronous code runs now, line by line. Asynchronous code finishes later. Most asynchronous APIs have two halves. The call itself runs now. The callback runs later, after the current code has finished. Two words you will meet before Part 3 explains them: a task is a callback the event loop runs on a turn of its own, such as a timer. A microtask is a small callback that runs right after the current code, before the next task.',
           { diagram: 'sync-async' },
           {
             points: [
               '`setTimeout(fn, ms)` registers the timer now. `fn` runs later, as a task.',
-              'The function passed to `new Promise(…)` runs now. `Promise.resolve()` and `Promise.reject()` return a settled promise now.',
+              'The function passed to `new Promise(…)` runs now. `Promise.resolve(value)` with a plain value and `Promise.reject(error)` return a settled promise now.',
               'Handlers passed to `then`, `catch` and `finally` always run later, as microtasks. This is true even when the promise is already settled.',
               '`fetch(url)` sends the request now and returns a pending promise. Its `then` handlers run later, after the response arrives.',
             ],
@@ -224,7 +224,7 @@ Promise.resolve().then(() => console.log('2: later, a microtask'));`,
         id: 'promises',
         title: 'Promises',
         blocks: [
-          'A promise is an object that stands for a result that is not ready yet. Think of the receipt you get when you order food: the meal is not ready, but the receipt says it will come. A promise starts pending. Later it settles exactly once. It is either fulfilled with a value or rejected with an error. After that it never changes.',
+          'A promise is an object that stands for a result that is not ready yet. Think of the receipt you get when you order food: the meal is not ready, but the receipt says it will come. A promise starts pending. Later it settles at most once (it may also stay pending forever). It is either fulfilled with a value or rejected with an error. After that it never changes.',
           { diagram: 'promise-states' },
           {
             code: `const promise = new Promise((resolve, reject) => {
@@ -240,8 +240,9 @@ promise.then(
           },
           {
             points: [
+              'If the executor throws, the promise is rejected with that error.',
               'Only the first call to `resolve` or `reject` counts. Later calls are ignored.',
-              '`catch(f)` is a shorthand for `then(null, f)`. `finally(f)` runs in both cases. It gets no value and passes the result on unchanged.',
+              '`catch(f)` is a shorthand for `then(null, f)`. `finally(f)` runs in both cases. It gets no value and passes the result on unchanged, unless `f` throws or returns a rejected promise.',
               'You can attach a handler to a promise that is already settled. The handler still runs, but always later, as a microtask.',
             ],
           },
@@ -263,10 +264,10 @@ promise.then(
   .then((response) => response.json()) // returns a promise: the chain waits
   .then((user) => fetch(\`/avatars/\${user.id}\`))
   .then((response) => response.blob())
-  .catch((error) => console.error(error)) // any failure above lands here
+  .catch((error) => console.error(error)) // network and thrown errors land here; a 404 does not reject, check response.ok
   .finally(() => hideSpinner());`,
           },
-          'A rejection that no handler catches is an unhandled rejection. The check happens after the microtask queue has run empty. If the rejection is still unhandled, the browser fires the `unhandledrejection` event. Node.js (version 15 and later) crashes the process by default. A `catch` added later, for example inside a timer, still receives the error. But it comes too late for that check.',
+          'A rejection that no handler catches is an unhandled rejection. The check happens after the microtask queue has run empty. If the rejection is still unhandled, the browser fires the `unhandledrejection` event. Node.js (version 15 and later) crashes the process by default. In the browser, a `catch` added later, for example inside a timer, still receives the error, and the browser fires `rejectionhandled`. In Node.js it never gets the chance: the process has already crashed.',
           {
             note: 'Always end a chain with `catch`, or use `try…catch` with `await`. Without a handler, errors get lost.',
           },
@@ -285,10 +286,10 @@ promise.then(
           { diagram: 'combinators' },
           {
             points: [
-              '`Promise.all`: waits until every promise fulfills, then fulfills with all values in the original order. It rejects as soon as one promise rejects.',
+              '`Promise.all`: waits until every promise fulfills, then fulfills with all values in the original order. It rejects as soon as one promise rejects, with that promise’s error.',
               '`Promise.allSettled`: waits for all of them and never rejects. For each promise you get `{ status, value }` or `{ status, reason }`.',
               '`Promise.race`: settles the same way as the first promise that settles, whether it fulfills or rejects.',
-              '`Promise.any`: fulfills with the first value that arrives. It rejects with an `AggregateError` only if every promise rejects.',
+              '`Promise.any`: fulfills with the value of the first promise that fulfills; rejections are skipped. It rejects with an `AggregateError` only if every promise rejects.',
             ],
           },
           {
@@ -301,7 +302,7 @@ promise.then(
         id: 'promisify',
         title: 'Promisification',
         blocks: [
-          'Promisification means turning a callback API into one that returns a promise. You wrap the old function: return a new promise, and call `resolve` or `reject` from the callback. Node.js has this built in as `util.promisify`. Most Node.js APIs also come in a promise version, such as `fs/promises`.',
+          'Promisification means turning a callback API into one that returns a promise. You wrap the old function: return a new promise, and call `resolve` or `reject` from the callback. Node.js has this built in as `util.promisify`. Many core Node.js modules also come in a promise version, such as `fs/promises`.',
           {
             code: `function loadScriptAsync(src) {
   return new Promise((resolve, reject) => {
@@ -377,13 +378,14 @@ for await (const page of pages('/commits')) {
         id: 'tasks-and-microtasks',
         title: 'Tasks and microtasks',
         blocks: [
-          'Queued work comes in two kinds. Tasks (also called macrotasks) are independent jobs. Examples: running a script, handling an event, a `setTimeout` or `setInterval` callback, a network callback, a `postMessage` message. Tasks wait in the task queue.',
-          'Microtasks are small follow-ups to the code that just ran. Examples: promise handlers (`then`, `catch`, `finally`), the rest of an async function after `await`, `queueMicrotask` callbacks and `MutationObserver` callbacks. Microtasks wait in the microtask queue. The ECMAScript spec calls these callbacks jobs.',
+          'Queued work comes in two kinds. Tasks (also called macrotasks) are independent jobs. Examples: running a script, handling an event, a `setTimeout` or `setInterval` callback, a network callback, a `postMessage` message. Tasks wait in a task queue. In fact each kind of task (timers, user input, network) has its own queue; the diagrams draw them as one.',
+          'Microtasks are small follow-ups to the code that just ran. Examples: promise handlers (`then`, `catch`, `finally`), the rest of an async function after `await`, `queueMicrotask` callbacks and `MutationObserver` callbacks. Microtasks wait in the microtask queue. The ECMAScript spec calls promise callbacks jobs.',
           'Think of a doctor who sees patients one by one. Each patient is a task. A short question at the end of a visit is a microtask: the doctor answers all of them before calling the next patient.',
           {
             points: [
               'Right after every task, the engine runs every microtask. Only then does it take the next task, render or handle any event.',
               'Microtasks added by other microtasks run in the same pass. So the microtask queue is always empty before the next task.',
+              'More precisely, microtasks run whenever the call stack becomes empty. That is after every task, and also between two listeners of a real user click.',
               'An endless chain of microtasks starves everything else: no timers, no clicks, no rendering.',
             ],
           },
@@ -404,16 +406,18 @@ console.log('code');`,
         id: 'browser-loop',
         title: 'The browser event loop',
         blocks: [
-          'The idea is simple. The event loop is an endless loop: the engine waits for a task, runs it, and waits again. While it waits, it uses almost no CPU. Each turn of the loop has three steps. It takes one task. Then it runs every microtask. Then it lets the browser render, if a new frame is due. A frame is one picture of the page on the screen.',
+          'The idea is simple. The event loop is an endless loop: the engine waits for a task, runs it, and waits again. While it waits, it uses almost no CPU. Each turn of the loop has three steps. It takes one task. Then it runs every microtask. Then it lets the browser render, if a new frame is due. A frame here is one picture of the page on the screen. It has nothing to do with stack frames.',
           { diagram: 'browser-loop' },
           {
             title: P,
             code: `while (true) {
-  const task = taskQueue.takeOldest(); // the script, a click, a timer…
-  run(task); // until the call stack is empty
+  if (taskQueue.length > 0) {
+    const task = taskQueue.takeOldest(); // the script, a click, a timer…
+    run(task); // until the call stack is empty
 
-  while (microtaskQueue.length > 0) {
-    run(microtaskQueue.takeOldest()); // then, await, queueMicrotask
+    while (microtaskQueue.length > 0) {
+      run(microtaskQueue.takeOldest()); // then, await, queueMicrotask
+    }
   }
 
   if (isFrameDue()) { // about every 16.7 ms at 60 Hz
@@ -421,14 +425,14 @@ console.log('code');`,
     render(); // style → layout → paint
   }
 
-  waitUntil(() => taskQueue.length > 0); // sleep: almost no CPU
+  waitUntil(() => taskQueue.length > 0 || isFrameDue()); // sleep: almost no CPU
 }`,
           },
           {
             points: [
               'The browser may serve its task queues in any order. But tasks from the same source always keep their order.',
               'Rendering never happens in the middle of a task, however long the task runs. DOM changes appear on screen only after the task and its microtasks are done.',
-              '`requestAnimationFrame` callbacks run right before rendering. Callbacks added during that step wait for the next frame.',
+              '`requestAnimationFrame` (rAF) callbacks run right before rendering. Callbacks added during that step wait for the next frame.',
               'A task that runs for too long freezes the page. Clicks wait, and nothing repaints. After a while, the browser offers to stop the script.',
             ],
           },
@@ -442,9 +446,9 @@ console.log('code');`,
         id: 'timers',
         title: 'Timers: setTimeout and setInterval',
         blocks: [
-          '`setTimeout(fn, ms)` runs `fn` once, no sooner than `ms` milliseconds later. `setInterval(fn, ms)` runs it again and again. Both return an id. Pass that id to `clearTimeout` or `clearInterval` to cancel the timer.',
+          '`setTimeout(fn, ms)` runs `fn` once, no sooner than `ms` milliseconds later. `setInterval(fn, ms)` runs it again and again. Both return an id (in Node.js, a `Timeout` object). Pass that id to `clearTimeout` or `clearInterval` to cancel the timer.',
           'The delay is a minimum, not a guarantee. When the time is up, the callback still waits. The call stack must be empty, and the tasks queued before it must run first.',
-          'There are two ways to repeat work, and they behave differently when the callback is slow. `setInterval` counts from the start of one run to the start of the next. So a slow callback leaves almost no gap. A nested `setTimeout` schedules the next run when the current one ends. So the gap between runs stays fixed.',
+          'There are two ways to repeat work, and they behave differently when the callback is slow. `setInterval` counts from the start of one run to the start of the next. So the rest between runs is whatever the callback leaves of the interval: 100 − 60 = 40 ms in the chart, and none at all once the callback takes 100 ms or more. A nested `setTimeout` schedules the next run when the current one ends. So the gap between runs stays fixed.',
           { diagram: 'timers' },
           {
             code: `// setInterval: starts every 100 ms, whatever the callback costs
@@ -490,7 +494,7 @@ setTimeout(function tick() {
             code: `let i = 0;
 
 function count() {
-  // Schedule the next chunk first: nested timers wait at least 4 ms.
+  // Schedule the next chunk first, so the 4 ms minimum wait overlaps this chunk's work.
   if (i < 1e9 - 1e6) setTimeout(count);
 
   do {
@@ -507,7 +511,6 @@ count();`,
             points: [
               'Chunks make progress visible: the browser paints the new value between two tasks.',
               'Chunks scheduled with `queueMicrotask` do not help. Microtasks run back to back, so the page paints only at the end.',
-              '`setTimeout(() => …)` inside an event handler runs after the event has bubbled through every handler. This is useful when you dispatch your own events.',
               'Some work is too heavy even in chunks. For that, use a Web Worker.',
             ],
           },
@@ -527,20 +530,18 @@ count();`,
         title: 'The Node.js event loop',
         blocks: [
           'Node.js uses the same idea in a different shape. Its loop comes from the libuv library. The loop goes through phases in a fixed order, and each phase has its own queue. The phases are: timers, pending callbacks, idle and prepare, poll, check, and close callbacks.',
-          'Node.js also has a second microtask-like queue, for `process.nextTick`. It always runs before the promise queue.',
+          'Node.js also has a second microtask-like queue, for `process.nextTick`. When the stack empties, Node.js runs every nextTick callback first, then every promise callback, and repeats until both queues are empty. One exception: in an ES module (`.mjs` or `"type": "module"`), the main code itself runs as a promise job, so promise callbacks queued there run before nextTick callbacks.',
           { diagram: 'node-loop' },
           {
             title: P,
-            code: `runMainModule(); // all synchronous code first
-drain(nextTickQueue); // process.nextTick callbacks
-drain(promiseQueue); // then, await, queueMicrotask
+            code: `runMainModule(); // all synchronous code first (a CommonJS module)
+drainMicrotasks(); // all nextTicks, then all promises; repeat until both are empty
 
 while (loopIsAlive()) { // timers, I/O or handles left
   for (const phase of [timers, pending, idlePrepare, poll, check, close]) {
     for (const callback of phase.readyCallbacks()) {
       run(callback);
-      drain(nextTickQueue); // after EVERY callback: all ticks first
-      drain(promiseQueue); // then all promise callbacks
+      drainMicrotasks(); // after EVERY callback: nextTicks first, then promises
     }
   }
 }
@@ -548,7 +549,7 @@ while (loopIsAlive()) { // timers, I/O or handles left
           },
           {
             points: [
-              '`setImmediate` runs in the check phase, right after poll. If you call it from an I/O callback, it always runs before any timer.',
+              '`setImmediate` runs in the check phase, right after poll. If you call it from an I/O (input/output: files, network) callback, it always runs before any timer.',
               'In the main module, the order of `setTimeout(fn, 0)` and `setImmediate(fn)` is not guaranteed. It depends on how fast the process starts.',
               'File system, crypto, `dns.lookup` and zlib work runs in the libuv thread pool. The pool has 4 threads by default; `UV_THREADPOOL_SIZE` changes that. The result comes back in the poll phase.',
               'Recursive `process.nextTick` starves the loop, just like endless microtasks. Recursive `setImmediate` does not, because each call waits for the next check phase.',
@@ -568,7 +569,7 @@ while (loopIsAlive()) { // timers, I/O or handles left
         blocks: [
           'Some long computations must not block the page. For them, use a Web Worker. A worker runs in its own thread, with its own call stack, heap and event loop. Node.js has the same idea in `worker_threads`.',
           { diagram: 'workers' },
-          'Two event loops never share variables. They talk only by sending messages. `postMessage` copies the data and adds a message task to the other side’s queue. Workers have no access to the DOM, so use them for computation. Several workers can use several CPU cores at once.',
+          'Two event loops never share variables (`SharedArrayBuffer` is the one deliberate exception). They talk only by sending messages. `postMessage` copies the data (or transfers an `ArrayBuffer`) and adds a message task to the other side’s queue. Workers have no access to the DOM, so use them for computation. Several workers can use several CPU cores at once.',
           {
             title: P,
             code: `// inside a worker: its own thread, no rendering step
@@ -584,7 +585,7 @@ while (true) {
           {
             code: `// main.js
 const worker = new Worker('worker.js');
-worker.postMessage(1e9);
+worker.postMessage(1e8);
 worker.onmessage = (event) => console.log('sum:', event.data);
 
 // worker.js
@@ -666,6 +667,8 @@ export const diagrams = {
     dequeue: 'dequeue',
     back: 'back',
     front: 'front',
+    summary:
+      'Boxes A to H join the belt at the back, move one slot forward per beat, and leave from the front in the same order they came in.',
   },
   stack: {
     caption: 'A stack: frames are pushed onto the top and popped from the top; the bottom is fixed.',
@@ -732,8 +735,8 @@ export const diagrams = {
     stack: 'Call stack',
     limit: 'stack size limit',
     narration: [
-      'The script calls `foo()`.',
-      'Each `foo()` calls `foo()` again before returning, so frames only pile up.',
+      'The script calls `countDown(3)`.',
+      'Each `countDown` calls itself again before returning, so frames only pile up.',
       'One more frame would cross the stack size limit.',
       'The engine throws `RangeError: Maximum call stack size exceeded`.',
     ],
@@ -745,7 +748,7 @@ export const diagrams = {
     later: 'runs later: asynchronous',
     narration: [
       'First the synchronous part runs: the executor, and the `fetch` call itself.',
-      'Later, after the current code has finished, the handlers run.',
+      '`.then` itself is called now. Later, after the current code has finished, the functions passed to it run.',
     ],
   },
   promiseStates: {
@@ -773,6 +776,8 @@ export const diagrams = {
     ok: 'value',
     fail: 'error',
     skipped: 'skipped',
+    summary:
+      'Top row: a value passes through promise, .then(a), .then(b), skips .catch(c) and reaches .then(d). Bottom row: the promise rejects, .then(a) and .then(b) are skipped, .catch(c) handles the error, and .then(d) runs with the value catch returned.',
   },
   combinators: {
     caption:
@@ -781,6 +786,8 @@ export const diagrams = {
     fulfilled: 'fulfills',
     rejected: 'rejects',
     ms: 'ms',
+    summary:
+      'A fulfills at 30 ms, B rejects at 50 ms, C fulfills at 80 ms. Promise.all rejects at 50 ms with B’s error. Promise.allSettled fulfills at 80 ms with all three results. Promise.race fulfills at 30 ms with A. Promise.any fulfills at 30 ms with A.',
   },
   await: {
     caption:
@@ -810,6 +817,8 @@ export const diagrams = {
     run: 'work',
     gap: (ms: number) => `${ms} ms gap`,
     ms: 'ms',
+    summary:
+      'setInterval starts the 60 ms work at 100, 200, 300 and 400 ms, leaving 40 ms gaps. Nested setTimeout starts it at 100, 260 and 420 ms, always leaving a 100 ms gap.',
   },
   browserLoop: {
     caption:
@@ -819,12 +828,12 @@ export const diagrams = {
     render: 'render if due',
     raf: 'rAF → style → layout → paint',
     until: 'until the queue is empty',
-    wait: 'wait for a task',
+    wait: 'wait for a task or a frame',
     narration: [
       'Take the oldest task from the task queue and run it to the end.',
       'Run every microtask, including new ones added along the way, until the queue is empty.',
       'If a frame is due (about every 16.7 ms), render: rAF callbacks, style, layout, paint.',
-      'Back to the start: wait for the next task.',
+      'Back to the start: wait for the next task or the next frame.',
     ],
   },
   frameBudget: {
@@ -835,6 +844,8 @@ export const diagrams = {
     task: 'task',
     rendered: 'frame rendered',
     missed: 'frame missed',
+    summary:
+      'Frames are due at 16.7, 33.3, 50, 66.7 and 83.3 ms. With short tasks every frame is rendered. A single task from 2 to 42 ms blocks the frames at 16.7 and 33.3 ms; the next one is rendered at 50 ms.',
     ms: 'ms',
   },
   chunking: {
@@ -845,6 +856,8 @@ export const diagrams = {
     paint: 'paint',
     click: 'click',
     handled: 'click handled',
+    summary:
+      'A click arrives at 25 ms. One long task (0 to 80 ms) handles it at 80 ms and paints once at the end. Chunks scheduled with setTimeout leave a short gap after each 10 ms chunk, so the click is handled at 32 ms and the page paints between chunks. Chunks scheduled with queueMicrotask run back to back, so the click waits until 80 ms, like the long task.',
     ms: 'ms',
   },
   nodeLoop: {

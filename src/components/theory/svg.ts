@@ -4,7 +4,7 @@
 const pct = (x: number) => `${Math.min(100, Math.max(0, x)).toFixed(2)}%`;
 
 /** Keyframes that show an element (opacity 1) only during the listed states, with short fades. */
-export function shownIn(name: string, n: number, states: readonly number[], fade = 0.12): string {
+export function shownIn(name: string, n: number, states: readonly number[], fade = 0.06): string {
   const w = 100 / n;
   const on = new Set(states);
   const stops: string[] = [];

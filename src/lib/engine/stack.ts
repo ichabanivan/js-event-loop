@@ -11,10 +11,14 @@ const { frames, errors } = messages;
 
 export const currentLine = (sim: SimState): number => sim.stack.at(-1)?.line ?? 0;
 
-export function pushFrame(sim: SimState, label: string, line: number, sourceId?: number): void {
-  // Like a real engine: too deep a recursion throws a RangeError the user's code can catch.
+/** Like a real engine: one frame too many throws a RangeError the user's code can catch. */
+function checkDepth(sim: SimState): void {
   if (sim.stack.length >= SIM_DEFAULTS.maxStackFrames)
     throw new RangeError('Maximum call stack size exceeded');
+}
+
+export function pushFrame(sim: SimState, label: string, line: number, sourceId?: number): void {
+  checkDepth(sim);
   const frame: Frame = { id: nextId(sim), label, line: line || currentLine(sim) };
   if (sourceId !== undefined) frame.sourceId = sourceId;
   sim.stack.push(frame);
@@ -25,7 +29,10 @@ export function popFrame(sim: SimState): void {
 }
 
 /** Move the top frame to `line` (the line of the API call being made). */
+/** Start of every API call. Each one then pushes its own frame, so the depth check comes first:
+ *  at the limit the call throws before it queues anything. */
 export function setLine(sim: SimState, line: number): void {
+  checkDepth(sim);
   const top = sim.stack.at(-1);
   if (line && top) top.line = line;
 }
@@ -75,19 +82,19 @@ export function runJob(sim: SimState, job: Job, msg: string, kind: StepKind, hl:
   sim.runningFrom = hl;
   try {
     job.fn(...(job.args ?? []));
+    sim.pendingEnter = null;
+    // Recorded while runningFrom still names this callback's queue, so the step stays attributed to it.
+    if (!own) {
+      popFrame(sim);
+      record(sim, frames.callbackDone(job.label, !sim.stack.length), kind, 'stack');
+    }
   } catch (e) {
     if (isSentinel(e)) throw e;
     sim.pendingEnter = null;
     sim.stack.length = depth;
     reportUncaught(sim, e);
-    return;
   } finally {
     sim.runningFrom = outer;
-  }
-  sim.pendingEnter = null;
-  if (!own) {
-    popFrame(sim);
-    record(sim, frames.callbackDone(job.label, !sim.stack.length), kind, 'stack');
   }
 }
 

@@ -25,7 +25,7 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
   <div class="page-x flex items-center gap-2 py-2 sm:gap-6">
     <a
       href={localeHref(locale)}
-      class="mr-auto inline-flex min-h-11 items-center gap-2 font-mono whitespace-nowrap text-label text-ink uppercase hover:text-accent"
+      class="mr-auto inline-flex min-h-11 min-w-11 items-center gap-2 font-mono whitespace-nowrap text-label text-ink uppercase hover:text-accent"
     >
       <span aria-hidden="true" class="size-2 bg-accent"></span>
       <span class="max-sm:sr-only">{site.shortName}</span>
