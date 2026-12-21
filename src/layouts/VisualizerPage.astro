@@ -27,6 +27,9 @@ const extractCode = (id: string, body = '') => {
   return code;
 };
 
+/** Optional book-style walkthrough: everything after the code fence. */
+const extractWalkthrough = (body = '') => body.split(/```js\r?\n[\s\S]*?```/)[1]?.trim() || undefined;
+
 const examples = (await getCollection(collection))
   .sort((a, b) => a.data.order - b.data.order)
   .map(({ id, data, body }) => ({
@@ -35,6 +38,7 @@ const examples = (await getCollection(collection))
     title: data.title,
     summary: data.summary,
     code: extractCode(id, body),
+    walkthrough: extractWalkthrough(body),
   }));
 ---
 

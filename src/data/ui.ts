@@ -54,6 +54,12 @@ export const predict = {
   wrong: 'wrong place',
 } as const;
 
+/** The book-style explanation under the visualizer. */
+export const walkthrough = {
+  title: (example: string) => `Walkthrough: ${example}`,
+  lead: 'What happens in this example, in order, and why.',
+} as const;
+
 export const panels = {
   code: {
     title: 'Code',

@@ -10,6 +10,8 @@ export interface Example {
   title: string;
   summary: string;
   code: string;
+  /** Book-style explanation shown under the visualizer (light markdown: ###, 1., -, `code`, **bold**). */
+  walkthrough?: string | undefined;
 }
 
 /** Autoplay speed slider: `min`..`max` maps linearly to `slowestMs`..`fastestMs` per step. */
