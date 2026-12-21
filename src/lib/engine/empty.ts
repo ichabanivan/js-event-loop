@@ -11,6 +11,7 @@ export const EMPTY_SNAPSHOT: Snapshot = {
   hl: null,
   clock: 0,
   line: 0,
+  from: null,
   stack: [],
   apis: [],
   console: [],

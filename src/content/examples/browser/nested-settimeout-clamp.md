@@ -1,7 +1,7 @@
 ---
 title: 'Nested setTimeout: the 4 ms minimum'
 slug: nested-settimeout-clamp
-order: 16
+order: 17
 group: rendering
 realNodeCheck: false
 summary: 'After 5 levels of nesting, the browser raises setTimeout(fn, 0) to at least 4 ms.'

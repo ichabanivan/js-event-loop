@@ -1,18 +1,43 @@
 ---
-// Frame for a diagram: the drawing (pure HTML, so it follows the theme and reads as text) and its caption.
+// Frame for a diagram: the drawing, an optional pause button, and the caption below it.
 import InlineCode from '../InlineCode.astro';
 
 interface Props {
   caption: string;
+  pause: string;
+  play: string;
 }
-const { caption } = Astro.props;
+const { caption, pause, play } = Astro.props;
 ---
 
-<figure class="border border-line bg-surface">
+<figure class="dg-figure my-8 border border-line bg-surface">
   <div class="overflow-x-auto p-4 sm:p-6">
     <slot />
   </div>
-  <figcaption class="border-t border-line px-4 py-3 text-small text-muted sm:px-6">
-    <InlineCode text={caption} />
+  <figcaption class="flex items-start justify-between gap-4 border-t border-line px-4 py-3 text-small text-muted sm:px-6">
+    <span>
+      <InlineCode text={caption} />
+    </span>
+    <button
+      type="button"
+      class="dg-pause min-h-8 shrink-0 border border-line px-2 font-mono text-label text-ink hover:border-accent hover:text-accent"
+      aria-pressed="false"
+      data-pause={pause}
+      data-play={play}
+    >
+      {pause}
+    </button>
   </figcaption>
 </figure>
+
+<script>
+  // Pause and resume one figure's animations; the label says what a press will do.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.dg-pause')) {
+    button.addEventListener('click', () => {
+      const paused = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(paused));
+      button.textContent = (paused ? button.dataset.play : button.dataset.pause) ?? '';
+      button.closest('.dg-figure')?.toggleAttribute('data-paused', paused);
+    });
+  }
+</script>

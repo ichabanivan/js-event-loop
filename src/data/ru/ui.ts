@@ -88,6 +88,10 @@ const panels = {
     aria: 'Пояснение к шагу',
     next: (title: string) => `Следующий пример: ${title}`,
   },
+  pseudocode: {
+    title: 'Event loop в псевдокоде',
+    subtitle: 'Подсвеченная строка — то, что цикл делает на этом шаге',
+  },
   callStack: {
     title: 'Стек вызовов',
     subtitle: 'Один поток, одно дело за раз',
@@ -181,6 +185,7 @@ const footnote = {
   supported:
     "Поддерживаются `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` и `blockFor(ms)` (имитирует тяжёлую синхронную работу).",
   infiniteLoop: `Код, который работает дольше ${SIM_DEFAULTS.timeoutMs / 1000} с (например, бесконечный цикл \`while\`), останавливается.`,
+  stackLimit: `В стеке вызовов помещается ${SIM_DEFAULTS.maxStackFrames} ${plural(SIM_DEFAULTS.maxStackFrames, 'кадр', 'кадра', 'кадров')}; ещё один вызов бросает \`RangeError: Maximum call stack size exceeded\` (настоящие движки допускают около 10 000).`,
 };
 
 export const ui: UiStrings = {

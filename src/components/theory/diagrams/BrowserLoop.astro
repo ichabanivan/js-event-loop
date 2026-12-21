@@ -1,0 +1,84 @@
+---
+// One turn: take one task, drain the microtask queue, render if a frame is due, repeat.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, movesThrough, shownIn, still, type PathStop } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['browserLoop'];
+}
+const { t } = Astro.props;
+
+const stations = [
+  { x: 30, label: t.task, tone: '--macro', note: '' },
+  { x: 270, label: t.micro, tone: '--micro', note: t.until },
+  { x: 510, label: t.render, tone: '--render', note: t.raf },
+];
+const W = 180;
+const Y = 100;
+const H = 60;
+// 0 task · 1 micro · 2 micro (loop back) · 3 micro · 4 render · 5 back to the start
+const pos = [
+  { x: 120, y: Y - 12 },
+  { x: 360, y: Y - 12 },
+  { x: 360, y: 46 },
+  { x: 360, y: Y - 12 },
+  { x: 600, y: Y - 12 },
+  { x: 360, y: 226 },
+];
+const N = pos.length;
+const T = 9;
+const dot: PathStop[] = pos.map((p) => `${p.x - pos[0]!.x} ${p.y - pos[0]!.y}`);
+const active = [[0], [1, 2, 3], [4]];
+const css = [
+  `${movesThrough('bl-dot', dot, 0.4)} .bl-dot{${loop('bl-dot', T)}}`,
+  ...active.map((on, i) => `${shownIn(`bl-on${i}`, N, on)} .bl-on${i}{${loop(`bl-on${i}`, T, 'linear')}}`),
+].join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 260" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.5 / 6)}>
+  <defs>
+    <marker id="bl-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" class="head"></path>
+    </marker>
+  </defs>
+  <!-- arrows between stations, the microtask loop, and the way back -->
+  <path d={`M${30 + W} ${Y + H / 2} H262`} class="arrow" marker-end="url(#bl-head)"></path>
+  <path d={`M${270 + W} ${Y + H / 2} H502`} class="arrow" marker-end="url(#bl-head)"></path>
+  <path
+    d="M400 98 C 400 40, 320 40, 320 96"
+    class="arrow"
+    style="--c: var(--micro)"
+    marker-end="url(#bl-head)"
+  ></path>
+  <path
+    d={`M600 ${Y + H} V226 H120 V${Y + H + 6}`}
+    class="arrow"
+    style="--c: var(--accent)"
+    marker-end="url(#bl-head)"
+  ></path>
+  <text x="360" y="248" text-anchor="middle" class="t-tone t-small" style="--c: var(--accent)">
+    ↺ {t.wait}
+  </text>
+
+  {stations.map((s, i) => (
+    <g style={`--c: var(${s.tone})`}>
+      <rect x={s.x} y={Y} width={W} height={H} rx="6" class="box" />
+      <rect x={s.x} y={Y} width={W} height={H} rx="6" class={`solid bl-on${i}`} style="fill-opacity: 0.3" />
+      <text x={s.x + W / 2} y={Y + 26} text-anchor="middle" class="t-tone t-small">
+        {i + 1}
+      </text>
+      <text x={s.x + W / 2} y={Y + 46} text-anchor="middle" class="t-title">
+        {s.label}
+      </text>
+      {s.note && (
+        <text x={s.x + W / 2} y={i === 1 ? 28 : Y + H + 22} text-anchor="middle" class="t-muted t-small">
+          {s.note}
+        </text>
+      )}
+    </g>
+  ))}
+  <circle cx={pos[0]!.x} cy={pos[0]!.y} r="7" class="solid bl-dot" style="--c: var(--accent)"></circle>
+</svg>
+<Steps id="bln" steps={t.narration} states={[[0], [1, 2, 3], [4], [5]]} n={N} seconds={T} at={0.5 / 6} />

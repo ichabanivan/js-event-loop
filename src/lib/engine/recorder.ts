@@ -25,6 +25,7 @@ export function record(sim: SimState, msg: string, kind: StepKind, hl: Region | 
     hl,
     clock: sim.clock,
     line: top ? top.line : 0,
+    from: sim.runningFrom,
     stack: sim.stack.map((f): StackFrame =>
       f.sourceId === undefined
         ? { id: f.id, label: f.label }

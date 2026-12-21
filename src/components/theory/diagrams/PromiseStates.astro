@@ -1,0 +1,103 @@
+---
+// pending → fulfilled or rejected, once. A token takes the resolve path, then the reject path.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, movesThrough, shownIn, still, type PathStop } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['promiseStates'];
+}
+const { t } = Astro.props;
+
+const P = { x: 110, y: 130 };
+const F = { x: 450, y: 60 };
+const R = { x: 450, y: 200 };
+const rel = (p: { x: number; y: number }) => `${p.x - P.x} ${p.y - P.y}`;
+const N = 8; // 0 pending · 1-2 resolve · 3 hold · 4 pending · 5-6 reject · 7 hold
+const T = 10;
+const token: PathStop[] = [
+  { at: '0 0', o: 1 },
+  { at: rel(F), o: 1 },
+  { at: rel(F), o: 1 },
+  { at: rel(F), o: 0 },
+  { at: '0 0', o: 1 },
+  { at: rel(R), o: 1 },
+  { at: rel(R), o: 1 },
+  { at: rel(R), o: 0 },
+];
+const css = [
+  `${movesThrough('ps-tok', token, 0.5)} .ps-tok{${loop('ps-tok', T)}}`,
+  `${shownIn('ps-f', N, [1, 2, 3])} .ps-f{${loop('ps-f', T, 'linear')}}`,
+  `${shownIn('ps-r', N, [5, 6, 7])} .ps-r{${loop('ps-r', T, 'linear')}}`,
+].join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 270" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 2.5 / 8)}>
+  <defs>
+    <marker id="ps-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" class="head"></path>
+    </marker>
+  </defs>
+  <path
+    d={`M${P.x + 80} ${P.y - 10} C 300 ${P.y - 10}, 320 ${F.y}, ${F.x - 84} ${F.y}`}
+    class="arrow"
+    style="--c: var(--io)"
+    marker-end="url(#ps-head)"
+  ></path>
+  <text x="250" y="70" class="t-tone t-small" style="--c: var(--io)" text-anchor="middle">
+    {t.resolve}
+  </text>
+  <path
+    d={`M${P.x + 80} ${P.y + 10} C 300 ${P.y + 10}, 320 ${R.y}, ${R.x - 84} ${R.y}`}
+    class="arrow"
+    style="--c: var(--danger)"
+    marker-end="url(#ps-head)"
+  ></path>
+  <text x="250" y="206" class="t-tone t-small" style="--c: var(--danger)" text-anchor="middle">
+    {t.reject}
+  </text>
+
+  <rect x={P.x - 80} y={P.y - 26} width="160" height="52" rx="26" class="box" style="--c: var(--tick)"></rect>
+  <text x={P.x} y={P.y + 5} text-anchor="middle" class="t-title">
+    {t.pending}
+  </text>
+
+  {[
+    { p: F, label: t.fulfilled, tone: '--io', cls: 'ps-f', next: t.then },
+    { p: R, label: t.rejected, tone: '--danger', cls: 'ps-r', next: t.catch },
+  ].map((s) => (
+    <g style={`--c: var(${s.tone})`}>
+      <rect x={s.p.x - 80} y={s.p.y - 26} width="160" height="52" rx="26" class="box" />
+      <rect
+        x={s.p.x - 80}
+        y={s.p.y - 26}
+        width="160"
+        height="52"
+        rx="26"
+        class={`solid ${s.cls}`}
+        style="fill-opacity: 0.3"
+      />
+      <text x={s.p.x} y={s.p.y + 5} text-anchor="middle" class="t-title">
+        {s.label}
+      </text>
+      <text x={s.p.x + 96} y={s.p.y + 5} class={`t-small t-tone ${s.cls}`}>
+        → {s.next}
+      </text>
+    </g>
+  ))}
+  <path d={`M${F.x + 88} 28 h12 V232 h-12`} class="line"></path>
+  <text x={F.x + 108} y="134" class="t-muted t-small">
+    {t.settled}
+  </text>
+
+  <circle cx={P.x} cy={P.y} r="9" class="solid ps-tok" style="--c: var(--accent)"></circle>
+</svg>
+<Steps
+  id="psn"
+  steps={t.narration}
+  states={[[0], [1, 2], [3], [4], [5, 6], [7]]}
+  n={N}
+  seconds={T}
+  at={2.5 / 8}
+/>

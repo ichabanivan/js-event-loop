@@ -1,7 +1,7 @@
 ---
 title: 'Quiz: a promise, a timer and the script'
 slug: quiz-promise-and-timer
-order: 19
+order: 20
 group: practice
 realNodeCheck: true
 summary: 'The promise executor runs at once, its then handler is a microtask, and the timer is a task.'

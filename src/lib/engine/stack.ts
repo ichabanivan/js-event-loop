@@ -1,5 +1,6 @@
 // Call stack: frames for user functions, API calls and callbacks taken from a queue.
 import { messages } from '../../data/messages.ts';
+import { SIM_DEFAULTS } from '../../data/ui.ts';
 import { formatValue } from './format.ts';
 import { record } from './recorder.ts';
 import { CRASH, isSentinel, nextId, type Frame, type Job, type SimState } from './state.ts';
@@ -11,6 +12,9 @@ const { frames, errors } = messages;
 export const currentLine = (sim: SimState): number => sim.stack.at(-1)?.line ?? 0;
 
 export function pushFrame(sim: SimState, label: string, line: number, sourceId?: number): void {
+  // Like a real engine: too deep a recursion throws a RangeError the user's code can catch.
+  if (sim.stack.length >= SIM_DEFAULTS.maxStackFrames)
+    throw new RangeError('Maximum call stack size exceeded');
   const frame: Frame = { id: nextId(sim), label, line: line || currentLine(sim) };
   if (sourceId !== undefined) frame.sourceId = sourceId;
   sim.stack.push(frame);

@@ -8,6 +8,7 @@ import { describe, test } from 'node:test';
 import { messages } from '../src/data/messages.ts';
 import { DEFAULT_TIMINGS, simulate } from '../src/lib/engine/index.ts';
 import { transform } from '../src/lib/engine/transform.ts';
+import { pseudocode, pseudocodeLines } from '../src/lib/pseudocode.ts';
 import type { Mode, Snapshot } from '../src/lib/engine/types.ts';
 
 const ROOT = new URL('../src/content/examples/', import.meta.url);
@@ -229,4 +230,37 @@ describe('spec details checked against real Node', () => {
   for (const [name, code] of Object.entries(asyncSyntax)) {
     test(name, () => assert.deepEqual(lastConsole(run(code, 'node')), realNode(code)));
   }
+});
+
+describe('pseudocode panel', () => {
+  // The line each step highlights, deduplicated in order: the path the loop takes through its pseudocode.
+  const path = (code: string, mode: Mode) => {
+    const r = simulate(code, mode);
+    assert.ok(r.ok);
+    const seen: string[] = [];
+    for (const s of r.trace) {
+      const key = pseudocodeLines(mode, s).join('+');
+      if (key && seen.at(-1) !== key) seen.push(key);
+    }
+    return seen;
+  };
+
+  test('browser: script, then microtasks, then the task', () => {
+    const code =
+      "setTimeout(() => console.log('t'), 0);\nPromise.resolve().then(() => console.log('m'));\nconsole.log('s');";
+    const p = path(code, 'browser');
+    assert.equal(p[0], '1');
+    const micro = p.findIndex((k) => k === '6' || k === '5+6');
+    const task = p.indexOf('4');
+    assert.ok(micro > 0 && task > micro, p.join(' → '));
+  });
+
+  test('node: nextTick before promises in the main module, then a phase callback', () => {
+    const code =
+      "setTimeout(() => console.log('t'), 0);\nPromise.resolve().then(() => console.log('p'));\nprocess.nextTick(() => console.log('n'));";
+    const p = path(code, 'node');
+    assert.equal(p[0], '1');
+    assert.ok(p.indexOf('2') < p.indexOf('3') && p.indexOf('3') < p.indexOf('7'), p.join(' → '));
+    for (const k of p) for (const n of k.split('+')) assert.ok(Number(n) <= pseudocode.node.length);
+  });
 });

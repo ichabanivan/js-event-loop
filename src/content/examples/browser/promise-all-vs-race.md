@@ -1,7 +1,7 @@
 ---
 title: 'Promise.all vs Promise.race'
 slug: promise-all-vs-race
-order: 9
+order: 10
 group: promises
 realNodeCheck: true
 summary: 'Promise.all waits for every promise; Promise.race settles with the first one to finish.'

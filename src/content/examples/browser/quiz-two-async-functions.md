@@ -1,7 +1,7 @@
 ---
 title: 'Quiz: two async functions taking turns'
 slug: quiz-two-async-functions
-order: 22
+order: 23
 group: practice
 realNodeCheck: true
 summary: 'Two async functions run synchronously until their first await, then take turns through the microtask queue.'

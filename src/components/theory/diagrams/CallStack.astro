@@ -1,0 +1,82 @@
+---
+// printSquare(4) step by step: the running line on the left, the frames on the right, the console below.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, movesThrough, shownIn, still, type PathStop } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['callStack'];
+}
+const { t } = Astro.props;
+
+const code = [
+  'function multiply(a, b) {',
+  '  return a * b;',
+  '}',
+  'function square(n) {',
+  '  return multiply(n, n);',
+  '}',
+  'function printSquare(n) {',
+  '  const squared = square(n);',
+  '  console.log(squared);',
+  '}',
+  'printSquare(4);',
+];
+const LH = 21;
+const lineY = (line: number) => 46 + (line - 1) * LH; // baseline of a 1-based line
+// One state per step; `line` is the running line, frames are slot indexes from the bottom.
+const N = 9;
+const lines = [11, 8, 5, 2, 5, 8, 9, 11, 11];
+const frames = [
+  { label: 'script', slot: 0, on: [0, 1, 2, 3, 4, 5, 6, 7] },
+  { label: 'printSquare(4)', slot: 1, on: [1, 2, 3, 4, 5, 6] },
+  { label: 'square(4)', slot: 2, on: [2, 3, 4] },
+  { label: 'multiply(4, 4)', slot: 3, on: [3] },
+  { label: 'console.log(16)', slot: 2, on: [6] },
+];
+const FX = 420;
+const FW = 270;
+const FH = 30;
+const slotY = (s: number) => 246 - s * (FH + 6);
+const T = 13.5;
+const hl: PathStop[] = lines.map((l, s) => ({ at: `0 ${(l - 11) * LH}`, o: s === N - 1 ? 0 : 1 }));
+const css = [
+  `${movesThrough('cs-hl', hl, 0.25)} .cs-hl{${loop('cs-hl', T)}}`,
+  ...frames.map((f, i) => `${shownIn(`cs-f${i}`, N, f.on)} .cs-f${i}{${loop(`cs-f${i}`, T, 'linear')}}`),
+  `${shownIn('cs-out', N, [6, 7, 8])} .cs-out{${loop('cs-out', T, 'linear')}}`,
+].join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 330" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 3.5 / 9)}>
+  <rect x="10" y="10" width="370" height="250" rx="4" class="panel"></rect>
+  <rect x="18" y={lineY(11) - 15} width="354" height={LH} class="box cs-hl" style="--c: var(--accent)"></rect>
+  {code.map((line, i) => (
+    <text x="30" y={lineY(i + 1)} xml:space="preserve">
+      <tspan class="t-muted t-small">{String(i + 1).padStart(2, ' ')} </tspan>
+      {line}
+    </text>
+  ))}
+
+  <text x={FX} y="30" class="t-muted t-small">
+    {t.stack.toUpperCase()}
+  </text>
+  <rect x={FX - 10} y="40" width={FW + 20} height="250" rx="4" class="area"></rect>
+  {frames.map((f, i) => (
+    <g class={`cs-f${i}`}>
+      <rect x={FX} y={slotY(f.slot)} width={FW} height={FH} rx="3" class="box" style="--c: var(--sync)" />
+      <text x={FX + 12} y={slotY(f.slot) + 20}>
+        {f.label}
+      </text>
+    </g>
+  ))}
+
+  <rect x="10" y="276" width="370" height="44" rx="4" class="panel"></rect>
+  <text x="24" y="303" class="t-muted t-small">
+    {t.console.toUpperCase()}
+  </text>
+  <text x="130" y="303" class="cs-out">
+    16
+  </text>
+</svg>
+<Steps id="csn" steps={t.narration} n={N} seconds={T} at={3.5 / 9} />

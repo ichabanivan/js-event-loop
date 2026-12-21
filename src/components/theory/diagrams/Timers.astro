@@ -1,0 +1,82 @@
+---
+// Chart, 0–500 ms: 60 ms of work every 100 ms with setInterval vs nested setTimeout.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import { loop, still, sweepsX } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['timers'];
+}
+const { t } = Astro.props;
+
+const X0 = 40;
+const X1 = 690;
+const MAX = 500;
+const sx = (ms: number) => X0 + ((X1 - X0) * ms) / MAX;
+const SWEEP = 0.85;
+const when = (ms: number) => (SWEEP * ms) / MAX;
+const T = 10;
+const RUN = 60;
+const rows = [
+  { label: t.interval, y: 54, starts: [100, 200, 300, 400] },
+  { label: t.nested, y: 164, starts: [100, 260, 420] },
+];
+let n = 0;
+const bars = rows.map((r) => r.starts.map((s) => ({ s, e: s + RUN, k: n++ })));
+const css = [
+  `${sweepsX('tm-cur', 0, X1 - X0, SWEEP)} .tm-cur{${loop('tm-cur', T, 'linear')}}`,
+  ...bars
+    .flat()
+    .map(
+      (b) =>
+        `@keyframes tm-b${b.k}{0%,${(when(b.s) * 100).toFixed(2)}%{transform:scaleX(0)}${(when(b.e) * 100).toFixed(2)}%,100%{transform:scaleX(1)}} .tm-b${b.k}{transform-box:fill-box;transform-origin:left;${loop(`tm-b${b.k}`, T, 'linear')}}`,
+    ),
+].join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 270" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.9)}>
+  {[0, 100, 200, 300, 400, 500].map((ms) => (
+    <line x1={sx(ms)} x2={sx(ms)} y1="30" y2="236" class="grid" />
+  ))}
+  {[0, 100, 200, 300, 400, 500].map((ms) => (
+    <text x={sx(ms)} y="256" text-anchor="middle" class="t-muted t-small">
+      {ms} {t.ms}
+    </text>
+  ))}
+  {rows.map((r, i) => (
+    <g>
+      <text x={X0} y={r.y - 12}>
+        {r.label}
+      </text>
+      <rect x={X0} y={r.y} width={X1 - X0} height="34" rx="3" class="panel" />
+      {bars[i]!.map((b) => (
+        <g>
+          <rect
+            x={sx(b.s)}
+            y={r.y + 4}
+            width={sx(b.e) - sx(b.s)}
+            height="26"
+            rx="3"
+            class={`box tm-b${b.k}`}
+            style="--c: var(--macro)"
+          />
+          <text x={(sx(b.s) + sx(b.e)) / 2} y={r.y + 22} text-anchor="middle" class="t-small">
+            {t.run}
+          </text>
+        </g>
+      ))}
+      {bars[i]!.slice(0, -1).map((b, j) => {
+        const next = bars[i]![j + 1]!.s;
+        return (
+          <g>
+            <path d={`M${sx(b.e)} ${r.y + 46} h${sx(next) - sx(b.e)}`} class="line" />
+            <text x={(sx(b.e) + sx(next)) / 2} y={r.y + 62} text-anchor="middle" class="t-muted t-small">
+              {t.gap(next - b.e)}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  ))}
+  <line x1={X0} x2={X0} y1="30" y2="236" class="tm-cur" style="stroke: var(--accent); stroke-width: 2"></line>
+</svg>

@@ -1,7 +1,7 @@
 ---
 title: 'fetch: network + promises'
 slug: fetch-network
-order: 15
+order: 16
 group: rendering
 realNodeCheck: false
 summary: 'fetch hands the request to the network and returns a pending promise at once, so the stack stays free while the request is in flight.'

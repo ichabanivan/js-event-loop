@@ -1,7 +1,7 @@
 ---
 title: 'Book: a long task delays a timer'
 slug: book-1-2-blocking
-order: 11
+order: 12
 group: rendering
 realNodeCheck: true
 summary: 'Long synchronous work blocks the call stack, so timers fire late: a timer sets a minimum delay, not an exact time.'

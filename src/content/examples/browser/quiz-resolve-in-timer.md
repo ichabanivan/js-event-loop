@@ -1,7 +1,7 @@
 ---
 title: 'Quiz: resolve inside a timer'
 slug: quiz-resolve-in-timer
-order: 21
+order: 22
 group: practice
 realNodeCheck: true
 summary: 'A promise resolved inside a timer callback: the rest of that callback runs first, then its then handler, then the next timer.'

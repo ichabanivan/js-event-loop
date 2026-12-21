@@ -24,6 +24,7 @@ const heroLabel = `${num(1)} — ${site.name}`;
 const entries = [
   { href: localeHref(locale, 'browser/'), meta: pages['/browser/'], cta: home.cta.browser },
   { href: localeHref(locale, 'node/'), meta: pages['/node/'], cta: home.cta.node },
+  { href: localeHref(locale, 'theory/'), meta: pages['/theory/'], cta: home.cta.theory },
 ];
 const entriesIndex = num(home.sections.length + 2);
 ---
@@ -81,7 +82,7 @@ const entriesIndex = num(home.sections.length + 2);
     </Section>
 
     <Section>
-      <ul class="grid gap-6 md:grid-cols-2">
+      <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {entries.map((e, i) => (
           <li>
             <Card href={e.href} index={`${entriesIndex}.${i + 1}`} title={e.meta.ogTitle} cta={e.cta}>

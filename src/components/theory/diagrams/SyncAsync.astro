@@ -1,0 +1,107 @@
+---
+// Two snippets with their now-half and later-half marked: the now part lights up first, the later part after it.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, shownIn, still } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['syncAsync'];
+}
+const { t } = Astro.props;
+
+const snippets = [
+  {
+    x: 10,
+    lines: [
+      'new Promise((resolve) => {',
+      "  console.log('executor');",
+      '  resolve(42);',
+      '})',
+      '  .then((v) => console.log(v));',
+    ],
+    now: [0, 3],
+    later: [4, 4],
+  },
+  {
+    x: 370,
+    lines: [
+      "fetch('/api/user')",
+      '  .then((res) => res.json())',
+      '  .then((user) => {',
+      '    show(user);',
+      '  });',
+    ],
+    now: [0, 0],
+    later: [1, 4],
+  },
+];
+const LH = 22;
+const y0 = 64;
+const N = 4; // 0 now · 1 now + later · 2 hold · 3 fade
+const T = 8;
+const css = [
+  `${shownIn('sa-later', N, [1, 2])} .sa-later{${loop('sa-later', T, 'linear')}}`,
+  `${shownIn('sa-now', N, [0, 1, 2])} .sa-now{${loop('sa-now', T, 'linear')}}`,
+].join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 250" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 1.5 / 4)}>
+  {snippets.map((s) => (
+    <g>
+      <rect x={s.x} y="30" width="340" height="150" rx="4" class="panel" />
+      <rect
+        x={s.x + 8}
+        y={y0 - 16 + s.now[0]! * LH}
+        width="324"
+        height={(s.now[1]! - s.now[0]! + 1) * LH}
+        rx="3"
+        class="box sa-now"
+        style="--c: var(--sync); fill: color-mix(in srgb, var(--c) 28%, var(--surface))"
+      />
+      <rect
+        x={s.x + 8}
+        y={y0 - 16 + s.later[0]! * LH}
+        width="324"
+        height={(s.later[1]! - s.later[0]! + 1) * LH}
+        rx="3"
+        class="box sa-later"
+        style="--c: var(--micro); fill: color-mix(in srgb, var(--c) 28%, var(--surface))"
+      />
+      <text
+        x={s.x + 326}
+        y={y0 + s.now[0]! * LH}
+        text-anchor="end"
+        class="t-tone t-title sa-now"
+        style="--c: var(--sync)"
+      >
+        1
+      </text>
+      <text
+        x={s.x + 326}
+        y={y0 + s.later[0]! * LH}
+        text-anchor="end"
+        class="t-tone t-title sa-later"
+        style="--c: var(--micro)"
+      >
+        2
+      </text>
+      {s.lines.map((line, i) => (
+        <text x={s.x + 18} y={y0 + i * LH} xml:space="preserve">
+          {line}
+        </text>
+      ))}
+    </g>
+  ))}
+  <g transform="translate(10 206)">
+    <rect width="18" height="18" rx="3" class="box" style="--c: var(--sync)"></rect>
+    <text x="28" y="14">
+      1 · {t.now}
+    </text>
+    <rect x="360" width="18" height="18" rx="3" class="box" style="--c: var(--micro)"></rect>
+    <text x="388" y="14">
+      2 · {t.later}
+    </text>
+  </g>
+</svg>
+<Steps id="san" steps={t.narration} states={[[0], [1, 2, 3]]} n={N} seconds={T} at={1.5 / 4} />

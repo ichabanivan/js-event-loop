@@ -1,0 +1,111 @@
+---
+// Chart: A fulfills at 30 ms, B rejects at 50 ms, C fulfills at 80 ms; when each combinator settles.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import { loop, still, sweepsX, visibleBetween } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['combinators'];
+}
+const { t } = Astro.props;
+
+const X0 = 200;
+const X1 = 690;
+const MAX = 100; // ms on the axis
+const sx = (ms: number) => X0 + ((X1 - X0) * ms) / MAX;
+const SWEEP = 0.8; // the cursor reaches 100 ms at 80% of the loop
+const when = (ms: number) => (SWEEP * ms) / MAX;
+const T = 9;
+const inputs = [
+  { label: 'A', at: 30, ok: true },
+  { label: 'B', at: 50, ok: false },
+  { label: 'C', at: 80, ok: true },
+];
+const results = [
+  { label: 'Promise.all', at: 50, ok: false, note: 'B' },
+  { label: 'Promise.allSettled', at: 80, ok: true, note: '[A, B, C]' },
+  { label: 'Promise.race', at: 30, ok: true, note: 'A' },
+  { label: 'Promise.any', at: 30, ok: true, note: 'A' },
+];
+const rowY = (i: number) => 50 + i * 34;
+const resY = (i: number) => 172 + i * 34;
+const css = [
+  `${sweepsX('cb-cur', 0, X1 - X0, SWEEP)} .cb-cur{${loop('cb-cur', T, 'linear')}}`,
+  ...inputs.map(
+    (p, i) =>
+      `@keyframes cb-in${i}{0%{transform:scaleX(0)}${(when(p.at) * 100).toFixed(2)}%,100%{transform:scaleX(1)}} .cb-in${i}{transform-box:fill-box;transform-origin:left;${loop(`cb-in${i}`, T, 'linear')}}`,
+  ),
+  ...inputs.map(
+    (p, i) => `${visibleBetween(`cb-id${i}`, when(p.at))} .cb-id${i}{${loop(`cb-id${i}`, T, 'linear')}}`,
+  ),
+  ...results.map(
+    (r, i) => `${visibleBetween(`cb-r${i}`, when(r.at))} .cb-r${i}{${loop(`cb-r${i}`, T, 'linear')}}`,
+  ),
+].join('');
+const tone = (ok: boolean) => `--c: var(${ok ? '--io' : '--danger'})`;
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 330" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.9)}>
+  <text x="10" y="30" class="t-muted t-small">
+    {t.inputs.toUpperCase()}
+  </text>
+  {[0, 25, 50, 75, 100].map((ms) => (
+    <line x1={sx(ms)} x2={sx(ms)} y1="36" y2="300" class="grid" />
+  ))}
+  {[0, 25, 50, 75, 100].map((ms) => (
+    <text x={sx(ms)} y="318" text-anchor="middle" class="t-muted t-small">
+      {ms} {t.ms}
+    </text>
+  ))}
+
+  {inputs.map((p, i) => (
+    <g>
+      <text x="10" y={rowY(i) + 16} class="t-title">
+        {p.label}
+      </text>
+      <rect
+        x={X0}
+        y={rowY(i)}
+        width={sx(p.at) - X0}
+        height="22"
+        rx="3"
+        class={`box cb-in${i}`}
+        style="--c: var(--line-strong)"
+      />
+      <g class={`cb-id${i}`} style={tone(p.ok)}>
+        <circle cx={sx(p.at)} cy={rowY(i) + 11} r="8" class="solid" />
+        <text x={sx(p.at) + 14} y={rowY(i) + 16} class="t-tone t-small">
+          {p.ok ? t.fulfilled : t.rejected}
+        </text>
+      </g>
+    </g>
+  ))}
+  <line x1="10" x2={X1} y1="156" y2="156" class="line"></line>
+  {results.map((r, i) => (
+    <g>
+      <text x="10" y={resY(i) + 16}>
+        {r.label}
+      </text>
+      <line
+        x1={X0}
+        x2={sx(r.at)}
+        y1={resY(i) + 11}
+        y2={resY(i) + 11}
+        class="line"
+        style="stroke-dasharray: 3 3"
+      />
+      <g class={`cb-r${i}`} style={tone(r.ok)}>
+        <rect x={sx(r.at) - 9} y={resY(i) + 2} width="18" height="18" rx="3" class="solid" />
+        <text
+          x={r.at > 60 ? sx(r.at) - 16 : sx(r.at) + 16}
+          y={resY(i) + 16}
+          text-anchor={r.at > 60 ? 'end' : 'start'}
+          class="t-tone t-small"
+        >
+          {r.ok ? t.fulfilled : t.rejected}: {r.note}
+        </text>
+      </g>
+    </g>
+  ))}
+  <line x1={X0} x2={X0} y1="36" y2="300" class="cb-cur" style="stroke: var(--accent); stroke-width: 2"></line>
+</svg>

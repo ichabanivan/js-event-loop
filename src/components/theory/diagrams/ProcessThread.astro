@@ -1,0 +1,102 @@
+---
+// A process is the trip from A to B; its steps run one after another on a single thread.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, movesThrough, shownIn, still } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['processThread'];
+}
+const { t } = Astro.props;
+
+// 0-2: step k runs · 3: arrived · 4: fade out · 5: reset (hidden)
+const N = 6;
+const T = 10;
+const STEP_X = [40, 270, 500];
+const STEP_W = 180;
+const css = [
+  `${movesThrough('pt-car', [{ at: '0 0', o: 1 }, '190 0', '380 0', '560 0', { at: '560 0', o: 0 }, { at: '0 0', o: 0 }], 0.6)} .pt-car{${loop('pt-car', T)}}`,
+  ...STEP_X.map((_, k) => `${shownIn(`pt-on${k}`, N, [k])} .pt-on${k}{${loop(`pt-on${k}`, T, 'linear')}}`),
+  ...STEP_X.map(
+    (_, k) =>
+      `${shownIn(
+        `pt-ok${k}`,
+        N,
+        [1, 2, 3, 4].filter((s) => s > k),
+      )} .pt-ok${k}{${loop(`pt-ok${k}`, T, 'linear')}}`,
+  ),
+].join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 280" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 3.5 / 6)}>
+  <!-- road -->
+  <rect x="30" y="58" width="660" height="44" rx="4" class="solid" style="--c: var(--line-strong)"></rect>
+  {Array.from({ length: 12 }, (_, i) => (
+    <rect x={48 + i * 54} y="78" width="30" height="4" rx="2" style="fill: var(--surface)" />
+  ))}
+  <!-- pins -->
+  {[
+    { x: 46, label: t.start, tone: '--danger' },
+    { x: 674, label: t.end, tone: '--io' },
+  ].map((p) => (
+    <g style={`--c: var(${p.tone})`}>
+      <path
+        d={`M${p.x} 66 C ${p.x - 18} 42, ${p.x - 18} 16, ${p.x} 16 C ${p.x + 18} 16, ${p.x + 18} 42, ${p.x} 66 Z`}
+        class="solid"
+      />
+      <text x={p.x} y="40" text-anchor="middle" class="t-title" style="fill: var(--surface)">
+        {p.label}
+      </text>
+    </g>
+  ))}
+  <!-- car -->
+  <g class="pt-car">
+    <rect x="70" y="66" width="64" height="20" rx="7" class="solid" style="--c: var(--frame)"></rect>
+    <path d="M84 66 L94 56 H114 L124 66 Z" class="solid" style="--c: var(--frame)"></path>
+    <path d="M97 58 H112 L119 65 H91 Z" style="fill: var(--surface); opacity: 0.8"></path>
+    <circle cx="86" cy="88" r="6" class="solid" style="--c: var(--ink)"></circle>
+    <circle cx="120" cy="88" r="6" class="solid" style="--c: var(--ink)"></circle>
+  </g>
+  <text x="360" y="128" text-anchor="middle" class="t-muted">
+    {t.process}
+  </text>
+
+  <!-- the steps, on one thread -->
+  {t.steps.map((step, k) => (
+    <g>
+      <rect x={STEP_X[k]} y="150" width={STEP_W} height="56" rx="4" class="box" />
+      <rect
+        x={STEP_X[k]}
+        y="150"
+        width={STEP_W}
+        height="56"
+        rx="4"
+        class={`box pt-on${k}`}
+        style="--c: var(--accent)"
+      />
+      <circle cx={STEP_X[k]! + 24} cy="178" r="12" class="solid" style="--c: var(--accent)" />
+      <text x={STEP_X[k]! + 24} y="183" text-anchor="middle" style="fill: var(--surface)">
+        {k + 1}
+      </text>
+      <text x={STEP_X[k]! + 44} y="183">
+        {step}
+      </text>
+      <text
+        x={STEP_X[k]! + STEP_W - 10}
+        y="168"
+        text-anchor="end"
+        class={`t-tone t-title pt-ok${k}`}
+        style="--c: var(--io)"
+      >
+        ✓
+      </text>
+    </g>
+  ))}
+  <path d="M40 240 H680" class="arrow" style="--c: var(--accent)"></path>
+  <path d="M680 240 l-8 -5 v10 z" class="head" style="--c: var(--accent)"></path>
+  <text x="360" y="264" text-anchor="middle" class="t-tone" style="--c: var(--accent)">
+    {t.thread}
+  </text>
+</svg>
+<Steps id="ptn" steps={t.narration} states={[[0], [1], [2], [3, 4, 5]]} n={N} seconds={T} at={3.5 / 6} />

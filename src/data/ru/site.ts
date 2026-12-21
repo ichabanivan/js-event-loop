@@ -42,6 +42,13 @@ const pages = {
     ogTitle: 'Event loop в Node.js: визуализатор',
     ogDescription: 'Таймеры, setImmediate, process.nextTick, промисы и I/O в Node.js, шаг за шагом.',
   },
+  '/theory/': {
+    title: 'Как работает асинхронный JavaScript: стек вызовов, куча, очереди и event loop',
+    description:
+      'Иллюстрированное руководство по асинхронному JavaScript: один поток, стек вызовов и его переполнение, куча, очереди, колбэки, промисы, async/await, таймеры, event loop в браузере и в Node.js, Web Workers.',
+    ogTitle: 'Как работает асинхронный JavaScript',
+    ogDescription: 'Потоки, стек, куча, очереди, промисы и event loop, нарисованные шаг за шагом.',
+  },
   '/404': {
     title: 'Страница не найдена | Визуализатор Event Loop',
     description: 'Такой страницы нет. Откройте визуализатор event loop для браузера или Node.js.',
@@ -54,6 +61,7 @@ const nav = {
   home: 'Главная',
   browser: 'Браузер',
   node: 'Node.js',
+  theory: 'Теория',
   skipToContent: 'Перейти к содержимому',
   themeToggle: 'Тёмная тема',
   language: 'Язык',
@@ -68,7 +76,11 @@ const notFound = {
 const home = {
   heading: 'Посмотрите на event loop в JavaScript, шаг за шагом',
   lead: 'Пошаговый визуализатор event loop в браузере и в Node.js.',
-  cta: { browser: 'Открыть визуализатор для браузера', node: 'Открыть визуализатор для Node.js' },
+  cta: {
+    browser: 'Открыть визуализатор для браузера',
+    node: 'Открыть визуализатор для Node.js',
+    theory: 'Читать теорию с иллюстрациями',
+  },
   demo: {
     aria: 'Анимированный пример: колбэк таймера и колбэк промиса ждут в своих очередях, пока сначала выполняется синхронный код, поэтому консоль печатает sync, micro, task.',
     code: [

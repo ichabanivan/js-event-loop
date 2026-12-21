@@ -202,3 +202,97 @@
     padding-inline: 2rem;
   }
 }
+
+/* Theory diagrams (inline SVG). Tone color per element via --c; text follows the theme. */
+.dg {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow: visible;
+}
+.dg text {
+  fill: var(--ink);
+}
+.dg .t-muted {
+  fill: var(--muted);
+}
+.dg .t-small {
+  font-size: 11px;
+}
+.dg .t-title {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+}
+.dg .t-tone {
+  fill: var(--c);
+}
+.dg .box {
+  fill: color-mix(in srgb, var(--c, var(--line-strong)) 14%, var(--surface));
+  stroke: var(--c, var(--line-strong));
+  stroke-width: 1.5;
+}
+.dg .solid {
+  fill: var(--c);
+  stroke: none;
+}
+.dg .panel {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+.dg .area {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 4;
+}
+.dg .line {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.dg .grid {
+  stroke: var(--line);
+  stroke-dasharray: 3 3;
+}
+.dg .arrow {
+  fill: none;
+  stroke: var(--c, var(--muted));
+  stroke-width: 1.5;
+}
+.dg .head {
+  fill: var(--c, var(--muted));
+}
+
+/* Shiki code blocks (<Code> with light and dark themes, defaultColor false) follow the site theme. */
+.astro-code {
+  background-color: transparent !important;
+}
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+[data-theme='dark'] .astro-code,
+[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+}
+
+/* Paused figures stop where they are. */
+.dg-figure[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+/* Reduced motion: freeze each diagram at a meaningful moment instead of jumping to its last keyframe. */
+@media (prefers-reduced-motion: reduce) {
+  .dg *,
+  .dg-steps > * {
+    animation-duration: var(--T, 1ms) !important;
+    animation-iteration-count: infinite !important;
+    animation-delay: var(--still, 0s) !important;
+    animation-play-state: paused !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-pause {
+    display: none;
+  }
+}

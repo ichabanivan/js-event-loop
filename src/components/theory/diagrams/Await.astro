@@ -1,0 +1,117 @@
+---
+// await step by step: f starts, pauses off the stack, the caller continues, f resumes as a microtask.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, movesThrough, shownIn, still, type PathStop } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['await'];
+}
+const { t } = Astro.props;
+
+const code = [
+  'async function f() {',
+  "  console.log('f: start');",
+  '  await null;',
+  "  console.log('f: resumed');",
+  '}',
+  'f();',
+  "console.log('caller');",
+];
+const LH = 22;
+const lineY = (l: number) => 50 + (l - 1) * LH;
+// 0 call f · 1 log start · 2 await: f paused · 3 caller logs · 4 stack empty: f resumes · 5 log resumed · 6 done
+const N = 7;
+const T = 12;
+const lines = [6, 2, 3, 7, 4, 4, 7];
+const hl: PathStop[] = lines.map((l, s) => ({ at: `0 ${(l - 6) * LH}`, o: s === 6 ? 0 : 1 }));
+const FX = 400;
+const FW = 300;
+const slot = (s: number) => 166 - s * 36;
+const out = ['f: start', 'caller', 'f: resumed'];
+const outAt = [1, 3, 5];
+const css = [
+  `${movesThrough('aw-hl', hl, 0.25)} .aw-hl{${loop('aw-hl', T)}}`,
+  `${shownIn('aw-script', N, [0, 1, 2, 3])} .aw-script{${loop('aw-script', T, 'linear')}}`,
+  `${shownIn('aw-f1', N, [0, 1])} .aw-f1{${loop('aw-f1', T, 'linear')}}`,
+  `${shownIn('aw-paused', N, [2, 3])} .aw-paused{${loop('aw-paused', T, 'linear')}}`,
+  `${shownIn('aw-f2', N, [4, 5])} .aw-f2{${loop('aw-f2', T, 'linear')}}`,
+  `${shownIn('aw-cont', N, [3])} .aw-cont{${loop('aw-cont', T, 'linear')}}`,
+  ...outAt.map(
+    (s, i) =>
+      `${shownIn(
+        `aw-o${i}`,
+        N,
+        Array.from({ length: N - s }, (_, k) => s + k),
+      )} .aw-o${i}{${loop(`aw-o${i}`, T, 'linear')}}`,
+  ),
+].join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 300" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 5.5 / 7)}>
+  <rect x="10" y="20" width="360" height="176" rx="4" class="panel"></rect>
+  <rect x="18" y={lineY(6) - 16} width="344" height={LH} class="box aw-hl" style="--c: var(--accent)"></rect>
+  {code.map((line, i) => (
+    <text x="30" y={lineY(i + 1)} xml:space="preserve">
+      {line}
+    </text>
+  ))}
+
+  <text x={FX} y="30" class="t-muted t-small">
+    {t.stack.toUpperCase()}
+  </text>
+  <rect x={FX - 10} y="40" width={FW + 20} height="160" rx="4" class="area"></rect>
+  <g class="aw-script">
+    <rect x={FX} y={slot(0)} width={FW} height="28" rx="3" class="box" style="--c: var(--sync)"></rect>
+    <text x={FX + 12} y={slot(0) + 19}>
+      {t.caller}
+    </text>
+  </g>
+  <text
+    x={FX + FW - 10}
+    y={slot(0) + 19}
+    text-anchor="end"
+    class="t-tone t-small aw-cont"
+    style="--c: var(--sync)"
+  >
+    {t.continues}
+  </text>
+  <g class="aw-f1">
+    <rect x={FX} y={slot(1)} width={FW} height="28" rx="3" class="box" style="--c: var(--micro)"></rect>
+    <text x={FX + 12} y={slot(1) + 19}>
+      f() · {t.fn}
+    </text>
+  </g>
+  <g class="aw-f2">
+    <rect x={FX} y={slot(0)} width={FW} height="28" rx="3" class="box" style="--c: var(--micro)"></rect>
+    <text x={FX + 12} y={slot(0) + 19}>
+      f() · {t.resumes}
+    </text>
+  </g>
+  <g class="aw-paused">
+    <rect
+      x={FX}
+      y="214"
+      width={FW}
+      height="30"
+      rx="15"
+      class="box"
+      style="--c: var(--micro); stroke-dasharray: 5 4"
+    ></rect>
+    <text x={FX + FW / 2} y="234" text-anchor="middle" class="t-small">
+      f() ⏸ {t.paused}
+    </text>
+  </g>
+
+  <rect x="10" y="210" width="360" height="80" rx="4" class="panel"></rect>
+  <text x="24" y="232" class="t-muted t-small">
+    {t.console.toUpperCase()}
+  </text>
+  {out.map((o, i) => (
+    <text x="120" y={232 + i * 20} class={`aw-o${i}`}>
+      {o}
+    </text>
+  ))}
+</svg>
+<Steps id="awn" steps={t.narration} n={N} seconds={T} at={5.5 / 7} />

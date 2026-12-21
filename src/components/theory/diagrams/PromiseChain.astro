@@ -1,0 +1,102 @@
+---
+// The same chain twice: a value flows through every then; an error skips to the nearest catch.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import { loop, movesThrough, still, type PathStop } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['promiseChain'];
+}
+const { t } = Astro.props;
+
+const steps = ['promise', '.then(a)', '.then(b)', '.catch(c)', '.then(d)'];
+const W = 116;
+const GAP = 22;
+const x = (i: number) => 10 + i * (W + GAP);
+const cx = (i: number) => x(i) + W / 2;
+const rows = [
+  { y: 50, label: t.ok, tone: '--io', visits: [0, 1, 2, 3, 4], skipped: [3] },
+  { y: 170, label: t.fail, tone: '--danger', visits: [0, 3, 4], skipped: [1, 2] },
+];
+const H = 44;
+const T = 9;
+const css = rows
+  .map((_, k) => {
+    // one state per box, then off the end; on the error row the arc shows where it really goes
+    const stops: PathStop[] = [0, 1, 2, 3, 4].map((i) => ({ at: `${cx(i) - cx(0)} 0`, o: 1 }));
+    stops.push({ at: `${cx(4) - cx(0) + 40} 0`, o: 0 });
+    return `${movesThrough(`pc-tok${k}`, stops, 0.45)} .pc-tok${k}{${loop(`pc-tok${k}`, T)}}`;
+  })
+  .join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 260" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.02)}>
+  <defs>
+    <marker id="pc-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" class="head"></path>
+    </marker>
+  </defs>
+  {rows.map((r, k) => (
+    <g>
+      <text x="10" y={r.y - 14} class="t-tone t-small" style={`--c: var(${r.tone})`}>
+        {r.label.toUpperCase()}
+      </text>
+      {steps.map((s, i) => {
+        const skipped = r.skipped.includes(i);
+        const tone = i === 0 && k === 1 ? '--danger' : i === 3 ? '--danger' : '--micro';
+        return (
+          <g style={skipped ? 'opacity: 0.4' : ''}>
+            <rect
+              x={x(i)}
+              y={r.y}
+              width={W}
+              height={H}
+              rx="4"
+              class="box"
+              style={`--c: var(${tone})`}
+              stroke-dasharray={skipped ? '4 3' : undefined}
+            />
+            <text x={cx(i)} y={r.y + 27} text-anchor="middle">
+              {s}
+            </text>
+            {skipped && (
+              <text x={cx(i)} y={r.y + H + 16} text-anchor="middle" class="t-muted t-small">
+                {t.skipped}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {k === 0
+        ? [0, 1, 2, 3].map((i) => (
+            <path
+              d={`M${x(i) + W} ${r.y + H / 2} h${GAP - 2}`}
+              class="arrow"
+              style={`--c: var(${r.tone})`}
+              marker-end="url(#pc-head)"
+            />
+          ))
+        : [
+            <path
+              d={`M${cx(0)} ${r.y} C ${cx(0)} ${r.y - 34}, ${cx(3)} ${r.y - 34}, ${cx(3)} ${r.y - 2}`}
+              class="arrow"
+              style={`--c: var(${r.tone})`}
+              marker-end="url(#pc-head)"
+            />,
+            <path
+              d={`M${x(3) + W} ${r.y + H / 2} h${GAP - 2}`}
+              class="arrow"
+              style="--c: var(--io)"
+              marker-end="url(#pc-head)"
+            />,
+          ]}
+      <circle
+        cx={cx(0)}
+        cy={r.y + H + (k === 0 ? 14 : 30)}
+        r="7"
+        class={`solid pc-tok${k}`}
+        style={`--c: var(${r.tone})`}
+      />
+    </g>
+  ))}
+</svg>

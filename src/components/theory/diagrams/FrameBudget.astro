@@ -1,0 +1,104 @@
+---
+// Chart, 0–100 ms with a frame every 16.7 ms: short tasks render every frame; one 40 ms task misses two.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import { loop, still, sweepsX, visibleBetween } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['frameBudget'];
+}
+const { t } = Astro.props;
+
+const X0 = 150;
+const X1 = 690;
+const MAX = 100;
+const sx = (ms: number) => X0 + ((X1 - X0) * ms) / MAX;
+const SWEEP = 0.85;
+const when = (ms: number) => (SWEEP * ms) / MAX;
+const T = 9;
+const FRAME = 1000 / 60;
+const frames = [1, 2, 3, 4, 5].map((i) => i * FRAME);
+const rows = [
+  {
+    label: t.short,
+    y: 50,
+    tasks: [
+      [2, 8],
+      [20, 26],
+      [36, 44],
+      [52, 57],
+      [70, 78],
+      [86, 92],
+    ],
+    missed: [] as number[],
+  },
+  { label: t.long, y: 150, tasks: [[2, 42]], missed: [0, 1] },
+];
+let n = 0;
+const marks = rows.map((r) => frames.map((f, i) => ({ f, missed: r.missed.includes(i), k: n++ })));
+const css = [
+  `${sweepsX('fb-cur', 0, X1 - X0, SWEEP)} .fb-cur{${loop('fb-cur', T, 'linear')}}`,
+  ...marks
+    .flat()
+    .map((m) => `${visibleBetween(`fb-m${m.k}`, when(m.f))} .fb-m${m.k}{${loop(`fb-m${m.k}`, T, 'linear')}}`),
+].join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 270" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.9)}>
+  {frames.map((f) => (
+    <line x1={sx(f)} x2={sx(f)} y1="34" y2="226" class="grid" style="stroke: var(--render)" />
+  ))}
+  {[0, ...frames].map((f) => (
+    <text x={sx(f)} y="244" text-anchor="middle" class="t-muted t-small">
+      {f.toFixed(1).replace('.0', '')}
+    </text>
+  ))}
+  <text x={X1} y="262" text-anchor="end" class="t-muted t-small">
+    {t.ms}
+  </text>
+  {rows.map((r, i) => (
+    <g>
+      <text x="10" y={r.y + 26}>
+        {r.label}
+      </text>
+      <rect x={X0} y={r.y} width={X1 - X0} height="40" rx="3" class="panel" />
+      {r.tasks.map(([a, b]) => (
+        <g>
+          <rect
+            x={sx(a!)}
+            y={r.y + 6}
+            width={sx(b!) - sx(a!)}
+            height="28"
+            rx="3"
+            class="box"
+            style={`--c: var(${i === 1 ? '--danger' : '--macro'})`}
+          />
+          {b! - a! > 10 && (
+            <text x={(sx(a!) + sx(b!)) / 2} y={r.y + 25} text-anchor="middle" class="t-small">
+              {t.task} 40 {t.ms}
+            </text>
+          )}
+        </g>
+      ))}
+      {marks[i]!.map((m) => (
+        <g class={`fb-m${m.k}`} style={`--c: var(${m.missed ? '--danger' : '--io'})`}>
+          <circle cx={sx(m.f)} cy={r.y + 60} r="9" class="solid" />
+          <text x={sx(m.f)} y={r.y + 65} text-anchor="middle" style="fill: var(--surface)" class="t-small">
+            {m.missed ? '✕' : '✓'}
+          </text>
+        </g>
+      ))}
+    </g>
+  ))}
+  <g transform="translate(10 22)">
+    <circle cx="6" cy="-4" r="6" class="solid" style="--c: var(--io)"></circle>
+    <text x="18" y="0" class="t-small">
+      {t.rendered}
+    </text>
+    <circle cx="146" cy="-4" r="6" class="solid" style="--c: var(--danger)"></circle>
+    <text x="158" y="0" class="t-small">
+      {t.missed}
+    </text>
+  </g>
+  <line x1={X0} x2={X0} y1="34" y2="226" class="fb-cur" style="stroke: var(--accent); stroke-width: 2"></line>
+</svg>

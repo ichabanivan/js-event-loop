@@ -1,7 +1,7 @@
 ---
 title: 'Everything together: one turn of each kind'
 slug: all-together
-order: 18
+order: 19
 group: together
 realNodeCheck: false
 summary: 'Sync code, microtasks, a task, a frame and a network response in one script: sync first, then all microtasks, then one task and its microtasks, then rendering, and the response last.'

@@ -1,0 +1,101 @@
+---
+// Two threads, each with its own stack, heap and loop; data crosses only as messages.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, movesThrough, still, type PathStop } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['workers'];
+}
+const { t } = Astro.props;
+
+const sides = [
+  { x: 10, title: t.main, tone: '--accent', dom: t.dom, hasDom: true },
+  { x: 450, title: t.worker, tone: '--frame', dom: t.noDom, hasDom: false },
+];
+const W = 260;
+const T = 8;
+const N = 8;
+// envelope: main → worker (states 0-1), worker → main (states 2-3)
+const env: PathStop[] = [
+  { at: '0 0', o: 0 },
+  { at: '0 0', o: 1 },
+  { at: '130 0', o: 1 },
+  { at: '130 0', o: 0 },
+  { at: '130 80', o: 0 },
+  { at: '130 80', o: 1 },
+  { at: '0 80', o: 1 },
+  { at: '0 80', o: 0 },
+];
+const css = `${movesThrough('wk-env', env, 0.5)} .wk-env{${loop('wk-env', T)}}`;
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 280" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 1.75 / 8)}>
+  <defs>
+    <marker id="wk-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" class="head"></path>
+    </marker>
+  </defs>
+  {sides.map((s) => (
+    <g>
+      <rect x={s.x} y="20" width={W} height="240" rx="6" class="area" />
+      <text x={s.x + 16} y="46" class="t-title t-tone" style={`--c: var(${s.tone})`}>
+        {s.title}
+      </text>
+      {t.parts.map((p, i) => (
+        <g>
+          <rect
+            x={s.x + 16}
+            y={62 + i * 44}
+            width={W - 32}
+            height="34"
+            rx="4"
+            class="box"
+            style={`--c: var(${['--sync', '--micro', '--macro'][i]})`}
+          />
+          <text x={s.x + 30} y={84 + i * 44}>
+            {p}
+          </text>
+        </g>
+      ))}
+      <rect
+        x={s.x + 16}
+        y="200"
+        width={W - 32}
+        height="34"
+        rx="4"
+        class="box"
+        style={`--c: var(${s.hasDom ? '--render' : '--line'}); ${s.hasDom ? '' : 'stroke-dasharray: 4 3'}`}
+      />
+      <text x={s.x + 30} y="222" class={s.hasDom ? '' : 't-muted'}>
+        {s.dom}
+      </text>
+    </g>
+  ))}
+  <path d="M276 110 H442" class="arrow" style="--c: var(--accent)" marker-end="url(#wk-head)"></path>
+  <text x="360" y="94" text-anchor="middle" class="t-tone t-small" style="--c: var(--accent)">
+    {t.toWorker}
+  </text>
+  <path d="M444 190 H278" class="arrow" style="--c: var(--frame)" marker-end="url(#wk-head)"></path>
+  <text x="360" y="212" text-anchor="middle" class="t-tone t-small" style="--c: var(--frame)">
+    {t.toMain}
+  </text>
+
+  <g class="wk-env">
+    <rect x="296" y="101" width="28" height="18" rx="2" class="box" style="--c: var(--accent)"></rect>
+    <path d="M296 101 L310 111 L324 101" class="line" style="stroke: var(--accent)"></path>
+  </g>
+</svg>
+<Steps
+  id="wkn"
+  steps={t.narration}
+  states={[
+    [0, 1, 2],
+    [3, 4],
+    [5, 6, 7],
+  ]}
+  n={N}
+  seconds={T}
+  at={1.75 / 8}
+/>

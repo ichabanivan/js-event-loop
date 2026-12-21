@@ -1,0 +1,142 @@
+---
+// Chart, 0–120 ms: the same 80 ms of work as one task, as setTimeout chunks, and as microtask chunks.
+// A click arrives at 25 ms; only the setTimeout chunks leave gaps for it and for paints.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import { loop, still, sweepsX, visibleBetween } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['chunking'];
+}
+const { t } = Astro.props;
+
+const X0 = 240;
+const X1 = 700;
+const MAX = 120;
+const sx = (ms: number) => X0 + ((X1 - X0) * ms) / MAX;
+const SWEEP = 0.85;
+const when = (ms: number) => (SWEEP * ms) / MAX;
+const T = 10;
+const CLICK = 25;
+const FRAME = 1000 / 60;
+
+// setTimeout chunks: 10 ms of work, then a 4 ms gap (the nested timer clamp)
+const chunks = Array.from({ length: 8 }, (_, k) => [14 * k, 14 * k + 10] as const);
+const gaps = chunks.slice(0, -1).map(([, e]) => [e, e + 4] as const);
+// a frame due at f paints in the first gap that ends after f
+const framesDue = Array.from({ length: 6 }, (_, i) => (i + 1) * FRAME);
+const gapPaintAt = [
+  ...new Set(
+    framesDue.flatMap((f) => {
+      const g = gaps.find(([, e]) => e > f);
+      return g ? [Math.max(f, g[0])] : [];
+    }),
+  ),
+];
+const clickGap = gaps.find(([, e]) => e > CLICK)!;
+
+const rows = [
+  { label: t.rows[0], bars: [[0, 80]] as (readonly [number, number])[], handled: 80, paints: [80] },
+  {
+    label: t.rows[1],
+    bars: chunks,
+    handled: Math.max(CLICK, clickGap[0]) + 1,
+    paints: gapPaintAt.map((p) => p + 2),
+  },
+  { label: t.rows[2], bars: chunks.map((_, k) => [k * 10, k * 10 + 10] as const), handled: 80, paints: [80] },
+];
+const rowY = (i: number) => 46 + i * 76;
+let n = 0;
+const items = rows.map((r) => ({
+  bars: r.bars.map(([s, e]) => ({ s, e, k: n++ })),
+  marks: [
+    { at: r.handled, kind: 'click' as const, k: n++ },
+    ...r.paints.map((p) => ({ at: p, kind: 'paint' as const, k: n++ })),
+  ],
+}));
+const css = [
+  `${sweepsX('ch-cur', 0, X1 - X0, SWEEP)} .ch-cur{${loop('ch-cur', T, 'linear')}}`,
+  `${visibleBetween('ch-click', when(CLICK))} .ch-click{${loop('ch-click', T, 'linear')}}`,
+  ...items.flatMap((r) =>
+    r.bars.map(
+      (b) =>
+        `@keyframes ch-b${b.k}{0%,${(when(b.s) * 100).toFixed(2)}%{transform:scaleX(0)}${(when(b.e) * 100).toFixed(2)}%,100%{transform:scaleX(1)}} .ch-b${b.k}{transform-box:fill-box;transform-origin:left;${loop(`ch-b${b.k}`, T, 'linear')}}`,
+    ),
+  ),
+  ...items.flatMap((r) =>
+    r.marks.map(
+      (m) => `${visibleBetween(`ch-m${m.k}`, when(m.at))} .ch-m${m.k}{${loop(`ch-m${m.k}`, T, 'linear')}}`,
+    ),
+  ),
+].join('');
+const tones = ['--macro', '--macro', '--micro'];
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 300" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.9)}>
+  {[0, 20, 40, 60, 80, 100, 120].map((ms) => (
+    <line x1={sx(ms)} x2={sx(ms)} y1="30" y2="262" class="grid" />
+  ))}
+  {[0, 20, 40, 60, 80, 100, 120].map((ms) => (
+    <text x={sx(ms)} y="280" text-anchor="middle" class="t-muted t-small">
+      {ms}
+    </text>
+  ))}
+  <text x={X1} y="296" text-anchor="end" class="t-muted t-small">
+    {t.ms}
+  </text>
+
+  <g class="ch-click" style="--c: var(--accent)">
+    <line
+      x1={sx(CLICK)}
+      x2={sx(CLICK)}
+      y1="24"
+      y2="262"
+      class="line"
+      style="stroke: var(--accent); stroke-dasharray: 6 4"
+    ></line>
+    <text x={sx(CLICK)} y="18" text-anchor="middle" class="t-tone t-small">
+      {t.click} ({CLICK} {t.ms})
+    </text>
+  </g>
+
+  {rows.map((r, i) => (
+    <g>
+      <text x="10" y={rowY(i) + 22} class="t-small">
+        {r.label}
+      </text>
+      <rect x={X0} y={rowY(i)} width={X1 - X0} height="34" rx="3" class="panel" />
+      {items[i]!.bars.map((b) => (
+        <rect
+          x={sx(b.s)}
+          y={rowY(i) + 4}
+          width={sx(b.e) - sx(b.s)}
+          height="26"
+          rx="2"
+          class={`box ch-b${b.k}`}
+          style={`--c: var(${tones[i]})`}
+        />
+      ))}
+      {items[i]!.marks.map((m) =>
+        m.kind === 'click' ? (
+          <g class={`ch-m${m.k}`} style="--c: var(--accent)">
+            <path d={`M${sx(m.at)} ${rowY(i) + 38} l-6 10 h12 z`} class="solid" />
+            <text x={sx(m.at) + 10} y={rowY(i) + 58} class="t-tone t-small">
+              {t.handled}
+            </text>
+          </g>
+        ) : (
+          <g class={`ch-m${m.k}`} style="--c: var(--render)">
+            <rect x={sx(m.at) - 3} y={rowY(i) - 8} width="6" height="8" class="solid" />
+          </g>
+        ),
+      )}
+    </g>
+  ))}
+  <g transform={`translate(10 ${rowY(2) + 60})`}>
+    <rect x="0" y="-8" width="6" height="8" class="solid" style="--c: var(--render)"></rect>
+    <text x="12" y="0" class="t-small">
+      {t.paint}
+    </text>
+  </g>
+  <line x1={X0} x2={X0} y1="30" y2="262" class="ch-cur" style="stroke: var(--accent); stroke-width: 2"></line>
+</svg>

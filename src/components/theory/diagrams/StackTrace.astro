@@ -1,0 +1,102 @@
+---
+// baz → bar → foo, foo throws, and the console prints the stack as it was at that moment.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, movesThrough, shownIn, still, type PathStop } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['stackTrace'];
+}
+const { t } = Astro.props;
+
+const code = [
+  'function foo() {',
+  "  throw new Error('Oops!');",
+  '}',
+  'function bar() {',
+  '  foo();',
+  '}',
+  'function baz() {',
+  '  bar();',
+  '}',
+  'baz();',
+];
+const LH = 21;
+const lineY = (line: number) => 46 + (line - 1) * LH;
+const N = 6; // 0 script · 1 baz · 2 bar · 3 foo throws · 4 error · 5 trace printed
+const lines = [10, 8, 5, 2, 2, 2];
+const frames = [
+  { label: '(global)', slot: 0, on: [0, 1, 2, 3, 4] },
+  { label: 'baz()', slot: 1, on: [1, 2, 3, 4] },
+  { label: 'bar()', slot: 2, on: [2, 3, 4] },
+  { label: 'foo()', slot: 3, on: [3, 4] },
+];
+const trace = [
+  'Uncaught Error: Oops!',
+  '    at foo (oops.js:2)',
+  '    at bar (oops.js:5)',
+  '    at baz (oops.js:8)',
+  '    at oops.js:10',
+];
+const FX = 420;
+const FW = 270;
+const FH = 28;
+const slotY = (s: number) => 186 - s * (FH + 6);
+const T = 10;
+const hl: PathStop[] = lines.map((l, s) => ({ at: `0 ${(l - 10) * LH}`, o: s === 5 ? 0 : 1 }));
+const css = [
+  `${movesThrough('st-hl', hl, 0.25)} .st-hl{${loop('st-hl', T)}}`,
+  ...frames.map((f, i) => `${shownIn(`st-f${i}`, N, f.on)} .st-f${i}{${loop(`st-f${i}`, T, 'linear')}}`),
+  `${shownIn('st-err', N, [4])} .st-err{${loop('st-err', T, 'linear')}}`,
+  `${shownIn('st-trace', N, [4, 5])} .st-trace{${loop('st-trace', T, 'linear')}}`,
+].join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 360" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 4.6 / 6)}>
+  <rect x="10" y="10" width="370" height="230" rx="4" class="panel"></rect>
+  <rect x="18" y={lineY(10) - 15} width="354" height={LH} class="box st-hl" style="--c: var(--accent)"></rect>
+  {code.map((line, i) => (
+    <text x="30" y={lineY(i + 1)} xml:space="preserve">
+      <tspan class="t-muted t-small">{String(i + 1).padStart(2, ' ')} </tspan>
+      {line}
+    </text>
+  ))}
+
+  <text x={FX} y="30" class="t-muted t-small">
+    {t.stack.toUpperCase()}
+  </text>
+  <rect x={FX - 10} y="40" width={FW + 20} height="186" rx="4" class="area"></rect>
+  {frames.map((f, i) => (
+    <g class={`st-f${i}`}>
+      <rect
+        x={FX}
+        y={slotY(f.slot)}
+        width={FW}
+        height={FH}
+        rx="3"
+        class="box"
+        style={`--c: var(${i === 3 ? '--danger' : '--sync'})`}
+      />
+      <text x={FX + 12} y={slotY(f.slot) + 19}>
+        {f.label}
+      </text>
+    </g>
+  ))}
+  <text x={FX + FW - 8} y={slotY(3) + 19} text-anchor="end" class="t-tone st-err" style="--c: var(--danger)">
+    throw!
+  </text>
+
+  <rect x="10" y="250" width="700" height="104" rx="4" class="panel"></rect>
+  <text x="24" y="268" class="t-muted t-small">
+    {t.console.toUpperCase()}
+  </text>
+  <g class="st-trace">
+    {trace.map((line, i) => (
+      <text x="130" y={268 + i * 18} class="t-tone t-small" style="--c: var(--danger)" xml:space="preserve">
+        {line}
+      </text>
+    ))}
+  </g>
+</svg>
+<Steps id="stn" steps={t.narration} n={N} seconds={T} at={4.6 / 6} />

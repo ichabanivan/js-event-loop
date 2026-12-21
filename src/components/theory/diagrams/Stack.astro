@@ -1,0 +1,97 @@
+---
+// Stack (LIFO): A, B, C are pushed onto a fixed bottom, then popped in reverse order.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, movesThrough, still, type PathStop } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['stack'];
+}
+const { t } = Astro.props;
+
+const X = 300;
+const W = 120;
+const H = 38;
+const slotY = (i: number) => 186 - i * (H + 6); // slot 0 sits on the pallet
+const IN = { x: 170, y: 30 };
+const OUT = { x: 430, y: 30 };
+const T = 12;
+const N = 8;
+// States: 0 push A · 1 push B · 2 push C · 3 hold · 4 pop C · 5 pop B · 6 pop A · 7 empty
+const plan = [
+  { label: 'A', slot: 0, on: [0, 1, 2, 3, 4, 5], out: 6 },
+  { label: 'B', slot: 1, on: [1, 2, 3, 4], out: 5 },
+  { label: 'C', slot: 2, on: [2, 3], out: 4 },
+];
+const path = (p: (typeof plan)[number]): PathStop[] =>
+  Array.from({ length: 8 }, (_, s) => {
+    const y = slotY(p.slot);
+    if (p.on.includes(s)) return { at: '0 0', o: 1 };
+    if (s === p.out) return { at: `${OUT.x - X} ${OUT.y - y}`, o: 0 };
+    return { at: `${IN.x - X} ${IN.y - y}`, o: 0 };
+  });
+// The top pointer follows the top frame: A, B, C, C, B, A, then hidden.
+const topSlots = [0, 1, 2, 2, 1, 0, 0, 0];
+const pointer: PathStop[] = topSlots.map((slot, s) => ({
+  at: `0 ${slotY(slot) - slotY(2)}`,
+  o: s >= 6 ? 0 : 1,
+}));
+const css =
+  plan
+    .map((p) => `${movesThrough(`s-${p.label}`, path(p), 0.35)} .s-${p.label}{${loop(`s-${p.label}`, T)}}`)
+    .join('') + `${movesThrough('s-top', pointer, 0.35)} .s-top{${loop('s-top', T)}}`;
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 270" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 3.5 / 8)}>
+  <defs>
+    <marker id="s-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" class="head"></path>
+    </marker>
+  </defs>
+  <text x="360" y="24" text-anchor="middle" class="t-title">
+    {t.title}
+  </text>
+
+  <!-- the container: open at the top, fixed at the bottom -->
+  <path d="M288 70 V228 H432 V70" class="line" style="stroke-width: 2"></path>
+  <rect x="276" y="230" width="168" height="10" class="solid" style="--c: var(--line-strong)"></rect>
+  <text x="456" y="240" class="t-tone t-small" style="--c: var(--danger)">
+    {t.bottom}
+  </text>
+
+  <path d="M150 64 C 200 40, 250 40, 300 62" class="arrow" marker-end="url(#s-head)"></path>
+  <text x="120" y="70" class="t-title">
+    {t.push} ↓
+  </text>
+  <path d="M420 62 C 470 40, 520 40, 570 64" class="arrow" marker-end="url(#s-head)"></path>
+  <text x="578" y="70" class="t-title">
+    {t.pop} ↑
+  </text>
+
+  <path d="M220 205 H284" class="arrow" marker-end="url(#s-head)"></path>
+  <text x="212" y="209" text-anchor="end" class="t-muted t-small">
+    {t.frame}
+  </text>
+
+  {plan.map((p) => (
+    <g class={`s-${p.label}`}>
+      <rect x={X} y={slotY(p.slot)} width={W} height={H} rx="4" class="box" style="--c: var(--sync)" />
+      <text x={X + W / 2} y={slotY(p.slot) + H / 2 + 5} text-anchor="middle" class="t-title">
+        {p.label}
+      </text>
+    </g>
+  ))}
+  <g class="s-top">
+    <path
+      d={`M${X + W + 76} ${slotY(2) + H / 2} H${X + W + 18}`}
+      class="arrow"
+      style="--c: var(--accent)"
+      marker-end="url(#s-head)"
+    ></path>
+    <text x={X + W + 82} y={slotY(2) + H / 2 + 4} class="t-tone" style="--c: var(--accent)">
+      {t.top}
+    </text>
+  </g>
+</svg>
+<Steps id="sn" steps={t.narration} n={N} seconds={T} at={3.5 / 8} />

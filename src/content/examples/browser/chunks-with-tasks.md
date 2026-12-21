@@ -1,7 +1,7 @@
 ---
 title: 'Heavy work in chunks: tasks'
 slug: chunks-with-tasks
-order: 12
+order: 13
 group: rendering
 realNodeCheck: true
 summary: 'Splitting work with setTimeout gives the event loop a turn between chunks, so other tasks (and rendering) can run.'

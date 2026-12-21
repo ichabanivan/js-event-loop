@@ -1,0 +1,145 @@
+---
+// The Node.js loop: main module first, then six phases in a ring; after every callback, nextTick then promises.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, movesThrough, shownIn, still, type PathStop } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['nodeLoop'];
+}
+const { t } = Astro.props;
+
+const C = { x: 400, y: 190 };
+const R = { x: 225, y: 118 };
+const W = 150;
+const H = 50;
+// clockwise from the top-left, so timers comes first after the main module
+const angles = [-120, -60, 0, 60, 120, 180].map((a) => (a * Math.PI) / 180);
+const centers = angles.map((a) => ({ x: C.x + R.x * Math.cos(a), y: C.y + R.y * Math.sin(a) }));
+const MAIN = { x: 90, y: 34 };
+// 0 main · 1..6 phases
+const pos = [MAIN, ...centers];
+const N = pos.length;
+const T = 12;
+// the dot rides just above each box
+const dot: PathStop[] = pos.map((p) => `${p.x - MAIN.x} ${p.y - MAIN.y}`);
+const css = [
+  `${movesThrough('nl-dot', dot, 0.4)} .nl-dot{${loop('nl-dot', T)}}`,
+  ...pos.map((_, i) => `${shownIn(`nl-on${i}`, N, [i])} .nl-on${i}{${loop(`nl-on${i}`, T, 'linear')}}`),
+  `@keyframes nl-pulse{0%,60%,100%{opacity:.6}30%{opacity:1}} .nl-between{animation:nl-pulse ${T / N}s ease-in-out infinite}`,
+].join('');
+const tones = ['--macro', '--io', '--line-strong', '--io', '--phase', '--macro'];
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 360" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.5 / 7)}>
+  <defs>
+    <marker id="nl-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" class="head"></path>
+    </marker>
+  </defs>
+  <ellipse cx={C.x} cy={C.y} rx={R.x} ry={R.y} class="line" style="stroke-dasharray: 5 5"></ellipse>
+  {angles.map((a) => {
+    const m = a + Math.PI / 6;
+    const x = C.x + R.x * Math.cos(m);
+    const y = C.y + R.y * Math.sin(m);
+    const dx = -Math.sin(m) * R.x;
+    const dy = Math.cos(m) * R.y;
+    const l = Math.hypot(dx, dy);
+    return (
+      <path
+        d={`M${x - (dx / l) * 2} ${y - (dy / l) * 2} L${x + (dx / l) * 6} ${y + (dy / l) * 6}`}
+        class="arrow"
+        marker-end="url(#nl-head)"
+      />
+    );
+  })}
+
+  <g style="--c: var(--sync)">
+    <rect x={MAIN.x - 80} y={MAIN.y - 22} width="160" height="44" rx="4" class="box"></rect>
+    <rect
+      x={MAIN.x - 80}
+      y={MAIN.y - 22}
+      width="160"
+      height="44"
+      rx="4"
+      class="solid nl-on0"
+      style="fill-opacity: 0.3"
+    ></rect>
+    <text x={MAIN.x} y={MAIN.y + 5} text-anchor="middle" class="t-title">
+      {t.main}
+    </text>
+  </g>
+  <path
+    d={`M${MAIN.x} ${MAIN.y + 22} C ${MAIN.x} 90, ${centers[0]!.x - 100} ${centers[0]!.y}, ${centers[0]!.x - W / 2 - 4} ${centers[0]!.y}`}
+    class="arrow"
+    marker-end="url(#nl-head)"
+  ></path>
+
+  {centers.map((c, i) => (
+    <g style={`--c: var(${tones[i]})`}>
+      <rect x={c.x - W / 2} y={c.y - H / 2} width={W} height={H} rx="6" class="box" />
+      <rect
+        x={c.x - W / 2}
+        y={c.y - H / 2}
+        width={W}
+        height={H}
+        rx="6"
+        class={`solid nl-on${i + 1}`}
+        style="fill-opacity: 0.3"
+      />
+      <text x={c.x} y={c.y - 3} text-anchor="middle" class="t-title">
+        {t.phases[i]}
+      </text>
+      <text x={c.x} y={c.y + 15} text-anchor="middle" class="t-muted t-small">
+        {t.notes[i]}
+      </text>
+    </g>
+  ))}
+
+  <g class="nl-between">
+    <text x={C.x} y={C.y - 20} text-anchor="middle" class="t-muted t-small">
+      {t.between}
+    </text>
+    <rect
+      x={C.x - 110}
+      y={C.y - 8}
+      width="100"
+      height="30"
+      rx="15"
+      class="box"
+      style="--c: var(--tick)"
+    ></rect>
+    <text x={C.x - 60} y={C.y + 12} text-anchor="middle" class="t-small">
+      {t.tick}
+    </text>
+    <text x={C.x} y={C.y + 12} text-anchor="middle" class="t-muted">
+      →
+    </text>
+    <rect
+      x={C.x + 10}
+      y={C.y - 8}
+      width="100"
+      height="30"
+      rx="15"
+      class="box"
+      style="--c: var(--micro)"
+    ></rect>
+    <text x={C.x + 60} y={C.y + 12} text-anchor="middle" class="t-small">
+      {t.promise}
+    </text>
+  </g>
+
+  <path
+    d={`M${centers[5]!.x - W / 2} ${centers[5]!.y + 10} C 100 280, 90 320, 130 330`}
+    class="arrow"
+    style="--c: var(--danger)"
+    marker-end="url(#nl-head)"
+  ></path>
+  <text x="140" y="334" class="t-tone t-small" style="--c: var(--danger)">
+    {t.exit}
+  </text>
+
+  <circle cx={MAIN.x} cy={MAIN.y - 30} r="7" class="solid nl-dot" style="--c: var(--accent)"></circle>
+</svg>
+<Steps id="nln" steps={t.narration} n={N} seconds={T} at={0.5 / 7} />

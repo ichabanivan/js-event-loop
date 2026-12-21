@@ -6,9 +6,11 @@ import { localeHref, text, toLocale } from '../lib/i18n.ts';
 const locale = toLocale(Astro.currentLocale);
 const { nav, site } = text(locale);
 const links = [
-  { href: localeHref(locale), label: nav.home },
+  // on phones the brand link already goes home, so this one is hidden to make room
+  { href: localeHref(locale), label: nav.home, phoneHidden: true },
   { href: localeHref(locale, 'browser/'), label: nav.browser },
   { href: localeHref(locale, 'node/'), label: nav.node },
+  { href: localeHref(locale, 'theory/'), label: nav.theory },
 ];
 const current = Astro.url.pathname.replace(/\/?$/, '/');
 ---
@@ -26,16 +28,16 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
       class="mr-auto inline-flex min-h-11 items-center gap-2 font-mono whitespace-nowrap text-label text-ink uppercase hover:text-accent"
     >
       <span aria-hidden="true" class="size-2 bg-accent"></span>
-      {site.shortName}
+      <span class="max-sm:sr-only">{site.shortName}</span>
     </a>
     <nav aria-label={site.name}>
       <ul class="flex items-center">
-        {links.map(({ href, label }) => (
-          <li>
+        {links.map(({ href, label, phoneHidden }) => (
+          <li class={phoneHidden ? 'max-sm:hidden' : undefined}>
             <a
               href={href}
               aria-current={current === href ? 'page' : undefined}
-              class="inline-flex min-h-11 items-center border-b-2 border-transparent px-2 text-small text-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink sm:px-3"
+              class="inline-flex min-h-11 items-center border-b-2 border-transparent px-1.5 text-small text-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink sm:px-3"
             >
               {label}
             </a>

@@ -1,7 +1,7 @@
 ---
 title: 'Resolved and rejected promises'
 slug: promise-reject-catch
-order: 5
+order: 6
 group: promises
 realNodeCheck: true
 summary: 'then and catch handlers are both microtasks; they run in the order they are queued.'

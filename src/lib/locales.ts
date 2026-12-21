@@ -16,7 +16,11 @@ export type Widen<T> = T extends string
   : T extends (...args: infer A) => infer R
     ? (...args: A) => Widen<R>
     : T extends object
-      ? { readonly [K in keyof T]: K extends 'id' | 'color' ? T[K] : Widen<T[K]> }
+      ? {
+          readonly [K in keyof T]: K extends 'id' | 'color' | 'diagram' | 'mode' | 'slug'
+            ? T[K]
+            : Widen<T[K]>;
+        }
       : T;
 
 const ui: Record<Locale, UiStrings> = { en, ru, ua };

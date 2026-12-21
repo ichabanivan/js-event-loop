@@ -6,6 +6,9 @@ import { siteText as siteUa } from '../data/ua/site.ts';
 import { rules as rulesEn, type RulesStrings } from '../data/rules.ts';
 import { rules as rulesRu } from '../data/ru/rules.ts';
 import { rules as rulesUa } from '../data/ua/rules.ts';
+import { theory as theoryEn, type TheoryStrings } from '../data/theory.ts';
+import { theory as theoryRu } from '../data/ru/theory.ts';
+import { theory as theoryUa } from '../data/ua/theory.ts';
 import { defaultLocale, languageNames, locales, uiFor, type Locale } from './locales.ts';
 import { base } from './site-paths.ts';
 
@@ -13,9 +16,15 @@ export { languageNames, locales, type Locale };
 
 const sites: Record<Locale, SiteStrings> = { en: siteEn, ru: siteRu, ua: siteUa };
 const rules: Record<Locale, RulesStrings> = { en: rulesEn, ru: rulesRu, ua: rulesUa };
+const theories: Record<Locale, TheoryStrings> = { en: theoryEn, ru: theoryRu, ua: theoryUa };
 
 /** Every page string for one locale (the engine's step texts live in data/messages.ts). */
-export const text = (locale: Locale) => ({ ...sites[locale], ui: uiFor(locale), rules: rules[locale] });
+export const text = (locale: Locale) => ({
+  ...sites[locale],
+  ui: uiFor(locale),
+  rules: rules[locale],
+  theory: theories[locale],
+});
 
 /** Astro.currentLocale → Locale; anything else (e.g. on the 404 page) falls back to English. */
 export const toLocale = (value: string | undefined): Locale =>

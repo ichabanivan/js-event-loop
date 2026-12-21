@@ -69,6 +69,10 @@ export const panels = {
     hintRunning: 'The highlighted line is running',
     line: (n: number) => `line ${n}`,
   },
+  pseudocode: {
+    title: 'Event loop, as pseudocode',
+    subtitle: 'The highlighted line is what the loop is doing at this step',
+  },
   console: {
     title: 'Console',
     empty: 'Nothing logged yet',
@@ -191,6 +195,8 @@ export const SIM_DEFAULTS = {
   nodeBootstrapMs: 0.5,
   maxSteps: 900,
   timeoutMs: 5000,
+  /** Frames before a RangeError (real engines allow about 10,000; the simulator shows the overflow quickly). */
+  maxStackFrames: 40,
 } as const;
 
 export type SimTimings = {
@@ -208,6 +214,7 @@ export const footnote = {
   supported:
     "Supported: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` and `blockFor(ms)` (simulates heavy synchronous work).",
   infiniteLoop: `Code that runs longer than ${SIM_DEFAULTS.timeoutMs / 1000} s (for example, an endless \`while\` loop) is stopped.`,
+  stackLimit: `The call stack holds ${SIM_DEFAULTS.maxStackFrames} frames; one more throws \`RangeError: Maximum call stack size exceeded\` (real engines allow about 10,000).`,
 } as const;
 
 /** Every translatable table above; src/data/<locale>/ui.ts exports the same shape. */

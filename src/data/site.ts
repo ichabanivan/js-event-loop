@@ -47,6 +47,13 @@ export const pages = {
     ogTitle: 'Node.js Event Loop Visualizer',
     ogDescription: 'Step through timers, setImmediate, process.nextTick, promises and I/O in Node.js.',
   },
+  '/theory/': {
+    title: 'How Asynchronous JavaScript Works: Call Stack, Heap, Queues and the Event Loop',
+    description:
+      'An illustrated guide to asynchronous JavaScript: one thread, the call stack and stack overflow, the heap, queues, callbacks, promises, async/await, timers, the browser and Node.js event loops, and Web Workers.',
+    ogTitle: 'How asynchronous JavaScript works',
+    ogDescription: 'Threads, the stack, the heap, queues, promises and the event loop, drawn step by step.',
+  },
   '/404': {
     title: 'Page not found | Event Loop Visualizer',
     description: 'This page does not exist. Open the browser or Node.js event loop visualizer instead.',
@@ -59,6 +66,7 @@ export const nav = {
   home: 'Home',
   browser: 'Browser',
   node: 'Node.js',
+  theory: 'Theory',
   skipToContent: 'Skip to content',
   themeToggle: 'Dark theme',
   /** Label of the language switcher. */
@@ -75,7 +83,11 @@ export const notFound = {
 export const home = {
   heading: 'See the JavaScript event loop, one step at a time',
   lead: 'A step-by-step visualizer for the event loop in the browser and in Node.js.',
-  cta: { browser: 'Open the browser visualizer', node: 'Open the Node.js visualizer' },
+  cta: {
+    browser: 'Open the browser visualizer',
+    node: 'Open the Node.js visualizer',
+    theory: 'Read the illustrated theory',
+  },
   /** Looping hero demo: three lines, three chips, the order they print in. */
   demo: {
     aria: 'Animated example: a timer callback and a promise callback wait in their queues while synchronous code runs first, so the console prints sync, micro, task.',

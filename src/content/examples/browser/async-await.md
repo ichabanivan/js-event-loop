@@ -1,7 +1,7 @@
 ---
 title: 'async/await: what really happens'
 slug: async-await
-order: 8
+order: 9
 group: promises
 realNodeCheck: true
 summary: 'An async function runs synchronously until its first await, and everything after the await runs later as a microtask.'

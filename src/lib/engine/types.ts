@@ -48,6 +48,8 @@ export interface Snapshot {
   readonly clock: number;
   /** 1-based line in the user's code; 0 = none. */
   readonly line: number;
+  /** Queue or phase of the callback that is running; null for the main script and between callbacks. */
+  readonly from: Region | null;
   readonly stack: readonly StackFrame[];
   readonly apis: readonly ApiItem[];
   readonly console: readonly ConsoleLine[];

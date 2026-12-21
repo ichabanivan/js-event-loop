@@ -1,0 +1,109 @@
+---
+// foo() calls itself: frames pile up past the stack size limit, and the engine throws a RangeError.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, shownIn, still } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['stackOverflow'];
+}
+const { t } = Astro.props;
+
+const code = ['function foo() {', '  return foo();', '}', 'foo();'];
+const FRAMES = 9; // fit under the limit; frame 10 crosses it
+const N = FRAMES + 4; // 0 script · 1..9 foo · 10 one too many · 11-12 error
+const FX = 420;
+const FW = 250;
+const FH = 21;
+const slotY = (s: number) => 268 - s * (FH + 3);
+const LIMIT_Y = slotY(FRAMES) - 2; // just above the last frame that fits
+const T = 9;
+const from = (s: number) => Array.from({ length: N - s }, (_, i) => s + i);
+const css = [
+  ...Array.from(
+    { length: FRAMES + 2 },
+    (_, i) =>
+      `${shownIn(
+        `so-f${i}`,
+        N,
+        from(i).filter((x) => x < N),
+      )} .so-f${i}{${loop(`so-f${i}`, T, 'linear')}}`,
+  ),
+  `${shownIn('so-err', N, [FRAMES + 2, FRAMES + 3])} .so-err{${loop('so-err', T, 'linear')}}`,
+].join('');
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 310" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 11.5 / 13)}>
+  <rect x="10" y="40" width="330" height="110" rx="4" class="panel"></rect>
+  {code.map((line, i) => (
+    <text x="30" y={72 + i * 22} xml:space="preserve">
+      {line}
+    </text>
+  ))}
+  <defs>
+    <marker id="so-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" class="head"></path>
+    </marker>
+  </defs>
+  <path
+    d="M200 90 C 270 90, 270 68, 186 68"
+    class="arrow"
+    style="--c: var(--danger); stroke-width: 2"
+    marker-end="url(#so-head)"
+  ></path>
+  <text x="272" y="84" class="t-tone t-small" style="--c: var(--danger)">
+    ↺
+  </text>
+
+  <text x={FX} y="20" class="t-muted t-small">
+    {t.stack.toUpperCase()}
+  </text>
+  <rect x={FX - 10} y={LIMIT_Y} width={FW + 20} height={300 - LIMIT_Y} rx="4" class="area"></rect>
+  <line
+    x1={FX - 30}
+    x2={FX + FW + 30}
+    y1={LIMIT_Y}
+    y2={LIMIT_Y}
+    class="line"
+    style="stroke: var(--danger); stroke-dasharray: 6 4"
+  ></line>
+  <text x={FX + FW + 30} y={LIMIT_Y - 6} text-anchor="end" class="t-tone t-small" style="--c: var(--danger)">
+    {t.limit}
+  </text>
+  {Array.from({ length: FRAMES + 2 }, (_, i) => (
+    <g class={`so-f${i}`}>
+      <rect
+        x={FX}
+        y={slotY(i)}
+        width={FW}
+        height={FH}
+        rx="3"
+        class="box"
+        style={`--c: var(${i > FRAMES ? '--danger' : '--sync'})`}
+      />
+      <text x={FX + 12} y={slotY(i) + 15} class="t-small">
+        {i === 0 ? 'script' : 'foo()'}
+      </text>
+    </g>
+  ))}
+
+  <g class="so-err">
+    <rect x="0" y="176" width="400" height="44" rx="4" class="box" style="--c: var(--danger)"></rect>
+    <circle cx="26" cy="198" r="11" class="solid" style="--c: var(--danger)"></circle>
+    <text x="26" y="203" text-anchor="middle" style="fill: var(--surface)">
+      ✕
+    </text>
+    <text x="46" y="203" class="t-tone t-small" style="--c: var(--danger)">
+      RangeError: Maximum call stack size exceeded
+    </text>
+  </g>
+</svg>
+<Steps
+  id="son"
+  steps={t.narration}
+  states={[[0], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10], [11, 12]]}
+  n={N}
+  seconds={T}
+  at={11.5 / 13}
+/>

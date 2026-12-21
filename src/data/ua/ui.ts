@@ -66,6 +66,10 @@ const panels = {
     hintRunning: 'Підсвічений рядок виконується',
     line: (n: number) => `рядок ${n}`,
   },
+  pseudocode: {
+    title: 'Цикл подій у псевдокоді',
+    subtitle: 'Підсвічений рядок показує, що цикл робить на цьому кроці',
+  },
   console: {
     title: 'Консоль',
     empty: 'Поки що нічого не виведено',
@@ -181,6 +185,7 @@ const footnote = {
   supported:
     "Підтримується: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` і `blockFor(ms)` (імітує важку синхронну роботу).",
   infiniteLoop: `Код, що виконується довше за ${SIM_DEFAULTS.timeoutMs / 1000} с (наприклад, нескінченний цикл \`while\`), зупиняється.`,
+  stackLimit: `Стек викликів вміщує ${SIM_DEFAULTS.maxStackFrames} ${plural(SIM_DEFAULTS.maxStackFrames, 'кадр', 'кадри', 'кадрів')}; ще один викидає \`RangeError: Maximum call stack size exceeded\` (справжні рушії дозволяють близько 10 000).`,
 };
 
 export const ui: UiStrings = {

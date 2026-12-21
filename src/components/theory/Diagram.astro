@@ -1,0 +1,61 @@
+---
+// Picks a diagram by id and frames it with its caption.
+import type { DiagramId, TheoryStrings } from '../../data/theory.ts';
+import Figure from './Figure.astro';
+import Await from './diagrams/Await.astro';
+import BrowserLoop from './diagrams/BrowserLoop.astro';
+import Chunking from './diagrams/Chunking.astro';
+import FrameBudget from './diagrams/FrameBudget.astro';
+import NodeLoop from './diagrams/NodeLoop.astro';
+import Timers from './diagrams/Timers.astro';
+import Workers from './diagrams/Workers.astro';
+import CallStack from './diagrams/CallStack.astro';
+import Combinators from './diagrams/Combinators.astro';
+import PromiseChain from './diagrams/PromiseChain.astro';
+import PromiseStates from './diagrams/PromiseStates.astro';
+import SyncAsync from './diagrams/SyncAsync.astro';
+import Heap from './diagrams/Heap.astro';
+import ProcessThread from './diagrams/ProcessThread.astro';
+import Runtime from './diagrams/Runtime.astro';
+import Queue from './diagrams/Queue.astro';
+import Stack from './diagrams/Stack.astro';
+import StackOverflow from './diagrams/StackOverflow.astro';
+import StackTrace from './diagrams/StackTrace.astro';
+
+interface Props {
+  id: DiagramId;
+  t: TheoryStrings['diagrams'];
+  pause: string;
+  play: string;
+}
+const { id, t, pause, play } = Astro.props;
+
+const camel = id.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()) as keyof TheoryStrings['diagrams'];
+const strings = t[camel];
+const components: Record<DiagramId, (props: { t: never }) => unknown> = {
+  'process-thread': ProcessThread,
+  runtime: Runtime,
+  heap: Heap,
+  queue: Queue,
+  stack: Stack,
+  'call-stack': CallStack,
+  'stack-trace': StackTrace,
+  'stack-overflow': StackOverflow,
+  'sync-async': SyncAsync,
+  'promise-states': PromiseStates,
+  'promise-chain': PromiseChain,
+  combinators: Combinators,
+  await: Await,
+  timers: Timers,
+  'browser-loop': BrowserLoop,
+  'frame-budget': FrameBudget,
+  chunking: Chunking,
+  'node-loop': NodeLoop,
+  workers: Workers,
+};
+const Component = components[id];
+---
+
+<Figure caption={strings.caption} pause={pause} play={play}>
+  <Component t={strings as never} />
+</Figure>

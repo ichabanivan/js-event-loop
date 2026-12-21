@@ -1,0 +1,150 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Heading from '../../components/Heading.astro';
+import InlineCode from '../../components/InlineCode.astro';
+import CodeBlock from '../../components/theory/CodeBlock.astro';
+import Diagram from '../../components/theory/Diagram.astro';
+import { localeHref, localePaths, text, toLocale } from '../../lib/i18n.ts';
+import { loadExamples } from '../../lib/examples.ts';
+import { num } from '../../lib/format.ts';
+
+export const getStaticPaths = localePaths;
+
+const locale = toLocale(Astro.currentLocale);
+const { pages, theory } = text(locale);
+const { page, parts, diagrams } = theory;
+
+/** Example titles for the practice links, in this language; an unknown slug fails the build. */
+const titles = new Map<string, string>();
+for (const mode of ['browser', 'node'] as const)
+  for (const e of await loadExamples(mode, locale)) titles.set(`${mode}/${e.slug}`, e.title);
+const practiceLink = (mode: string, slug: string) => {
+  const title = titles.get(`${mode}/${slug}`);
+  if (!title) throw new Error(`Theory links to a missing example: ${mode}/${slug}`);
+  return { title, href: `${localeHref(locale, `${mode}/`)}?example=${slug}` };
+};
+
+let chapterNo = 0;
+const numbered = parts.map((part) => ({
+  ...part,
+  chapters: part.chapters.map((c) => ({ ...c, no: num(++chapterNo) })),
+}));
+---
+
+<Base meta={pages['/theory/']}>
+  <Nav />
+  <main id="main" tabindex="-1">
+    <div class="page-x pt-12 pb-10 md:pt-20 md:pb-14">
+      <h1 class="max-w-4xl text-h1 font-semibold text-ink">{page.heading}</h1>
+      <p class="mt-6 max-w-2xl text-lead text-muted">{page.lead}</p>
+    </div>
+
+    <div class="page-x grid gap-12 pb-24 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <nav
+        aria-labelledby="toc-title"
+        class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto"
+      >
+        <p id="toc-title" class="mb-4 font-mono text-label text-muted uppercase">
+          {page.toc}
+        </p>
+        <ol class="flex flex-col gap-5">
+          {numbered.map((part, i) => (
+            <li>
+              <p class="mb-2 font-mono text-label text-accent">{page.part(i + 1)}</p>
+              <ol class="flex flex-col gap-1 border-l border-line">
+                {part.chapters.map((c) => (
+                  <li>
+                    <a
+                      href={`#${c.id}`}
+                      class="-ml-px flex gap-2 border-l-2 border-transparent py-1 pl-3 text-small text-muted hover:border-accent hover:text-ink"
+                    >
+                      <span class="font-mono text-label leading-5">{c.no}</span>
+                      <span>{c.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="max-w-3xl min-w-0">
+        {numbered.map((part, i) => (
+          <section aria-labelledby={`part-${i + 1}`} class="mb-20">
+            <p class="font-mono text-label text-accent">{page.part(i + 1)}</p>
+            <h2 id={`part-${i + 1}`} class="mt-2 mb-12 text-h2 leading-tight font-semibold text-ink">
+              {part.title}
+            </h2>
+            {part.chapters.map((c) => (
+              <article id={c.id} aria-labelledby={`${c.id}-title`} class="mb-16 scroll-mt-20">
+                <Heading as="h3" size="h3" index={c.no} id={`${c.id}-title`}>
+                  {c.title}
+                </Heading>
+                <div class="mt-5">
+                  {c.blocks.map((b) =>
+                    typeof b === 'string' ? (
+                      <p class="my-4 leading-relaxed text-ink">
+                        <InlineCode text={b} />
+                      </p>
+                    ) : 'diagram' in b ? (
+                      <Diagram id={b.diagram} t={diagrams} pause={page.pause} play={page.play} />
+                    ) : 'code' in b ? (
+                      <CodeBlock
+                        code={b.code}
+                        title={'title' in b && b.title ? b.title : page.code}
+                        output={'output' in b ? b.output : undefined}
+                        outputLabel={page.output}
+                      />
+                    ) : 'points' in b ? (
+                      <ul class="my-5 flex flex-col gap-2">
+                        {b.points.map((p) => (
+                          <li class="flex gap-3 leading-relaxed text-ink">
+                            <span aria-hidden="true" class="mt-2.5 size-1.5 shrink-0 bg-accent" />
+                            <span>
+                              <InlineCode text={p} />
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <aside class="my-6 border-l-2 border-accent bg-accent-wash px-4 py-3">
+                        <p class="mb-1 font-mono text-label text-accent uppercase">{page.note}</p>
+                        <p class="leading-relaxed text-ink">
+                          <InlineCode text={b.note} />
+                        </p>
+                      </aside>
+                    ),
+                  )}
+                </div>
+                {'practice' in c && c.practice && (
+                  <div class="mt-6">
+                    <p class="mb-2 font-mono text-label text-muted uppercase">{page.practice}</p>
+                    <ul class="flex flex-wrap gap-2">
+                      {c.practice.map((p) => {
+                        const link = practiceLink(p.mode, p.slug);
+                        return (
+                          <li>
+                            <a
+                              href={link.href}
+                              class="inline-flex min-h-11 items-center gap-2 border border-line px-3 text-small text-ink hover:border-accent hover:text-accent"
+                            >
+                              {link.title} <span aria-hidden="true">→</span>
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </article>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Base>

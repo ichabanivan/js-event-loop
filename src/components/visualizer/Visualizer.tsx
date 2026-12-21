@@ -10,6 +10,7 @@ import { ExplainCard } from './ExplainCard.tsx';
 import { NodeBoard } from './NodeBoard.tsx';
 import { Panel } from './QueuePanel.tsx';
 import { Predict } from './Predict.tsx';
+import { PseudocodePanel } from './PseudocodePanel.tsx';
 import { Walkthrough } from './Walkthrough.tsx';
 import { StackPanel } from './StackPanel.tsx';
 import { Toolbar, Transport } from './Toolbar.tsx';
@@ -103,6 +104,7 @@ export default function Visualizer({ mode, locale, examples }: Props) {
             ) : (
               <BrowserBoard s={s} hl={hl} hlTone={hlTone} />
             )}
+            <PseudocodePanel mode={mode} s={sim.snapshot ?? null} />
           </div>
         </div>
 

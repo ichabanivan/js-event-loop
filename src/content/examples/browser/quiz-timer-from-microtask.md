@@ -1,7 +1,7 @@
 ---
 title: 'Quiz: a timer scheduled from a microtask'
 slug: quiz-timer-from-microtask
-order: 20
+order: 21
 group: practice
 realNodeCheck: true
 summary: 'A setTimeout created inside a microtask joins the end of the task queue, behind the timers the script created.'

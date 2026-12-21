@@ -1,0 +1,108 @@
+---
+// Frames hold references into the heap; an object nobody references is garbage collected.
+import type { TheoryStrings } from '../../../data/theory.ts';
+import Steps from '../Steps.astro';
+import { loop, shownIn, still } from '../svg.ts';
+
+interface Props {
+  t: TheoryStrings['diagrams']['heap'];
+}
+const { t } = Astro.props;
+
+const N = 4; // 0-1 referenced · 2 collected · 3 gone
+const T = 8;
+const css = [
+  `${shownIn('hp-old', N, [0, 1, 2])} .hp-old{${loop('hp-old', T, 'linear')}}`,
+  `${shownIn('hp-gc', N, [2])} .hp-gc{${loop('hp-gc', T, 'linear')}}`,
+  `@keyframes hp-flow{to{stroke-dashoffset:-20}} .hp-ref{stroke-dasharray:6 4;animation:hp-flow 1.2s linear infinite}`,
+].join('');
+const frames = [
+  { y: 56, label: 'greet(user)', vars: ['u'] },
+  { y: 138, label: 'script', vars: ['user', 'list', 'greet'] },
+];
+const varY = (f: (typeof frames)[number], i: number) => f.y + 46 + i * 24;
+const objects = [
+  { x: 330, y: 80, w: 170, label: "{ name: 'Ann' }", tone: '--micro' },
+  { x: 380, y: 178, w: 120, label: '[1, 2, 3]', tone: '--io' },
+  { x: 350, y: 228, w: 150, label: 'function greet', tone: '--frame' },
+];
+// references: [frame, variable] → object
+const refs = [
+  { from: [0, 0], to: 0 },
+  { from: [1, 0], to: 0 },
+  { from: [1, 1], to: 1 },
+  { from: [1, 2], to: 2 },
+] as const;
+---
+
+<style is:inline set:html={css}></style>
+<svg viewBox="0 0 720 290" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 2.5 / 4)}>
+  <defs>
+    <marker id="hp-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" class="head"></path>
+    </marker>
+  </defs>
+  <text x="20" y="30" class="t-title">
+    {t.stack}
+  </text>
+  <rect x="10" y="44" width="230" height="230" rx="4" class="panel"></rect>
+  {frames.map((f) => (
+    <g>
+      <rect
+        x="22"
+        y={f.y}
+        width="206"
+        height={f.vars.length * 24 + 34}
+        rx="3"
+        class="box"
+        style="--c: var(--sync)"
+      />
+      <text x="34" y={f.y + 22}>
+        {f.label}
+      </text>
+      {f.vars.map((v, i) => (
+        <g>
+          <text x="46" y={varY(f, i) + 4} class="t-muted">
+            {v}
+          </text>
+          <circle cx="210" cy={varY(f, i)} r="4" class="solid" style="--c: var(--ink)" />
+        </g>
+      ))}
+    </g>
+  ))}
+
+  <text x="290" y="30" class="t-title">
+    {t.heap}
+  </text>
+  <rect x="280" y="44" width="430" height="230" rx="6" class="area"></rect>
+  {objects.map((o) => (
+    <g style={`--c: var(${o.tone})`}>
+      <rect x={o.x} y={o.y} width={o.w} height="32" rx="16" class="box" />
+      <text x={o.x + o.w / 2} y={o.y + 21} text-anchor="middle">
+        {o.label}
+      </text>
+    </g>
+  ))}
+  <g class="hp-old" style="--c: var(--line-strong)">
+    <rect x="560" y="120" width="110" height="32" rx="16" class="box"></rect>
+    <text x="615" y="141" text-anchor="middle" class="t-muted">
+      {'{ old }'}
+    </text>
+  </g>
+  <text x="615" y="174" text-anchor="middle" class="t-tone t-small hp-gc" style="--c: var(--danger)">
+    {t.gc}
+  </text>
+
+  {refs.map((r) => {
+    const y = varY(frames[r.from[0]]!, r.from[1]);
+    const o = objects[r.to]!;
+    return (
+      <path
+        d={`M214 ${y} C 270 ${y}, ${o.x - 50} ${o.y + 16}, ${o.x - 4} ${o.y + 16}`}
+        class="arrow hp-ref"
+        marker-end="url(#hp-head)"
+      />
+    );
+  })}
+</svg>
+<Steps id="hpn" steps={t.narration} states={[[0, 1], [2], [3]]} n={N} seconds={T} at={2.5 / 4} />

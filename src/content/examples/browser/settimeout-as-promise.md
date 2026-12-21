@@ -1,7 +1,7 @@
 ---
 title: 'Wrapping setTimeout in a promise'
 slug: settimeout-as-promise
-order: 10
+order: 11
 group: promises
 realNodeCheck: true
 summary: 'await on a timer-backed promise pauses the async function without blocking the call stack.'
