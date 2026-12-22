@@ -50,7 +50,7 @@ const typeScale = [
   ['lead', 'text-lead'],
   ['body', 'text-body'],
   ['small', 'text-small'],
-  ['label', 'font-mono text-label uppercase'],
+  ['label', 'font-mono text-label'],
 ] as const;
 
 const tones: TagTone[] = [
@@ -83,7 +83,7 @@ const sample = rules.browser;
       <div class="mt-10 grid gap-6 md:grid-cols-2">
         {(['light', 'dark'] as const).map((theme) => (
           <div data-theme={theme} class="border border-line bg-bg p-5 text-ink">
-            <p class="mb-4 font-mono text-label uppercase">{theme}</p>
+            <p class="mb-4 font-mono text-label">{theme}</p>
             <ul class="grid grid-cols-3 gap-3 sm:grid-cols-6">
               {colors.map(([name, cls]) => (
                 <li class="flex flex-col gap-1.5">

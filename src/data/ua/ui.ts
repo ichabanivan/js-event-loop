@@ -98,10 +98,10 @@ const panels = {
     empty: 'Стек викликів порожній',
   },
   webApis: { title: 'Web APIs', subtitle: 'Таймери й мережа працюють поза потоком JS' },
-  microtaskQueue: { title: 'Черга мікрозадач', subtitle: 'then / await / queueMicrotask: виконуються ВСІ' },
+  microtaskQueue: { title: 'Черга мікрозадач', subtitle: 'then / await / queueMicrotask: виконуються всі' },
   taskQueue: {
     title: 'Черга задач (макрозадачі)',
-    subtitle: 'setTimeout, події, мережа: ОДНА за оберт циклу',
+    subtitle: 'setTimeout, події, мережа: одна за оберт циклу',
   },
   render: {
     title: 'requestAnimationFrame → Рендеринг',

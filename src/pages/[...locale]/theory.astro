@@ -46,7 +46,7 @@ const numbered = parts.map((part) => ({
         aria-labelledby="toc-title"
         class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pl-1"
       >
-        <p id="toc-title" class="mb-4 font-mono text-label text-muted uppercase">
+        <p id="toc-title" class="mb-4 font-mono text-label text-muted">
           {page.toc}
         </p>
         <ol class="flex flex-col gap-5">
@@ -93,7 +93,7 @@ const numbered = parts.map((part) => ({
                       <Diagram id={b.diagram} t={diagrams} labels={page} />
                     ) : 'quiz' in b ? (
                       <aside class="my-8 border border-line bg-surface px-4 py-4 sm:px-6">
-                        <p class="mb-2 font-mono text-label text-accent uppercase">{page.quiz}</p>
+                        <p class="mb-2 font-mono text-label text-accent">{page.quiz}</p>
                         <p class="leading-relaxed font-medium text-ink">
                           <InlineCode text={b.quiz} />
                         </p>
@@ -129,7 +129,7 @@ const numbered = parts.map((part) => ({
                       </ul>
                     ) : (
                       <aside class="my-6 border-l-2 border-accent bg-accent-wash px-4 py-3">
-                        <p class="mb-1 font-mono text-label text-accent uppercase">{page.note}</p>
+                        <p class="mb-1 font-mono text-label text-accent">{page.note}</p>
                         <p class="leading-relaxed text-ink">
                           <InlineCode text={b.note} />
                         </p>
@@ -139,7 +139,7 @@ const numbered = parts.map((part) => ({
                 </div>
                 {'practice' in c && c.practice && (
                   <div class="mt-6">
-                    <p class="mb-2 font-mono text-label text-muted uppercase">{page.practice}</p>
+                    <p class="mb-2 font-mono text-label text-muted">{page.practice}</p>
                     <ul class="flex flex-wrap gap-2">
                       {c.practice.map((p) => {
                         const link = practiceLink(p.mode, p.slug);

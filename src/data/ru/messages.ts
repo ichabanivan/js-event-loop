@@ -35,7 +35,7 @@ export const messages: Messages = {
   },
   program: {
     startNode:
-      'Node.js запускает модуль: весь синхронный код выполняется на стеке вызовов ДО старта event loop',
+      'Node.js запускает модуль: весь синхронный код выполняется на стеке вызовов до старта event loop',
     startBrowser: 'Браузер запускает скрипт: глобальный код — первая задача (макрозадача) на стеке вызовов',
     syncDone: 'Синхронный код закончился → стек вызовов пуст',
     loopStart:
@@ -57,10 +57,10 @@ export const messages: Messages = {
   },
   microtasks: {
     drainBrowser:
-      'Стек вызовов пуст → event loop выполняет ВСЕ микрозадачи, пока очередь микрозадач не опустеет, включая добавленные по ходу',
+      'Стек вызовов пуст → event loop выполняет все микрозадачи, пока очередь микрозадач не опустеет, включая добавленные по ходу',
     runBrowser: (label: string) => `Микрозадача "${label}" → на стек вызовов`,
     drainNode:
-      'Колбэк закончился → Node опустошает микрозадачи: сначала ВСЮ очередь nextTick, затем ВСЮ очередь промисов',
+      'Колбэк закончился → Node опустошает микрозадачи: сначала всю очередь nextTick, затем всю очередь промисов',
     runNextTick: (label: string) =>
       `process.nextTick: "${label}" → на стек вызовов (колбэки nextTick идут первыми)`,
     runPromise: (label: string) => `Микрозадача промиса: "${label}" → на стек вызовов`,
@@ -68,7 +68,7 @@ export const messages: Messages = {
     nextTickQueued: (insidePromise: boolean) =>
       insidePromise
         ? 'process.nextTick → очередь nextTick. Его поставили из колбэка промиса, поэтому он ждёт, пока опустеет очередь промисов'
-        : 'process.nextTick → очередь nextTick. Выполнится, как только закончится текущий колбэк, ДО колбэков промисов',
+        : 'process.nextTick → очередь nextTick. Выполнится, как только закончится текущий колбэк, до колбэков промисов',
   },
   promises: {
     allItemLabel: 'Promise.all: элемент готов',
@@ -131,7 +131,7 @@ export const messages: Messages = {
   },
   browserLoop: {
     task: (label: string) =>
-      `Стек вызовов пуст, микрозадач нет → event loop берёт ОДНУ задачу из очереди задач: "${label}"`,
+      `Стек вызовов пуст, микрозадач нет → event loop берёт одну задачу из очереди задач: "${label}"`,
     idle: (until: number) => `Очереди и стек вызовов пусты. Event loop простаивает до t = ${until} мс`,
     done: 'Готово: стек вызовов, Web APIs и все очереди пусты',
   },
@@ -139,7 +139,7 @@ export const messages: Messages = {
     rafQueued: (frameAt: number) =>
       `requestAnimationFrame → колбэк выполнится перед отрисовкой следующего кадра (примерно каждые 16 мс при 60 Гц; следующий кадр при t = ${frameAt} мс)`,
     frameDue: (at: number) =>
-      `Пора рисовать кадр (t = ${at} мс). Перед отрисовкой выполняются ВСЕ колбэки requestAnimationFrame, накопленные к этому моменту`,
+      `Пора рисовать кадр (t = ${at} мс). Перед отрисовкой выполняются все колбэки requestAnimationFrame, накопленные к этому моменту`,
     runRaf: (label: string) => `rAF-колбэк "${label}" → на стек вызовов`,
     paint:
       'Style → Layout → Paint: браузер перерисовывает страницу. Пока стек вызовов занят, этот шаг невозможен, поэтому долгий JS «замораживает» интерфейс',

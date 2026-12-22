@@ -51,7 +51,7 @@ export function Predict({ answer, seed }: Props) {
 
   return (
     <Panel num="08" title={t.title} subtitle={t.intro}>
-      {!done && <h3 className="mb-2 font-mono text-label text-muted uppercase">{t.pool}</h3>}
+      {!done && <h3 className="mb-2 font-mono text-label text-muted">{t.pool}</h3>}
       <ul className="flex flex-wrap gap-2">
         {pool
           .filter((i) => !picked.includes(i))
@@ -69,7 +69,7 @@ export function Predict({ answer, seed }: Props) {
           ))}
       </ul>
 
-      <h3 className={`${done ? '' : 'mt-4'} mb-2 font-mono text-label text-muted uppercase`}>{t.yours}</h3>
+      <h3 className={`${done ? '' : 'mt-4'} mb-2 font-mono text-label text-muted`}>{t.yours}</h3>
       <ol className="flex flex-col gap-1">
         {picked.length === 0 && <li className="text-small text-muted">{t.emptyYours}</li>}
         {picked.map((p, i) => {
@@ -118,7 +118,7 @@ export function Predict({ answer, seed }: Props) {
 
       {revealed && (
         <>
-          <h3 className="mt-4 mb-2 font-mono text-label text-muted uppercase">{t.answer}</h3>
+          <h3 className="mt-4 mb-2 font-mono text-label text-muted">{t.answer}</h3>
           <ol className="flex flex-col gap-1">
             {lines.map((l, i) => (
               <li key={i} className={`${chip} flex gap-3`}>

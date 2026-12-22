@@ -7,7 +7,7 @@ type Copy = { label: string; title: string; aria: string };
 
 const variants = {
   plain: 'border-line bg-surface px-4 font-medium text-ink hover:border-line-strong',
-  primary: 'border-accent bg-accent px-5 font-semibold text-on-accent hover:shadow-glow',
+  primary: 'border-accent bg-accent px-5 font-semibold text-on-accent hover:border-ink hover:bg-ink',
 } as const;
 
 /**
@@ -66,7 +66,7 @@ export function Transport({ sim, className = '' }: { sim: Simulation; className?
   );
 }
 
-const fieldLabel = 'font-mono text-label text-muted uppercase';
+const fieldLabel = 'font-mono text-label text-muted';
 
 /** Examples arrive sorted by `order`; consecutive ones with the same group share an optgroup. */
 const groupBy = (examples: readonly Example[]) =>

@@ -17,7 +17,7 @@ export function ThreadPool({ s, active, hlTone }: Props) {
   const l = panels.libuv;
   const { size, workers, waiting } = s.pool;
   const shown = Math.min(size, MAX_SLOTS);
-  const sub = 'mb-2 font-mono text-label uppercase text-muted';
+  const sub = 'mb-2 font-mono text-label text-muted';
   return (
     <Panel num="07" title={l.title} subtitle={l.subtitle} active={active} hlTone={hlTone}>
       <h3 className={sub}>{l.timersAndSockets}</h3>

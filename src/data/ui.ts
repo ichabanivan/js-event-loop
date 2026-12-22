@@ -102,8 +102,8 @@ export const panels = {
     empty: 'The call stack is empty',
   },
   webApis: { title: 'Web APIs', subtitle: 'Timers and network run outside the JS thread' },
-  microtaskQueue: { title: 'Microtask queue', subtitle: 'then / await / queueMicrotask: ALL of them run' },
-  taskQueue: { title: 'Task queue (macrotasks)', subtitle: 'setTimeout, events, network: ONE per loop turn' },
+  microtaskQueue: { title: 'Microtask queue', subtitle: 'then / await / queueMicrotask: all of them run' },
+  taskQueue: { title: 'Task queue (macrotasks)', subtitle: 'setTimeout, events, network: one per loop turn' },
   render: {
     title: 'requestAnimationFrame → Render',
     subtitle: 'About every 16 ms at 60 Hz, if the call stack is free',
@@ -112,7 +112,7 @@ export const panels = {
   nodeMain: { title: 'main', subtitle: "The module's synchronous code (before the event loop starts)" },
   nodeMicrotasks: {
     title: 'Microtasks',
-    subtitle: 'After EVERY callback in any phase, and after main',
+    subtitle: 'After every callback in any phase, and after main',
     nextTick: '1. nextTick queue',
     promise: '2. Promise / queueMicrotask',
   },

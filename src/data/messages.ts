@@ -34,7 +34,7 @@ export const frames = {
 
 export const program = {
   startNode:
-    'Node.js runs the module: all synchronous code runs on the call stack BEFORE the event loop starts',
+    'Node.js runs the module: all synchronous code runs on the call stack before the event loop starts',
   startBrowser:
     'The browser runs the script: the global code is the first task (macrotask) on the call stack',
   syncDone: 'The synchronous code is done → the call stack is empty',
@@ -64,11 +64,11 @@ export const console_ = {
 export const microtasks = {
   // browser
   drainBrowser:
-    'The call stack is empty → the event loop runs ALL microtasks until the microtask queue is empty, including ones added along the way',
+    'The call stack is empty → the event loop runs all microtasks until the microtask queue is empty, including ones added along the way',
   runBrowser: (label: string) => `Microtask "${label}" → onto the call stack`,
   // node
   drainNode:
-    'The callback is done → Node drains the microtasks: first the WHOLE nextTick queue, then the WHOLE promise queue',
+    'The callback is done → Node drains the microtasks: first the whole nextTick queue, then the whole promise queue',
   runNextTick: (label: string) =>
     `process.nextTick: "${label}" → onto the call stack (nextTick callbacks go first)`,
   runPromise: (label: string) => `Promise microtask: "${label}" → onto the call stack`,
@@ -79,7 +79,7 @@ export const microtasks = {
   nextTickQueued: (insidePromise: boolean) =>
     insidePromise
       ? 'process.nextTick → nextTick queue. It was queued from inside a promise callback, so it waits until the promise queue drains'
-      : 'process.nextTick → nextTick queue. It runs as soon as the current callback finishes, BEFORE promise callbacks',
+      : 'process.nextTick → nextTick queue. It runs as soon as the current callback finishes, before promise callbacks',
 } as const;
 
 export const promises = {
@@ -155,7 +155,7 @@ export const threadPool = {
 
 export const browserLoop = {
   task: (label: string) =>
-    `The call stack is empty and there are no microtasks → the event loop takes ONE task from the task queue: "${label}"`,
+    `The call stack is empty and there are no microtasks → the event loop takes one task from the task queue: "${label}"`,
   idle: (until: number) =>
     `The queues and the call stack are empty. The event loop idles until t = ${until} ms`,
   done: 'Done: the call stack, Web APIs and every queue are empty',
@@ -165,7 +165,7 @@ export const render = {
   rafQueued: (frameAt: number) =>
     `requestAnimationFrame → the callback runs before the next frame is painted (about every 16 ms at 60 Hz; next frame at t = ${frameAt} ms)`,
   frameDue: (at: number) =>
-    `Time to paint a frame (t = ${at} ms). Before painting, ALL requestAnimationFrame callbacks queued so far run`,
+    `Time to paint a frame (t = ${at} ms). Before painting, all requestAnimationFrame callbacks queued so far run`,
   runRaf: (label: string) => `rAF callback "${label}" → onto the call stack`,
   paint:
     "Style → Layout → Paint: the browser redraws the page. This step can't happen while the call stack is busy, which is why long-running JS freezes the UI",
@@ -201,7 +201,7 @@ export const PHASE_NAMES: Record<PhaseName, string> = {
 export const nodeLoop = {
   immediateQueued: (inCheckPhase: boolean) =>
     inCheckPhase
-      ? 'setImmediate inside the check phase → the callback goes to the check phase of the NEXT iteration (that is why recursive setImmediate does not block the event loop)'
+      ? 'setImmediate inside the check phase → the callback goes to the check phase of the next iteration (that is why recursive setImmediate does not block the event loop)'
       : 'setImmediate → the callback goes to the check phase queue (it runs right after the poll phase)',
   enterPhase: (iteration: number, phase: PhaseName, queued: number) =>
     `Iteration ${iteration}, ${PHASE_NAMES[phase]} phase: ${PHASE_INFO[phase]}. ${queued ? `Queued: ${queued}` : 'The queue is empty → moving on'}`,

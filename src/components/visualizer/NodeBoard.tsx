@@ -77,7 +77,7 @@ function PhaseRing({ active, iter }: { active: number; iter: number }) {
       <text y="-2" textAnchor="middle" className="fill-ink font-mono text-h3 font-semibold">
         {active < 0 ? '—' : iter}
       </text>
-      <text y="20" textAnchor="middle" className="fill-muted font-mono text-label uppercase">
+      <text y="20" textAnchor="middle" className="fill-muted font-mono text-label">
         {active < 0 ? phaseRing.centerMain : phaseRing.centerIteration}
       </text>
     </svg>
@@ -189,11 +189,11 @@ export function NodeBoard({ s, hl, hlTone }: Props) {
       >
         <div className="grid gap-4 @xl:grid-cols-2">
           <div>
-            <h3 className="mb-2 font-mono text-label text-tick uppercase">{m.nextTick}</h3>
+            <h3 className="mb-2 font-mono text-label text-tick">{m.nextTick}</h3>
             <ChipList items={s.nextTick} region="nextTick" tone="tick" label={m.nextTick} />
           </div>
           <div>
-            <h3 className="mb-2 font-mono text-label text-micro uppercase">{m.promise}</h3>
+            <h3 className="mb-2 font-mono text-label text-micro">{m.promise}</h3>
             <ChipList items={s.promise} region="promise" tone="micro" label={m.promise} />
           </div>
         </div>

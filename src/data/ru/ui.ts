@@ -98,7 +98,7 @@ const panels = {
     empty: 'Стек вызовов пуст',
   },
   webApis: { title: 'Web APIs', subtitle: 'Таймеры и сеть работают вне JS-потока' },
-  microtaskQueue: { title: 'Очередь микрозадач', subtitle: 'then / await / queueMicrotask: выполняются ВСЕ' },
+  microtaskQueue: { title: 'Очередь микрозадач', subtitle: 'then / await / queueMicrotask: выполняются все' },
   taskQueue: {
     title: 'Очередь задач (макрозадачи)',
     subtitle: 'setTimeout, события, сеть: по ОДНОЙ за круг цикла',
