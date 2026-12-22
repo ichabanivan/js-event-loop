@@ -90,7 +90,7 @@ const numbered = parts.map((part) => ({
                         <InlineCode text={b} />
                       </p>
                     ) : 'diagram' in b ? (
-                      <Diagram id={b.diagram} t={diagrams} pause={page.pause} play={page.play} />
+                      <Diagram id={b.diagram} t={diagrams} labels={page} />
                     ) : 'code' in b ? (
                       <CodeBlock
                         code={b.code}

@@ -55,6 +55,9 @@ export const theoryPage = {
   note: 'Remember',
   pause: 'Pause',
   play: 'Play',
+  prev: 'Previous step',
+  next: 'Next step',
+  timeline: 'Animation time',
   part: (n: number) => `Part ${n}`,
 } as const;
 

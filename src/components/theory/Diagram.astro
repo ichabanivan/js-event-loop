@@ -1,7 +1,7 @@
 ---
 // Picks a diagram by id and frames it with its caption.
 import type { DiagramId, TheoryStrings } from '../../data/theory.ts';
-import Figure from './Figure.astro';
+import Figure, { type FigureLabels } from './Figure.astro';
 import Await from './diagrams/Await.astro';
 import BrowserLoop from './diagrams/BrowserLoop.astro';
 import Chunking from './diagrams/Chunking.astro';
@@ -25,10 +25,9 @@ import StackTrace from './diagrams/StackTrace.astro';
 interface Props {
   id: DiagramId;
   t: TheoryStrings['diagrams'];
-  pause: string;
-  play: string;
+  labels: FigureLabels;
 }
-const { id, t, pause, play } = Astro.props;
+const { id, t, labels } = Astro.props;
 
 const camel = id.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()) as keyof TheoryStrings['diagrams'];
 const strings = t[camel];
@@ -56,6 +55,6 @@ const components: Record<DiagramId, (props: { t: never }) => unknown> = {
 const Component = components[id];
 ---
 
-<Figure id={`dg-${id}`} caption={strings.caption} pause={pause} play={play}>
+<Figure id={`dg-${id}`} caption={strings.caption} labels={labels}>
   <Component t={strings as never} />
 </Figure>

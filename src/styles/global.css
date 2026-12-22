@@ -282,12 +282,6 @@
   color: var(--shiki-dark);
 }
 
-/* Paused figures stop where they are. */
-.dg-figure[data-paused] *,
-.dg-figure[data-offscreen] * {
-  animation-play-state: paused !important;
-}
-
 /* Reduced motion: freeze each diagram at a meaningful moment and show its narration as a plain list.
    In the base layer on purpose: the global reduced-motion rule there is !important, and a layered
    !important beats any unlayered one. */
@@ -303,7 +297,7 @@
       animation: none !important;
       grid-area: auto !important;
     }
-    .dg-pause {
+    .dg-controls {
       display: none;
     }
   }
