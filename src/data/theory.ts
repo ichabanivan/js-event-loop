@@ -32,7 +32,9 @@ export type Block =
   | { readonly code: string; readonly title?: string; readonly output?: string }
   | { readonly points: readonly string[] }
   /** A highlighted pitfall or rule of thumb. */
-  | { readonly note: string };
+  | { readonly note: string }
+  /** A question to answer before revealing `answer`; `code` is the snippet it asks about. */
+  | { readonly quiz: string; readonly code?: string; readonly answer: string };
 
 /** A link to an example in a visualizer; its title comes from the example itself. */
 export type Practice = { readonly mode: 'browser' | 'node'; readonly slug: string };
@@ -58,6 +60,8 @@ export const theoryPage = {
   prev: 'Previous step',
   next: 'Next step',
   timeline: 'Animation time',
+  quiz: 'Check yourself',
+  answer: 'Show answer',
   part: (n: number) => `Part ${n}`,
 } as const;
 
@@ -154,6 +158,11 @@ printSquare(4);`,
           'A task is one piece of work that the engine runs from start to finish, such as the whole script above. It can have one step or many. One `console.log` is a single step. A function with three `console.log` calls is a three-step task. Either way, it runs to the end before anything else can start.',
           'You also see the stack in error messages. Sometimes code throws an error and nothing catches it. Then the console prints the stack at that moment. The function that threw is on top. Below it is every function that was waiting for it, down to the global code.',
           { diagram: 'stack-trace' },
+          {
+            quiz: 'While `multiply` runs, which frames are on the call stack, from top to bottom?',
+            answer:
+              '`multiply`, `square`, `printSquare` and, at the bottom, the global script. Each caller waits below the function it called.',
+          },
         ],
         practice: [{ mode: 'browser', slug: 'deep-call-stack' }],
       },
@@ -200,6 +209,14 @@ countDown(3); // RangeError: Maximum call stack size exceeded`,
 setTimeout(() => console.log('3: later, a task'), 0);
 Promise.resolve().then(() => console.log('2: later, a microtask'));`,
             output: '1: now\n2: later, a microtask\n3: later, a task',
+          },
+          {
+            quiz: 'In what order are the letters printed?',
+            code: `console.log('A');
+setTimeout(() => console.log('B'), 0);
+console.log('C');`,
+            answer:
+              'A, C, B. The timer callback waits in the task queue until the whole script has finished, even with a 0 ms delay.',
           },
         ],
         practice: [{ mode: 'browser', slug: 'sync-micro-macro' }],
@@ -248,6 +265,17 @@ promise.then(
               '`catch(f)` is a shorthand for `then(null, f)`. `finally(f)` runs in both cases. It gets no value and passes the result on unchanged, unless `f` throws or returns a rejected promise.',
               'You can attach a handler to a promise that is already settled. The handler still runs, but always later, as a microtask.',
             ],
+          },
+          {
+            quiz: 'In what order are the numbers printed?',
+            code: `const p = new Promise((resolve) => {
+  console.log('1');
+  resolve();
+});
+p.then(() => console.log('3'));
+console.log('2');`,
+            answer:
+              '1, 2, 3. The executor runs right away, synchronously. Only the `.then` handler waits, in the microtask queue.',
           },
         ],
         practice: [
@@ -345,6 +373,19 @@ loadScriptAsync('/a.js').then(() => loadScriptAsync('/b.js'));`,
               'Requests that do not depend on each other should not wait for each other. Start them together with `await Promise.all([a(), b()])`.',
             ],
           },
+          {
+            quiz: 'In what order are the letters printed?',
+            code: `async function f() {
+  console.log('B');
+  await null;
+  console.log('D');
+}
+console.log('A');
+f();
+console.log('C');`,
+            answer:
+              'A, B, C, D. An async function runs synchronously up to its first `await`. The rest continues as a microtask after the script ends.',
+          },
         ],
         practice: [
           { mode: 'browser', slug: 'async-await' },
@@ -399,6 +440,14 @@ queueMicrotask(() => console.log('microtask'));
 console.log('code');`,
             output: 'code\npromise\nmicrotask\ntimeout',
           },
+          {
+            quiz: 'In what order are the lines printed?',
+            code: `setTimeout(() => console.log('timeout'), 0);
+Promise.resolve().then(() => console.log('promise'));
+console.log('sync');`,
+            answer:
+              'sync, promise, timeout. When the script ends, every microtask runs before the next task, and the timer callback is a task.',
+          },
         ],
         practice: [
           { mode: 'browser', slug: 'quiz-timer-from-microtask' },
@@ -438,6 +487,11 @@ console.log('code');`,
               '`requestAnimationFrame` (rAF) callbacks run right before rendering. Callbacks added during that step wait for the next frame.',
               'A task that runs for too long freezes the page. Clicks wait, and nothing repaints. After a while, the browser offers to stop the script.',
             ],
+          },
+          {
+            quiz: 'A microtask keeps queuing a new microtask, forever. Does the page repaint?',
+            answer:
+              'No. The loop empties the microtask queue completely before it can render, so the tab freezes, just as with an endless synchronous loop.',
           },
         ],
         practice: [
@@ -557,6 +611,14 @@ while (loopIsAlive()) { // timers, I/O or handles left
               'File system, crypto, `dns.lookup` and zlib work runs in the libuv thread pool. The pool has 4 threads by default; `UV_THREADPOOL_SIZE` changes that. The result comes back in the poll phase.',
               'Recursive `process.nextTick` starves the loop, just like endless microtasks. Recursive `setImmediate` does not, because each call waits for the next check phase.',
             ],
+          },
+          {
+            quiz: 'In a CommonJS module, in what order are the lines printed?',
+            code: `setImmediate(() => console.log('immediate'));
+process.nextTick(() => console.log('tick'));
+Promise.resolve().then(() => console.log('promise'));`,
+            answer:
+              'tick, promise, immediate. The nextTick queue empties first, then the promise microtasks. `setImmediate` waits for the check phase.',
           },
         ],
         practice: [
