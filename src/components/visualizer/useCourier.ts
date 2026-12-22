@@ -4,6 +4,8 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { courierArc, duration, ease, prefersReducedMotion } from '../../lib/motion.ts';
 
+gsap.registerPlugin(useGSAP);
+
 interface Seen {
   rect: DOMRect;
   region: string;

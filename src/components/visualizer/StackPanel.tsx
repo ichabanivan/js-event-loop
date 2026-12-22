@@ -16,6 +16,7 @@ export function StackPanel({ frames, active, hlTone }: Props) {
   return (
     <Panel
       num="03"
+      phoneNum="01"
       title={p.title}
       subtitle={p.subtitle}
       meta={frames.length}

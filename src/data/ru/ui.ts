@@ -22,7 +22,7 @@ const toolbar = {
 const exampleGroups = {
   basics: 'Основы',
   promises: 'Промисы и async/await',
-  rendering: 'Долгие задачи и рендер',
+  rendering: 'Долгие задачи и отрисовка',
   queues: 'nextTick, промисы и таймеры',
   phases: 'Фазы event loop',
   io: 'Пул потоков и голодание',
@@ -33,6 +33,7 @@ const exampleGroups = {
 const editor = {
   aria: 'Редактор кода',
   leaveHint: 'Нажмите Esc, затем Tab, чтобы выйти из редактора',
+  errorLine: (line: number) => `Проверьте строку ${line}: с неё код не читается`,
 };
 
 const predict = {
@@ -104,7 +105,7 @@ const panels = {
     subtitle: 'setTimeout, события, сеть: по ОДНОЙ за круг цикла',
   },
   render: {
-    title: 'requestAnimationFrame → рендер',
+    title: 'requestAnimationFrame → отрисовка',
     subtitle: 'Примерно каждые 16 мс при 60 Гц, если стек вызовов свободен',
     pipeline: 'Style → Layout → Paint',
   },
@@ -149,11 +150,12 @@ const phaseRing = {
 
 const stepKinds = {
   ready: 'готов',
+  running: 'выполняется',
   sync: 'синхронно',
   micro: 'микрозадача',
   macro: 'макрозадача',
   io: 'I/O',
-  render: 'рендер',
+  render: 'отрисовка',
   phase: 'фаза цикла',
   idle: 'ожидание',
   done: 'готово',
@@ -174,6 +176,7 @@ const loopIndicator = {
 };
 
 const intro = {
+  running: 'Код выполняется…',
   browser:
     'Браузер: смотрите, как код проходит через стек вызовов, Web APIs, очередь задач и очередь микрозадач. Нажмите «Шаг», чтобы начать.',
   node: 'Node.js: смотрите, как колбэки проходят фазы event loop, а между ними выполняются очереди nextTick и промисов. Нажмите «Шаг», чтобы начать.',
@@ -183,7 +186,7 @@ const footnote = {
   timing: (t: SimTimings = SIM_DEFAULTS) =>
     `Это симулятор с виртуальным временем: fs.readFile длится ${t.readFileMs} мс, crypto.pbkdf2 — ${t.pbkdf2Ms} мс, fetch — ${t.fetchMs} мс, запуск Node.js — ${SIM_DEFAULTS.nodeBootstrapMs} мс, одна итерация цикла Node.js — около ${t.nodeIterationMs} мс, а прогон останавливается после ${t.maxSteps} ${plural(t.maxSteps, 'шага', 'шагов', 'шагов')}.`,
   supported:
-    "Поддерживаются `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` и `blockFor(ms)` (имитирует тяжёлую синхронную работу).",
+    "Поддерживаются `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` и `blockFor(ms)` (имитирует тяжёлую синхронную работу). Не моделируются: `await` на верхнем уровне и кадры стека для стрелочных функций.",
   infiniteLoop: `Код, который работает дольше ${SIM_DEFAULTS.timeoutMs / 1000} с (например, бесконечный цикл \`while\`), останавливается.`,
   stackLimit: `В стеке вызовов помещается ${SIM_DEFAULTS.maxStackFrames} ${plural(SIM_DEFAULTS.maxStackFrames, 'кадр', 'кадра', 'кадров')}; ещё один вызов бросает \`RangeError: Maximum call stack size exceeded\` (настоящие движки допускают около 10 000).`,
 };

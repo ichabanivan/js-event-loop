@@ -48,8 +48,8 @@ const css = [
 ---
 
 <style is:inline set:html={css}></style>
-<svg viewBox="0 0 720 330" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 3.5 / 9)}>
-  <rect x="10" y="10" width="370" height="250" rx="4" class="panel"></rect>
+<svg viewBox="0 0 720 330" class="dg w-full min-w-diagram" aria-hidden="true" style={still(T, 3.5 / 9)}>
+  <rect x="10" y="10" width="370" height="250" rx="0" class="panel"></rect>
   <rect x="18" y={lineY(11) - 15} width="354" height={LH} class="box cs-hl" style="--c: var(--accent)"></rect>
   {code.map((line, i) => (
     <text x="30" y={lineY(i + 1)} xml:space="preserve">
@@ -61,17 +61,17 @@ const css = [
   <text x={FX} y="30" class="t-muted t-small">
     {t.stack.toUpperCase()}
   </text>
-  <rect x={FX - 10} y="40" width={FW + 20} height="250" rx="4" class="area"></rect>
+  <rect x={FX - 10} y="40" width={FW + 20} height="250" rx="0" class="area"></rect>
   {frames.map((f, i) => (
     <g class={`cs-f${i}`}>
-      <rect x={FX} y={slotY(f.slot)} width={FW} height={FH} rx="3" class="box" style="--c: var(--sync)" />
+      <rect x={FX} y={slotY(f.slot)} width={FW} height={FH} rx="0" class="box" style="--c: var(--sync)" />
       <text x={FX + 12} y={slotY(f.slot) + 20}>
         {f.label}
       </text>
     </g>
   ))}
 
-  <rect x="10" y="276" width="370" height="44" rx="4" class="panel"></rect>
+  <rect x="10" y="276" width="370" height="44" rx="0" class="panel"></rect>
   <text x="24" y="303" class="t-muted t-small">
     {t.console.toUpperCase()}
   </text>

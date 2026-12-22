@@ -19,7 +19,7 @@ export function PseudocodePanel({ mode, s, prev }: Props) {
       <pre
         tabIndex={0}
         aria-label={panels.pseudocode.title}
-        className="overflow-x-auto font-mono text-label leading-6 text-ink"
+        className="overflow-x-auto font-mono text-code leading-6 text-ink"
       >
         {pseudocode[mode].map((line, i) => (
           <span

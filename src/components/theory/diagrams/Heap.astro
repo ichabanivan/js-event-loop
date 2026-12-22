@@ -36,7 +36,7 @@ const refs = [
 ---
 
 <style is:inline set:html={css}></style>
-<svg viewBox="0 0 720 290" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 2.5 / 4)}>
+<svg viewBox="0 0 720 290" class="dg w-full min-w-diagram" aria-hidden="true" style={still(T, 2.5 / 4)}>
   <defs>
     <marker id="hp-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M0 0L10 5L0 10z" class="head"></path>
@@ -45,7 +45,7 @@ const refs = [
   <text x="20" y="30" class="t-title">
     {t.stack}
   </text>
-  <rect x="10" y="44" width="230" height="230" rx="4" class="panel"></rect>
+  <rect x="10" y="44" width="230" height="230" rx="0" class="panel"></rect>
   {frames.map((f) => (
     <g>
       <rect
@@ -53,7 +53,7 @@ const refs = [
         y={f.y}
         width="206"
         height={f.vars.length * 24 + 34}
-        rx="3"
+        rx="0"
         class="box"
         style="--c: var(--sync)"
       />
@@ -74,7 +74,7 @@ const refs = [
   <text x="290" y="30" class="t-title">
     {t.heap}
   </text>
-  <rect x="280" y="44" width="430" height="230" rx="6" class="area"></rect>
+  <rect x="280" y="44" width="430" height="230" rx="0" class="area"></rect>
   {objects.map((o) => (
     <g style={`--c: var(${o.tone})`}>
       <rect x={o.x} y={o.y} width={o.w} height="32" rx="16" class="box" />

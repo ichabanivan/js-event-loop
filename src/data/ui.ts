@@ -34,6 +34,7 @@ export const editor = {
   aria: 'Code editor',
   /** Shown while the editor is focused (keyboard trap escape, WCAG 2.1.2). */
   leaveHint: 'Press Esc, then Tab to leave the editor',
+  errorLine: (line: number) => `Check line ${line}: the code cannot be read from there`,
 } as const;
 
 /** "Predict the output": guess the console order before stepping. */
@@ -153,6 +154,7 @@ export const phaseRing = {
 /** Labels for the step kind badge. Keys match the engine's `kind`. */
 export const stepKinds = {
   ready: 'ready',
+  running: 'running',
   sync: 'sync',
   micro: 'microtask',
   macro: 'macrotask',
@@ -180,6 +182,7 @@ export const loopIndicator = {
 } as const;
 
 export const intro = {
+  running: 'Running your code…',
   browser:
     'Browser: watch code move through the call stack, Web APIs, the task queue and the microtask queue. Press Step to begin.',
   node: 'Node.js: watch callbacks move through the event loop phases, with the nextTick and promise queues running in between. Press Step to begin.',
@@ -212,7 +215,7 @@ export const footnote = {
   timing: (t: SimTimings = SIM_DEFAULTS) =>
     `This is a simulator with virtual time: fs.readFile takes ${t.readFileMs} ms, crypto.pbkdf2 ${t.pbkdf2Ms} ms, fetch ${t.fetchMs} ms, Node.js startup ${SIM_DEFAULTS.nodeBootstrapMs} ms, one Node.js loop iteration about ${t.nodeIterationMs} ms, and a run stops after ${t.maxSteps} steps.`,
   supported:
-    "Supported: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` and `blockFor(ms)` (simulates heavy synchronous work).",
+    "Supported: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` and `blockFor(ms)` (simulates heavy synchronous work). Not simulated: top-level `await` and call-stack frames for arrow functions.",
   infiniteLoop: `Code that runs longer than ${SIM_DEFAULTS.timeoutMs / 1000} s (for example, an endless \`while\` loop) is stopped.`,
   stackLimit: `The call stack holds ${SIM_DEFAULTS.maxStackFrames} frames; one more throws \`RangeError: Maximum call stack size exceeded\` (real engines allow about 10,000).`,
 } as const;

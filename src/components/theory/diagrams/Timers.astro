@@ -34,7 +34,7 @@ const css = [
 ---
 
 <style is:inline set:html={css}></style>
-<svg viewBox="0 0 720 270" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.9)}>
+<svg viewBox="0 0 720 270" class="dg w-full min-w-diagram" aria-hidden="true" style={still(T, 0.9)}>
   {[0, 100, 200, 300, 400, 500].map((ms) => (
     <line x1={sx(ms)} x2={sx(ms)} y1="30" y2="236" class="grid" />
   ))}
@@ -48,7 +48,7 @@ const css = [
       <text x={X0} y={r.y - 12}>
         {r.label}
       </text>
-      <rect x={X0} y={r.y} width={X1 - X0} height="34" rx="3" class="panel" />
+      <rect x={X0} y={r.y} width={X1 - X0} height="34" rx="0" class="panel" />
       {bars[i]!.map((b) => (
         <g>
           <rect
@@ -56,7 +56,7 @@ const css = [
             y={r.y + 4}
             width={sx(b.e) - sx(b.s)}
             height="26"
-            rx="3"
+            rx="0"
             class={`box tm-b${b.k}`}
             style="--c: var(--macro)"
           />

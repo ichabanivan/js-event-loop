@@ -5,11 +5,13 @@ import { advanceTo, isTimerEvent, upcomingEvents } from './clock.ts';
 import { drainMicrotasks } from './microtasks.ts';
 import { record } from './recorder.ts';
 import { runJob } from './stack.ts';
-import type { Job, SimState } from './state.ts';
+import { isTimer, type Job, type SimState } from './state.ts';
 import { rearmInterval } from './timers.ts';
 import type { PhaseName } from './types.ts';
 
 const { network, nodeLoop } = messages;
+
+const dueOf = (job: Job): number => (isTimer(job) ? job.due : 0);
 
 function enterPhase(sim: SimState, name: PhaseName): void {
   sim.phase = name;
@@ -19,8 +21,9 @@ function enterPhase(sim: SimState, name: PhaseName): void {
 function runPhase(sim: SimState, name: PhaseName, jobs: Job[]): void {
   for (const job of jobs) {
     if (sim.cancelled.has(job.id)) continue;
+    const started = sim.clock; // Node re-arms an interval from the time its callback started
     runJob(sim, job, nodeLoop.runInPhase(name, job.label), 'macro', name);
-    rearmInterval(sim, job);
+    rearmInterval(sim, job, started);
     drainMicrotasks(sim);
   }
 }
@@ -57,9 +60,13 @@ export function runNodeLoop(sim: SimState): void {
     advanceTo(sim, sim.clock + (sim.iter > 1 ? sim.timings.nodeIterationMs : SIM_DEFAULTS.nodeBootstrapMs));
 
     enterPhase(sim, 'timers');
-    // timers that expire while this phase runs still run in it
-    let timer: Job | undefined;
-    while ((timer = sim.q.timers.shift())) runPhase(sim, 'timers', [timer]);
+    // Only timers already due when the phase starts run in it, earliest first. One that expires during
+    // a callback (or an interval re-armed while it ran) waits for the next loop turn, as in Node 26.
+    runPhase(
+      sim,
+      'timers',
+      sim.q.timers.splice(0).sort((a, b) => dueOf(a) - dueOf(b)),
+    );
 
     enterPhase(sim, 'pending');
     runQueued(sim, 'pending');
@@ -71,7 +78,8 @@ export function runNodeLoop(sim: SimState): void {
     enterPhase(sim, 'poll');
     advanceTo(sim, sim.clock); // pick up I/O that already finished
     runQueued(sim, 'poll');
-    if (!sim.q.check.length && !sim.q.close.length) waitForEvents(sim);
+    // libuv does not block in poll while a timer has expired or a callback is pending
+    if (![sim.q.check, sim.q.close, sim.q.timers, sim.q.pending].some((q) => q.length)) waitForEvents(sim);
 
     enterPhase(sim, 'check');
     runQueued(sim, 'check');

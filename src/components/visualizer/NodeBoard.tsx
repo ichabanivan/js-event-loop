@@ -9,6 +9,8 @@ import { ChipList, Panel } from './QueuePanel.tsx';
 import { ThreadPool } from './ThreadPool.tsx';
 import { toneVar, type Tone } from './regions.ts';
 
+gsap.registerPlugin(useGSAP);
+
 interface Props {
   s: Snapshot;
   hl: Region | null;
@@ -117,7 +119,7 @@ export function NodeBoard({ s, hl, hlTone }: Props) {
   return (
     <div ref={scope} className="grid gap-px bg-line">
       <Panel
-        num="04"
+        num="05"
         title={panels.nodeMain.title}
         subtitle={panels.nodeMain.subtitle}
         active={s.phase === 'main'}
@@ -125,7 +127,7 @@ export function NodeBoard({ s, hl, hlTone }: Props) {
       />
 
       <Panel
-        num="05"
+        num="06"
         title={phaseRing.aria}
         meta={s.phase === 'main' || s.phase === null ? phaseRing.centerMain : phaseRing.iteration(s.iter)}
         active={phases.some((p) => p.id === hl)}
@@ -180,7 +182,7 @@ export function NodeBoard({ s, hl, hlTone }: Props) {
       </Panel>
 
       <Panel
-        num="06"
+        num="07"
         title={m.title}
         subtitle={m.subtitle}
         active={hl === 'nextTick' || hl === 'promise'}

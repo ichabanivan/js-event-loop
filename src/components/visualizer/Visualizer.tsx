@@ -48,6 +48,7 @@ export default function Visualizer({ mode, locale, examples }: Props) {
       <div
         ref={root}
         tabIndex={-1}
+        aria-busy={sim.running}
         className="relative border border-line bg-surface pb-dock outline-none sm:pb-0"
       >
         <Toolbar sim={sim} examples={examples} />
@@ -57,6 +58,7 @@ export default function Visualizer({ mode, locale, examples }: Props) {
           <div className={col}>
             <Panel
               num="01"
+              phoneNum="03"
               title={panels.code.title}
               subtitle={sim.editing ? panels.code.hintEditing : panels.code.hintRunning}
               meta={!sim.editing && s.line ? panels.code.line(s.line) : undefined}
@@ -67,6 +69,7 @@ export default function Visualizer({ mode, locale, examples }: Props) {
                 line={s.line}
                 onChange={sim.setCode}
                 onRun={() => void sim.run(sim.code, true)}
+                failed={sim.error !== null}
               />
             </Panel>
             {!sim.editing && sim.trace.length > 0 && (
@@ -77,8 +80,8 @@ export default function Visualizer({ mode, locale, examples }: Props) {
           <div className={`${col} max-sm:order-first`}>
             <ExplainCard
               mode={mode}
-              kind={sim.error ? 'error' : sim.snapshot ? s.kind : 'ready'}
-              msg={sim.error ?? (sim.snapshot ? s.msg : intro[mode])}
+              kind={sim.running ? 'running' : sim.error ? 'error' : sim.snapshot ? s.kind : 'ready'}
+              msg={sim.running ? intro.running : (sim.error ?? (sim.snapshot ? s.msg : intro[mode]))}
               time={sim.snapshot ? s.clock : null}
               phase={s.phase}
               iter={s.iter}

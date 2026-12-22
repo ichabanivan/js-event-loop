@@ -114,7 +114,7 @@ const threadPool = {
   submitted: (label: string, thread: number, size: number, ms: number) =>
     `${label}: робота йде в пул потоків libuv (потік ${thread} з ${size}), приблизно ${ms} мс. Потік JS не чекає`,
   allBusy: (label: string, size: number) =>
-    `${label}: ${size === 1 ? 'єдиний потік зайнятий' : `усі ${size} ${plural(size, 'потік', 'потоки', 'потоків')} зайняті`} → завдання чекає на вільний потік (UV_THREADPOOL_SIZE)`,
+    `${label}: ${size === 1 ? 'єдиний потік зайнятий' : `усі ${size} ${plural(size, 'потік', 'потоки', 'потоків')} зайняті`} → задача чекає на вільний потік (UV_THREADPOOL_SIZE)`,
   done: (label: string, next?: string) =>
     `Потік пулу завершив "${label}" → його колбек іде в чергу фази poll${next ? `; звільнений потік бере "${next}"` : ''}`,
 };

@@ -1,5 +1,6 @@
 // CodeMirror 6, loaded lazily. Read-only with the running line highlighted while stepping; editable in Edit mode.
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { EditorView } from 'codemirror';
 import type { Compartment, StateEffectType } from '@codemirror/state';
 import { useUi } from './useUi.ts';
@@ -11,6 +12,8 @@ interface Props {
   line: number;
   onChange: (code: string) => void;
   onRun: () => void;
+  /** The last run failed: the editor points at the first line it cannot parse. */
+  failed?: boolean;
 }
 
 interface Cm {
@@ -18,9 +21,11 @@ interface Cm {
   readOnly: Compartment;
   setLine: StateEffectType<number>;
   readOnlyOf: (ro: boolean) => import('@codemirror/state').Extension;
+  /** 1-based line of the first syntax error, 0 if the code parses. */
+  errorLine: () => number;
 }
 
-export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
+export function CodeEditor({ code, editing, line, onChange, onRun, failed = false }: Props) {
   const { editor: editorText } = useUi();
   const host = useRef<HTMLDivElement>(null);
   const cm = useRef<Cm | null>(null);
@@ -100,6 +105,8 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
           boxShadow: 'inset 4px 0 var(--accent)',
           fontWeight: '600',
         },
+        // syntax colours drop under 4.5:1 on the tint, so the running line is set in ink
+        '.cm-run-line span': { color: 'var(--ink)' },
         '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': {
           backgroundColor: 'var(--accent-wash-strong) !important',
         },
@@ -132,8 +139,16 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
           }),
         ],
       });
-      cm.current = { view: v, readOnly, setLine, readOnlyOf };
-      setReady(true);
+      const errorLine = () => {
+        let at = -1;
+        language.ensureSyntaxTree(v.state, v.state.doc.length, 100)?.iterate({
+          enter: (n) => (at < 0 && n.type.isError ? ((at = n.from), false) : at < 0),
+        });
+        return at < 0 ? 0 : v.state.doc.lineAt(at).number;
+      };
+      cm.current = { view: v, readOnly, setLine, readOnlyOf, errorLine };
+      // In the same task as the editor's first layout, so no frame shows the placeholder and the editor together.
+      flushSync(() => setReady(true));
     })();
     return () => {
       disposed = true;
@@ -168,17 +183,24 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
       sc.scrollTo({ top: block.top - sc.clientHeight / 2 + block.height / 2 });
   }, [line, editing, ready]);
 
+  const badLine = failed && ready ? (cm.current?.errorLine() ?? 0) : 0;
+
   return (
     <div>
       <div ref={host} className="min-h-40 border border-line">
         {!ready && (
-          <pre className="max-h-(--code-max-height) overflow-hidden py-1 pr-3 pl-12 font-mono text-code leading-(--code-leading) whitespace-pre-wrap text-ink">
+          // Same text box and wrapping as the editor, so nothing below moves when it mounts.
+          // shortcut: gutter widths measured for 1- and 2-digit line numbers; re-measure if examples pass 99 lines.
+          <pre
+            className="max-h-(--code-max-height) overflow-hidden py-1 pr-0.5 font-mono text-code leading-(--code-leading) break-words wrap-anywhere whitespace-break-spaces text-ink"
+            style={{ paddingLeft: code.split('\n').length < 10 ? 37 : 42 }}
+          >
             {code}
           </pre>
         )}
       </div>
       <p className="mt-2 min-h-5 font-mono text-label text-muted" aria-live="polite">
-        {focused ? editorText.leaveHint : ''}
+        {badLine ? editorText.errorLine(badLine) : focused ? editorText.leaveHint : ''}
       </p>
     </div>
   );

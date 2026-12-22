@@ -3,7 +3,8 @@ import ThemeToggle from './ThemeToggle.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import { localeHref, text, toLocale } from '../lib/i18n.ts';
 
-const locale = toLocale(Astro.currentLocale);
+// `locale` overrides the page's own language: the single 404 page renders every language.
+const locale = toLocale(Astro.props.locale ?? Astro.currentLocale);
 const { nav, site } = text(locale);
 const links = [
   // on phones the brand link already goes home, so this one is hidden to make room
@@ -22,7 +23,8 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
   {nav.skipToContent}
 </a>
 <header class="sticky top-0 z-(--z-header) border-b border-line bg-bg/90 backdrop-blur">
-  <div class="page-x flex items-center gap-2 py-2 sm:gap-6">
+  <!-- Under 400px the row has no spare width: drop the gaps so the theme toggle stays on screen. -->
+  <div class="page-x flex items-center gap-2 py-2 max-[400px]:gap-0 sm:gap-6">
     <a
       href={localeHref(locale)}
       class="mr-auto inline-flex min-h-11 min-w-11 items-center gap-2 font-mono whitespace-nowrap text-label text-ink hover:text-accent"
@@ -37,7 +39,7 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
             <a
               href={href}
               aria-current={current === href ? 'page' : undefined}
-              class="inline-flex min-h-11 items-center border-b-2 border-transparent px-1.5 text-small text-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink sm:px-3"
+              class="inline-flex min-h-11 items-center border-b-2 border-transparent px-1.5 text-small max-[400px]:px-0.5 text-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink sm:px-3"
             >
               {label}
             </a>
@@ -45,7 +47,7 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
         ))}
       </ul>
     </nav>
-    <LanguageSwitcher />
-    <ThemeToggle />
+    <LanguageSwitcher locale={locale} />
+    <ThemeToggle locale={locale} />
   </div>
 </header>

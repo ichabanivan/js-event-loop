@@ -38,9 +38,9 @@ export function runBrowserLoop(sim: SimState): void {
       // setTimeout called inside this task inherits its timer nesting level
       sim.nesting = isTimer(task) ? task.nesting : 0;
       runJob(sim, task, browserLoop.task(task.label), 'macro', 'tasks');
-      sim.nesting = 0;
       rearmInterval(sim, task);
-      drainMicrotasks(sim);
+      drainMicrotasks(sim); // microtasks of a task keep its nesting level
+      sim.nesting = 0;
       const frame = pendingFrame(sim);
       if (frame !== null && frame <= sim.clock) paintFrame(sim);
       continue;

@@ -10,6 +10,8 @@ summary: 'A recursive setImmediate yields to the event loop on every iteration, 
 ```js
 // A setImmediate scheduled during the check phase goes to the NEXT iteration,
 // so timers and I/O get to run in between.
+// The counts are simulated (one loop turn takes about 1 ms here);
+// real Node.js makes hundreds of turns in 5 ms.
 let ticks = 0;
 let hi = 0;
 const si_recursive = () => {

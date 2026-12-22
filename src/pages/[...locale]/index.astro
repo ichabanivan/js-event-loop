@@ -35,7 +35,7 @@ const entriesIndex = num(home.sections.length + 2);
     <section
       data-hero-root
       aria-labelledby="hero-title"
-      class="page-x grid gap-x-16 gap-y-12 pt-16 pb-20 md:pt-28 md:pb-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+      class="page-x grid overflow-x-clip gap-x-16 gap-y-12 pt-16 pb-20 md:pt-28 md:pb-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
     >
       <div class="lg:col-span-2">
         <p data-hero="label" class="mb-6 font-mono text-label text-accent" aria-label={heroLabel}>
@@ -55,7 +55,7 @@ const entriesIndex = num(home.sections.length + 2);
             {home.cta.browser} <span aria-hidden="true">→</span>
           </Button>
           <Button href={entries[1]!.href} size="lg" variant="secondary">
-            {home.cta.node} <span aria-hidden="true">→</span>
+            {home.cta.node}
           </Button>
         </div>
       </div>

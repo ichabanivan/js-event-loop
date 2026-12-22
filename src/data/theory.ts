@@ -75,11 +75,11 @@ export const parts = [
         id: 'one-thread',
         title: 'One thread, one thing at a time',
         blocks: [
-          'At its core, JavaScript is synchronous, blocking and single-threaded. The engine does one operation at a time. The next operation waits until the current one is done.',
+          'JavaScript is synchronous, blocking and single-threaded. The engine does one operation at a time. The next operation waits until the current one is done.',
           'A process is a whole running program. A thread is one line of work inside a process. One process can have several threads. Picture a car trip from A to B as the process. Filling the tank, driving and parking are its steps. One person does them one after another: you cannot drive while you are still at the pump. A second person who books the hotel during the drive would be a second thread.',
           { diagram: 'process-thread' },
           'Your JavaScript code gets one such thread, called the main thread. Yet a page still reacts to clicks while it waits for the network. A Node.js server still serves thousands of connections. How?',
-          'The trick is that the slow work does not happen in JavaScript. The browser or Node.js does it elsewhere: on other threads or in the operating system. When the result is ready, your callback gets a turn. A callback is a function you hand over now so that someone can call it later. The event loop decides when each callback runs.',
+          'The slow work does not happen in JavaScript. The browser or Node.js does it elsewhere: on other threads or in the operating system. When the result is ready, your callback gets a turn. A callback is a function you hand over now so that someone can call it later. The event loop decides when each callback runs.',
           {
             note: 'Single-threaded means your code never runs two lines at the same time. It does not mean that the browser or Node.js has only one thread.',
           },

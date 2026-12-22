@@ -29,11 +29,11 @@ const css = [
 ---
 
 <style is:inline set:html={css}></style>
-<svg viewBox="0 0 720 280" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 3.7 / 6)}>
+<svg viewBox="0 0 720 280" class="dg w-full min-w-diagram" aria-hidden="true" style={still(T, 3.7 / 6)}>
   <!-- road -->
-  <rect x="30" y="58" width="660" height="44" rx="4" class="solid" style="--c: var(--line-strong)"></rect>
+  <rect x="30" y="58" width="660" height="44" rx="0" class="solid" style="--c: var(--line-strong)"></rect>
   {Array.from({ length: 12 }, (_, i) => (
-    <rect x={48 + i * 54} y="78" width="30" height="4" rx="2" style="fill: var(--surface)" />
+    <rect x={48 + i * 54} y="78" width="30" height="4" rx="0" style="fill: var(--surface)" />
   ))}
   <!-- pins -->
   {[
@@ -52,7 +52,7 @@ const css = [
   ))}
   <!-- car -->
   <g class="pt-car">
-    <rect x="70" y="66" width="64" height="20" rx="7" class="solid" style="--c: var(--frame)"></rect>
+    <rect x="70" y="66" width="64" height="20" rx="0" class="solid" style="--c: var(--frame)"></rect>
     <path d="M84 66 L94 56 H114 L124 66 Z" class="solid" style="--c: var(--frame)"></path>
     <path d="M97 58 H112 L119 65 H91 Z" style="fill: var(--surface); opacity: 0.8"></path>
     <circle cx="86" cy="88" r="6" class="solid" style="--c: var(--ink)"></circle>
@@ -65,13 +65,13 @@ const css = [
   <!-- the steps, on one thread -->
   {t.steps.map((step, k) => (
     <g>
-      <rect x={STEP_X[k]} y="150" width={STEP_W} height="56" rx="4" class="box" />
+      <rect x={STEP_X[k]} y="150" width={STEP_W} height="56" rx="0" class="box" />
       <rect
         x={STEP_X[k]}
         y="150"
         width={STEP_W}
         height="56"
-        rx="4"
+        rx="0"
         class={`box pt-on${k}`}
         style="--c: var(--accent)"
       />

@@ -44,7 +44,7 @@ const css = [
 ---
 
 <style is:inline set:html={css}></style>
-<svg viewBox="0 0 720 270" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.9)}>
+<svg viewBox="0 0 720 270" class="dg w-full min-w-diagram" aria-hidden="true" style={still(T, 0.9)}>
   {frames.map((f) => (
     <line x1={sx(f)} x2={sx(f)} y1="34" y2="226" class="grid" style="stroke: var(--render)" />
   ))}
@@ -61,7 +61,7 @@ const css = [
       <text x="10" y={r.y + 26}>
         {r.label}
       </text>
-      <rect x={X0} y={r.y} width={X1 - X0} height="40" rx="3" class="panel" />
+      <rect x={X0} y={r.y} width={X1 - X0} height="40" rx="0" class="panel" />
       {r.tasks.map(([a, b]) => (
         <g>
           <rect
@@ -69,7 +69,7 @@ const css = [
             y={r.y + 6}
             width={sx(b!) - sx(a!)}
             height="28"
-            rx="3"
+            rx="0"
             class="box"
             style={`--c: var(${i === 1 ? '--danger' : '--macro'})`}
           />

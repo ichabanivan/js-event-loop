@@ -112,6 +112,45 @@ export function createPromiseApi(sim: SimState) {
         );
       });
     }
+    static allSettled(list: Iterable<unknown>): SimPromise {
+      const settle = (x: unknown) =>
+        SimPromise.resolve(x)._then(
+          (value: unknown) => ({ status: 'fulfilled', value }),
+          (reason: unknown) => ({ status: 'rejected', reason }),
+          promises.allItemLabel,
+          currentLine(sim),
+        );
+      return SimPromise.all(Array.from(list, settle));
+    }
+    static any(list: Iterable<unknown>): SimPromise {
+      return new SimPromise((res: Fn, rej: Fn) => {
+        const arr = Array.from(list);
+        const errors: unknown[] = [];
+        let left = arr.length;
+        const fail = () => rej(new AggregateError(errors, 'All promises were rejected'));
+        if (!left) fail();
+        arr.forEach((x, i) =>
+          SimPromise.resolve(x)._then(
+            res,
+            (e: unknown) => {
+              errors[i] = e;
+              if (--left === 0) fail();
+            },
+            promises.raceLabel,
+            currentLine(sim),
+          ),
+        );
+      });
+    }
+    static withResolvers(): { promise: SimPromise; resolve: Fn; reject: Fn } {
+      let resolve!: Fn;
+      let reject!: Fn;
+      const promise = new SimPromise((r: Fn, j: Fn) => {
+        resolve = r;
+        reject = j;
+      });
+      return { promise, resolve, reject };
+    }
     static race(list: Iterable<unknown>): SimPromise {
       return new SimPromise((res: Fn, rej: Fn) =>
         Array.from(list).forEach((x) =>

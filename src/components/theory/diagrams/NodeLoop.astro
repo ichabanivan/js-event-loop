@@ -32,7 +32,7 @@ const tones = ['--macro', '--io', '--line-strong', '--io', '--phase', '--macro']
 ---
 
 <style is:inline set:html={css}></style>
-<svg viewBox="0 0 720 360" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.5 / 7)}>
+<svg viewBox="0 0 720 360" class="dg w-full min-w-diagram" aria-hidden="true" style={still(T, 0.5 / 7)}>
   <defs>
     <marker id="nl-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M0 0L10 5L0 10z" class="head"></path>
@@ -56,13 +56,13 @@ const tones = ['--macro', '--io', '--line-strong', '--io', '--phase', '--macro']
   })}
 
   <g style="--c: var(--sync)">
-    <rect x={MAIN.x - 80} y={MAIN.y - 22} width="160" height="44" rx="4" class="box"></rect>
+    <rect x={MAIN.x - 80} y={MAIN.y - 22} width="160" height="44" rx="0" class="box"></rect>
     <rect
       x={MAIN.x - 80}
       y={MAIN.y - 22}
       width="160"
       height="44"
-      rx="4"
+      rx="0"
       class="solid nl-on0"
       style="fill-opacity: 0.3"
     ></rect>
@@ -78,13 +78,13 @@ const tones = ['--macro', '--io', '--line-strong', '--io', '--phase', '--macro']
 
   {centers.map((c, i) => (
     <g style={`--c: var(${tones[i]})`}>
-      <rect x={c.x - W / 2} y={c.y - H / 2} width={W} height={H} rx="6" class="box" />
+      <rect x={c.x - W / 2} y={c.y - H / 2} width={W} height={H} rx="0" class="box" />
       <rect
         x={c.x - W / 2}
         y={c.y - H / 2}
         width={W}
         height={H}
-        rx="6"
+        rx="0"
         class={`solid nl-on${i + 1}`}
         style="fill-opacity: 0.3"
       />

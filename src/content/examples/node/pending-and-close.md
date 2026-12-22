@@ -11,6 +11,8 @@ summary: 'A refused TCP connection, a timer, a setImmediate and a file read put 
 // Model from the book and the docs: a TCP error → pending, 'close' → close.
 // (In real Node, a connect error often arrives in poll; pending is for
 //  system errors that the OS defers.)
+// This is one possible order. In real Node, 'timers', 'check' and
+// 'poll: file read' can swap: it depends on how fast startup and the read are.
 const net = require('net');
 const fs = require('fs');
 

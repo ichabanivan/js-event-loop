@@ -3,7 +3,7 @@
 import { pages } from '../data/site.ts';
 import { languageNames, localeHref, locales, routeOf, text, toLocale } from '../lib/i18n.ts';
 
-const current = toLocale(Astro.currentLocale);
+const current = toLocale(Astro.props.locale ?? Astro.currentLocale);
 const { nav } = text(current);
 // Pages that exist only once (404, styleguide) switch to the other language's home page.
 const path = routeOf(Astro.url.pathname);
@@ -25,6 +25,7 @@ const route = `/${path}` in pages ? path : '';
       <li>
         <a
           href={localeHref(l, route)}
+          data-lang-link
           hreflang={text(l).site.lang}
           lang={text(l).site.lang}
           aria-current={l === current ? 'page' : undefined}
@@ -36,3 +37,15 @@ const route = `/${path}` in pages ? path : '';
     ))}
   </ul>
 </details>
+
+<script>
+  // The same page in another language keeps the chosen example (?example=) and the section (#hash).
+  document.addEventListener(
+    'click',
+    (e) => {
+      const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[data-lang-link]');
+      if (a) a.href = a.pathname + location.search + location.hash;
+    },
+    true, // before the router reads the href
+  );
+</script>

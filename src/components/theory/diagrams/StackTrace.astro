@@ -53,8 +53,8 @@ const css = [
 ---
 
 <style is:inline set:html={css}></style>
-<svg viewBox="0 0 720 360" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 4.6 / 6)}>
-  <rect x="10" y="10" width="370" height="230" rx="4" class="panel"></rect>
+<svg viewBox="0 0 720 360" class="dg w-full min-w-diagram" aria-hidden="true" style={still(T, 4.6 / 6)}>
+  <rect x="10" y="10" width="370" height="230" rx="0" class="panel"></rect>
   <rect x="18" y={lineY(10) - 15} width="354" height={LH} class="box st-hl" style="--c: var(--accent)"></rect>
   {code.map((line, i) => (
     <text x="30" y={lineY(i + 1)} xml:space="preserve">
@@ -66,7 +66,7 @@ const css = [
   <text x={FX} y="30" class="t-muted t-small">
     {t.stack.toUpperCase()}
   </text>
-  <rect x={FX - 10} y="40" width={FW + 20} height="186" rx="4" class="area"></rect>
+  <rect x={FX - 10} y="40" width={FW + 20} height="186" rx="0" class="area"></rect>
   {frames.map((f, i) => (
     <g class={`st-f${i}`}>
       <rect
@@ -74,7 +74,7 @@ const css = [
         y={slotY(f.slot)}
         width={FW}
         height={FH}
-        rx="3"
+        rx="0"
         class="box"
         style={`--c: var(${i === 3 ? '--danger' : '--sync'})`}
       />
@@ -87,7 +87,7 @@ const css = [
     throw!
   </text>
 
-  <rect x="10" y="250" width="700" height="104" rx="4" class="panel"></rect>
+  <rect x="10" y="250" width="700" height="104" rx="0" class="panel"></rect>
   <text x="24" y="268" class="t-muted t-small">
     {t.console.toUpperCase()}
   </text>

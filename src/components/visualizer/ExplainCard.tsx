@@ -4,7 +4,7 @@ import { formatMs, kindTone, toneVar } from './regions.ts';
 
 interface Props {
   mode: Mode;
-  kind: StepKind | 'ready';
+  kind: StepKind | 'ready' | 'running';
   msg: string;
   /** Virtual time; null before the first run. */
   time: number | null;
@@ -18,7 +18,7 @@ interface Props {
 
 export function ExplainCard({ mode, kind, msg, time, phase, iter, announce, next }: Props) {
   const { clock, panels, stepKinds } = useUi();
-  const tone = kind === 'ready' ? 'accent' : kindTone[kind];
+  const tone = kind === 'ready' || kind === 'running' ? 'accent' : kindTone[kind];
   const where = mode === 'node' && phase ? (phase === 'main' ? clock.main : clock.iteration(iter)) : null;
   return (
     <section

@@ -57,6 +57,7 @@ export function createGlobals(
   { SimPromise, runAsync }: ReturnType<typeof createPromiseApi>,
 ): Record<string, unknown> {
   const { isNode } = sim;
+  const startedAt = Date.now();
 
   const api: Record<ApiName, ApiFn> = {
     log(line, ...args) {
@@ -121,12 +122,13 @@ export function createGlobals(
           setLine(sim, line);
           const job = makeJob(sim, `rAF: ${pretty(fn)}`, fn, line, [sim.clock]);
           sim.raf.push(job);
-          sim.rafDue ??= nextFrameTime(sim.clock);
+          // a callback queued while a frame is being painted waits for the next frame
+          const due = sim.rendering ? nextFrameTime(sim.clock) : (sim.rafDue ??= nextFrameTime(sim.clock));
           recordCall(
             sim,
             `requestAnimationFrame(${pretty(fn)})`,
             line,
-            render.rafQueued(sim.rafDue),
+            render.rafQueued(due),
             'render',
             'raf',
           );
@@ -158,7 +160,7 @@ export function createGlobals(
           )
       : nodeOnly('crypto'),
     blockFor(line, ms) {
-      const n = Number(ms);
+      const n = Math.max(0, Number(ms) || 0);
       setLine(sim, line);
       pushFrame(sim, `blockFor(${n})`, line);
       record(sim, blocking.start(n), 'sync', 'stack');
@@ -223,6 +225,10 @@ export function createGlobals(
       (['log', 'info', 'warn', 'error'] as const).map((k) => [k, untagged('log', `console.${k}`)]),
     ),
     performance: { now: () => sim.clock },
+    // shortcut: only Date.now() follows the virtual clock; `new Date()` is still the real time
+    Date: class extends Date {
+      static override now = () => startedAt + Math.floor(sim.clock);
+    },
     process: isNode
       ? { nextTick: untagged('nextTick', 'process.nextTick'), env: sim.env, platform: 'linux' }
       : browserProcess,

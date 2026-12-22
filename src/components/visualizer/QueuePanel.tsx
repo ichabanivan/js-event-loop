@@ -6,6 +6,8 @@ import { itemCid, toneVar, type Tone } from './regions.ts';
 
 interface PanelProps {
   num: string;
+  /** On phones the explanation column comes first, so these panels count in that order. */
+  phoneNum?: string;
   title: string;
   subtitle?: string | undefined;
   /** Right-aligned mono readout, e.g. a count. */
@@ -19,6 +21,7 @@ interface PanelProps {
 
 export function Panel({
   num,
+  phoneNum = num,
   title,
   subtitle,
   meta,
@@ -35,7 +38,8 @@ export function Panel({
     >
       <header className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="flex items-baseline gap-2 text-body font-semibold text-ink">
-          <span className="font-mono text-label text-accent">{num}</span>
+          <span className="font-mono text-label text-accent max-sm:hidden">{num}</span>
+          <span className="font-mono text-label text-accent sm:hidden">{phoneNum}</span>
           {title}
         </h2>
         {meta !== undefined && <span className="font-mono text-label text-muted">{meta}</span>}

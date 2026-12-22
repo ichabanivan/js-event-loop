@@ -19,7 +19,7 @@ function normalizeDelay(sim: SimState, delay: unknown): { delay: number; nesting
     if (!(d >= 1 && d <= TIMEOUT_MAX)) d = 1;
     return { delay: d, nesting: 0, clamped: false };
   }
-  if (d < 0) d = 0;
+  d = Math.max(0, Number(delay) | 0); // WebIDL long: NaN, Infinity and overflow become 0
   const clamped = sim.nesting > MAX_UNCLAMPED_NESTING && d < NESTED_MIN_DELAY_MS;
   if (clamped) d = NESTED_MIN_DELAY_MS;
   return { delay: d, nesting: sim.nesting + 1, clamped };
@@ -76,8 +76,8 @@ export function clearTimer(sim: SimState, id: unknown): void {
 }
 
 /** After an interval callback ran, start its next period unless it was cleared. */
-export function rearmInterval(sim: SimState, job: Job): void {
+export function rearmInterval(sim: SimState, job: Job, from = sim.clock): void {
   if (!isTimer(job) || !job.repeat || sim.cancelled.has(job.id)) return;
-  job.due = sim.clock + Math.max(job.delay, 1);
+  job.due = from + Math.max(job.delay, 1);
   sim.apis.push(job);
 }

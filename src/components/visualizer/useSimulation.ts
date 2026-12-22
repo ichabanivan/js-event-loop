@@ -18,6 +18,9 @@ export interface Example {
 /** Autoplay speed slider: `min`..`max` maps linearly to `slowestMs`..`fastestMs` per step. */
 export const PLAYBACK = { min: 0, max: 100, initial: 55, slowestMs: 2200, fastestMs: 200 } as const;
 
+/** A run still computing after this long shows the "running" status. */
+const SLOW_RUN_MS = 300;
+
 const delayFor = (speed: number) => {
   const { min, max, slowestMs, fastestMs } = PLAYBACK;
   return slowestMs - ((speed - min) / (max - min)) * (slowestMs - fastestMs);
@@ -40,6 +43,8 @@ export function useSimulation(
   const [error, setError] = useState<string | null>(null);
 
   const runId = useRef(0);
+  const abort = useRef<AbortController | null>(null);
+  const slow = useRef<ReturnType<typeof setTimeout>>(undefined);
   const before = useRef(onBeforeForward);
   useLayoutEffect(() => {
     before.current = onBeforeForward;
@@ -49,14 +54,19 @@ export function useSimulation(
   const run = useCallback(
     async (src: string, autoplay = false) => {
       const id = ++runId.current;
+      abort.current?.abort(); // an older run still computing is thrown away
+      const { signal } = (abort.current = new AbortController());
       setPlaying(false);
-      setRunning(true);
+      // A normal run takes a few ms: say "running" only when it is slow, so the card does not flash.
+      clearTimeout(slow.current);
+      slow.current = setTimeout(() => setRunning(true), SLOW_RUN_MS);
       setTrace([]); // never show the new code against the old trace
       setIndex(0);
-      const result = await runSimulation(src, mode, locale).catch(
+      const result = await runSimulation(src, mode, locale, signal).catch(
         (e: unknown) => ({ ok: false, error: String(e) }) as const,
       );
       if (id !== runId.current) return; // a newer run replaced this one
+      clearTimeout(slow.current);
       setRunning(false);
       if (result.ok) {
         setTrace(result.trace);
@@ -137,8 +147,12 @@ export function useSimulation(
 
   const edit = useCallback(() => {
     runId.current++; // drop a run still in flight, so it can't close the editor
+    abort.current?.abort();
+    clearTimeout(slow.current);
     setRunning(false);
     setPlaying(false);
+    setTrace([]); // the board would show a run the edited code no longer matches
+    setIndex(0);
     setEditing(true);
   }, []);
 

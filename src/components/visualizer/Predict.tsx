@@ -1,5 +1,5 @@
 // "Predict the output": the learner orders the console lines before stepping, then checks the guess.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ConsoleLine } from '../../lib/engine/types.ts';
 import { useUi } from './useUi.ts';
 import { Panel } from './QueuePanel.tsx';
@@ -38,6 +38,15 @@ export function Predict({ answer, seed }: Props) {
   const pool = useMemo(() => shuffled(lines.length, seed), [lines.length, seed]);
   const [picked, setPicked] = useState<number[]>([]);
   const [revealed, setRevealed] = useState(false);
+  // The clicked chip unmounts; move focus to the next chip (or Undo) so keyboard users keep their place.
+  const poolRef = useRef<HTMLUListElement>(null);
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    (poolRef.current?.querySelector('button') ?? undoRef.current)?.focus();
+  }, [picked]);
   if (lines.length < MIN_LINES || lines.length > MAX_LINES) return null;
 
   // Lines with the same text are interchangeable, so compare texts, not indexes.
@@ -50,9 +59,9 @@ export function Predict({ answer, seed }: Props) {
   };
 
   return (
-    <Panel num="08" title={t.title} subtitle={t.intro}>
+    <Panel num="02" phoneNum="04" title={t.title} subtitle={t.intro}>
       {!done && <h3 className="mb-2 font-mono text-label text-muted">{t.pool}</h3>}
-      <ul className="flex flex-wrap gap-2">
+      <ul ref={poolRef} className="flex flex-wrap gap-2">
         {pool
           .filter((i) => !picked.includes(i))
           .map((i) => (
@@ -60,7 +69,10 @@ export function Predict({ answer, seed }: Props) {
               <button
                 type="button"
                 className={`${chip} min-h-11 hover:border-accent`}
-                onClick={() => setPicked([...picked, i])}
+                onClick={() => {
+                  refocus.current = true;
+                  setPicked([...picked, i]);
+                }}
                 aria-label={t.placeAria(textAt(i))}
               >
                 {textAt(i)}
@@ -100,9 +112,10 @@ export function Predict({ answer, seed }: Props) {
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
-          className={`${chip} min-h-11 px-3`}
+          ref={undoRef}
+          className={`${chip} min-h-11 px-3 aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
           onClick={() => setPicked(picked.slice(0, -1))}
-          disabled={!picked.length}
+          aria-disabled={!picked.length}
         >
           {t.undo}
         </button>

@@ -31,7 +31,8 @@ const net = require('net');
 
 console.log('main starts');
 
-// 0 means 1 ms: not due yet in the first timers phase.
+// 0 means 1 ms. The simulator starts in 0.5 ms, so the timer misses the first timers phase.
+// Real Node.js usually starts slower and prints 'setTimeout 0' right after 'promise'.
 setTimeout(() => console.log('setTimeout 0'), 0);
 setImmediate(() => console.log('setImmediate'));
 process.nextTick(() => console.log('nextTick'));
@@ -73,7 +74,7 @@ Before the event loop starts, Node.js drains the nextTick queue and then the pro
 
 ### 3. Iteration 1
 
-- **timers:** startup took about 0.5 ms, so the 1 ms timer is not due yet. The phase finds nothing and moves on. This is why `setTimeout(…, 0)` and `setImmediate` in main code can print in either order: it depends on how fast startup was.
+- **timers:** startup took about 0.5 ms, so the 1 ms timer is not due yet. The phase finds nothing and moves on. This is why `setTimeout(…, 0)` and `setImmediate` in main code can print in either order: it depends on how fast startup was. On a real machine startup usually takes longer than 1 ms, so real Node.js normally prints `setTimeout 0` here, before `file read`.
 - **pending callbacks:** empty.
 - **poll:** the file has been read, and its callback runs: `file read`. It schedules a setImmediate and a nextTick. Right after the callback, Node.js drains the nextTick queue: `nextTick from the file callback`. The check queue is not empty, so poll does not wait for more I/O.
 - **check:** both setImmediate callbacks run in the order they were added: `setImmediate`, then `setImmediate from the file callback`. A setImmediate scheduled inside an I/O callback always runs in the same iteration, before any timer. That order is guaranteed.

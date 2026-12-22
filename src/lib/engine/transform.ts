@@ -64,15 +64,30 @@ function matchBrace(s: string, pos: number): number {
 }
 
 /** Apply f only to code outside strings/comments; f gets (segment, startIndex). */
-function mapCode(s: string, f: (seg: string, start: number) => string): string {
+function mapCode(s: string, f: (seg: string, start: number) => string, base = 0): string {
   let out = '';
   let last = 0;
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     let end = -1;
     if (c === '"' || c === "'") end = skipString(s, i, c);
-    else if (c === '`') end = skipTemplate(s, i);
-    else if (c === '/' && s[i + 1] === '/') {
+    else if (c === '`') {
+      // template literal: its text is skipped, but each ${…} holds code
+      out += f(s.slice(last, i), base + last) + '`';
+      let k = i + 1;
+      for (; k < s.length && s[k] !== '`'; k++) {
+        const close = s[k] === '$' && s[k + 1] === '{' ? matchBrace(s, k + 1) : -1;
+        if (close >= 0) {
+          out += '${' + mapCode(s.slice(k + 2, close), f, base + k + 2) + '}';
+          k = close;
+        } else if (s[k] === '\\') out += s[k] + (s[++k] ?? '');
+        else out += s[k];
+      }
+      if (k < s.length) out += '`';
+      last = k + 1;
+      i = k;
+      continue;
+    } else if (c === '/' && s[i + 1] === '/') {
       end = s.indexOf('\n', i);
       end = end < 0 ? s.length - 1 : end - 1;
     } else if (c === '/' && s[i + 1] === '*') {
@@ -80,13 +95,25 @@ function mapCode(s: string, f: (seg: string, start: number) => string): string {
       if (end <= 0) end = s.length - 1;
     }
     if (end >= 0) {
-      out += f(s.slice(last, i), last) + s.slice(i, end + 1);
+      out += f(s.slice(last, i), base + last) + s.slice(i, end + 1);
       last = end + 1;
       i = end;
     }
   }
-  return out + f(s.slice(last), last);
+  return out + f(s.slice(last), base + last);
 }
+
+/** Same length as `s`, with strings and comments blanked, so a regex only finds real code. */
+const codeOnly = (s: string): string => {
+  let masked = '';
+  let pos = 0;
+  mapCode(s, (seg, start) => {
+    masked += s.slice(pos, start).replace(/[^\n]/g, ' ') + seg;
+    pos = start + seg.length;
+    return seg;
+  });
+  return masked + s.slice(pos).replace(/[^\n]/g, ' ');
+};
 
 /**
  * End (exclusive) of an arrow's expression body starting at `pos`: the first `,` `;` or newline at depth 0,
@@ -110,7 +137,7 @@ function expressionEnd(s: string, pos: number): number {
 /** `async (x) => expr` → `async (x) => { return expr }`, on the same line, so the block pass handles it. */
 function blockifyAsyncArrows(code: string): string {
   const EXPR_ARROW = /\basync\s*(\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>\s*(?!\{|\s)/g;
-  const starts = [...code.matchAll(EXPR_ARROW)].map((m) => m.index + m[0].length).reverse();
+  const starts = [...codeOnly(code).matchAll(EXPR_ARROW)].map((m) => m.index + m[0].length).reverse();
   for (const start of starts) {
     const end = expressionEnd(code, start);
     code = `${code.slice(0, start)}{return ${code.slice(start, end).trimEnd()}}${code.slice(end)}`;
@@ -191,7 +218,8 @@ export function transform(src: string): string {
   const heads: Head[] = [];
   const FN = /\b(async\s+)?function\s*([A-Za-z_$][\w$]*)?\s*\(([^()]*)\)\s*\{/g;
   const AARROW = /\basync\s*(\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>\s*\{/g;
-  for (const m of code.matchAll(FN)) {
+  const real = codeOnly(code); // a head inside a comment or a string is not a function
+  for (const m of real.matchAll(FN)) {
     heads.push({
       i: m.index,
       len: m[0].length,
@@ -200,12 +228,12 @@ export function transform(src: string): string {
       params: m[3] ?? '',
     });
   }
-  for (const m of code.matchAll(AARROW)) {
+  for (const m of real.matchAll(AARROW)) {
     heads.push({ i: m.index, len: m[0].length, type: 'aarrow', name: '', params: m[1] ?? '' });
   }
   // `async name(params) {` in a class or object literal (not `async function`, matched above).
   const AMETHOD = /(?<![\w$.])async\s+(?!function\b)([A-Za-z_$][\w$]*)\s*\(([^()]*)\)\s*\{/g;
-  for (const m of code.matchAll(AMETHOD)) {
+  for (const m of real.matchAll(AMETHOD)) {
     heads.push({ i: m.index, len: m[0].length, type: 'amethod', name: m[1] ?? '', params: m[2] ?? '' });
   }
   // right-to-left so indexes of heads not yet processed stay valid; no newlines are added

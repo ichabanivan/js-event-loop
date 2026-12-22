@@ -34,8 +34,8 @@ const css = [
 ---
 
 <style is:inline set:html={css}></style>
-<svg viewBox="0 0 720 310" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 11.5 / 13)}>
-  <rect x="10" y="60" width="330" height="110" rx="4" class="panel"></rect>
+<svg viewBox="0 0 720 310" class="dg w-full min-w-diagram" aria-hidden="true" style={still(T, 11.5 / 13)}>
+  <rect x="10" y="60" width="330" height="110" rx="0" class="panel"></rect>
   {code.map((line, i) => (
     <text x="30" y={92 + i * 22} xml:space="preserve">
       {line}
@@ -59,7 +59,7 @@ const css = [
   <text x={FX} y="20" class="t-muted t-small">
     {t.stack.toUpperCase()}
   </text>
-  <rect x={FX - 10} y={LIMIT_Y} width={FW + 20} height={300 - LIMIT_Y} rx="4" class="area"></rect>
+  <rect x={FX - 10} y={LIMIT_Y} width={FW + 20} height={300 - LIMIT_Y} rx="0" class="area"></rect>
   <line
     x1={FX - 170}
     x2={FX + FW + 20}
@@ -78,7 +78,7 @@ const css = [
         y={slotY(i)}
         width={FW}
         height={FH}
-        rx="3"
+        rx="0"
         class="box"
         style={`--c: var(${i > FRAMES ? '--danger' : '--sync'})`}
       />
@@ -89,7 +89,7 @@ const css = [
   ))}
 
   <g class="so-err">
-    <rect x="10" y="196" width="390" height="44" rx="4" class="box" style="--c: var(--danger)"></rect>
+    <rect x="10" y="196" width="390" height="44" rx="0" class="box" style="--c: var(--danger)"></rect>
     <circle cx="34" cy="218" r="11" class="solid" style="--c: var(--danger)"></circle>
     <text x="34" y="223" text-anchor="middle" style="fill: var(--surface)">
       ✕

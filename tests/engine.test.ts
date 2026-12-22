@@ -297,3 +297,99 @@ describe('stack limit', () => {
     assert.equal(r.trace.at(-1)!.apis.length, 0);
   });
 });
+
+describe('audit fixes', () => {
+  const out = (code: string, mode: Mode = 'browser') => {
+    const r = simulate(code, mode);
+    assert.ok(r.ok, r.ok ? '' : r.error);
+    return r.trace.at(-1)!.console.map((l) => l.text);
+  };
+
+  test('a function head in a comment or a string is not compiled', () => {
+    assert.deepEqual(out("// function foo() {\nconsole.log('a');"), ['a']);
+    assert.deepEqual(out('console.log("function foo() { hi");'), ['function foo() { hi']);
+  });
+
+  test('await works inside a template literal', () => {
+    assert.deepEqual(out('(async () => { console.log(`got ${await Promise.resolve(1)}`); })();'), ['got 1']);
+  });
+
+  test('Promise.allSettled, any and withResolvers', () => {
+    assert.deepEqual(
+      out(
+        'Promise.allSettled([1, Promise.reject(2)]).then((r) => console.log(r.map((x) => x.status).join()))',
+      ),
+      ['fulfilled,rejected'],
+    );
+    assert.deepEqual(
+      out(
+        "Promise.any([Promise.reject(1), Promise.resolve('ok')]).then(console.log);\nPromise.any([Promise.reject(1)]).catch((e) => console.log(e.name, e.errors.length));",
+      ),
+      ['ok', 'AggregateError 1'],
+    );
+    assert.deepEqual(
+      out("const { promise, resolve } = Promise.withResolvers();\npromise.then(console.log);\nresolve('w');"),
+      ['w'],
+    );
+  });
+
+  // real Node 26: i 1, t3, i 2, t6 (the interval is re-armed from the time its callback started)
+  test('node: a slow interval callback does not push its next run back', () => {
+    const code =
+      "let n = 0;\nconst id = setInterval(() => { console.log('i ' + ++n); blockFor(3); if (n === 2) clearInterval(id); }, 2);\nsetTimeout(() => console.log('t3'), 3);\nsetTimeout(() => console.log('t6'), 6);";
+    assert.deepEqual(out(code, 'node'), ['i 1', 't3', 'i 2', 't6']);
+  });
+
+  // real Node 26: tick 1, imm, tick 2, imm, tick 3, imm
+  test('node: an interval that is always late still runs once per loop turn', () => {
+    const code =
+      "let n = 0;\nconst id = setInterval(() => { console.log('tick ' + ++n); setImmediate(() => console.log('imm')); blockFor(5); if (n === 3) clearInterval(id); }, 2);";
+    assert.deepEqual(out(code, 'node'), ['tick 1', 'imm', 'tick 2', 'imm', 'tick 3', 'imm']);
+  });
+
+  // real Node 26: a, same list, imm, other list
+  test('node: a timer that expires during the timers phase waits for the next turn', () => {
+    const code =
+      "setTimeout(() => { console.log('a'); setImmediate(() => console.log('imm')); blockFor(6); }, 2);\nsetTimeout(() => console.log('other list'), 4);\nsetTimeout(() => console.log('same list'), 2);";
+    assert.deepEqual(out(code, 'node'), ['a', 'same list', 'imm', 'other list']);
+  });
+
+  test('browser: microtasks keep the nesting level of their timer task', () => {
+    const code =
+      'const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n(async () => { for (let i = 0; i < 8; i++) { await sleep(0); console.log(performance.now()); } })();';
+    assert.deepEqual(out(code), ['0', '0', '0', '0', '0', '0', '4', '8']);
+  });
+
+  test('a rAF callback queued while painting is told the next frame time', () => {
+    const r = simulate(
+      'requestAnimationFrame(function a() { requestAnimationFrame(function b() {}); });',
+      'browser',
+    );
+    assert.ok(r.ok);
+    const said = r.trace.map((s) => /next frame at t = (\d+)/.exec(s.msg)?.[1]).filter(Boolean);
+    assert.deepEqual(said, ['16', '32']);
+  });
+
+  test('bad delays do not break the clock', () => {
+    assert.deepEqual(out("blockFor('x');\nsetTimeout(() => console.log(performance.now()), Infinity);"), [
+      '0',
+    ]);
+  });
+});
+
+describe('tokens', () => {
+  test('theme-color meta tags repeat the --bg of each theme', () => {
+    const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+    const html = readFileSync(new URL('../src/layouts/Base.astro', import.meta.url), 'utf8');
+    const bg = [...css.matchAll(/--bg: (#\w+);/g)].map((m) => m[1]);
+    const meta = [...html.matchAll(/name="theme-color" content="(#\w+)"/g)].map((m) => m[1]);
+    assert.equal(bg.length, 2);
+    assert.deepEqual(meta, bg);
+  });
+
+  test('Date.now() follows the virtual clock', () => {
+    const r = simulate('const a = Date.now();\nblockFor(50);\nconsole.log(Date.now() - a);', 'browser');
+    assert.ok(r.ok);
+    assert.equal(r.trace.at(-1)!.console[0]!.text, '50');
+  });
+});

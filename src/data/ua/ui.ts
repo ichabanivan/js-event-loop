@@ -33,6 +33,7 @@ const exampleGroups = {
 const editor = {
   aria: 'Редактор коду',
   leaveHint: 'Натисніть Esc, потім Tab, щоб вийти з редактора',
+  errorLine: (line: number) => `Перевірте рядок ${line}: з нього код не читається`,
 };
 
 const predict = {
@@ -149,6 +150,7 @@ const phaseRing = {
 
 const stepKinds = {
   ready: 'готово',
+  running: 'виконується',
   sync: 'синхр.',
   micro: 'мікрозадача',
   macro: 'макрозадача',
@@ -174,6 +176,7 @@ const loopIndicator = {
 };
 
 const intro = {
+  running: 'Код виконується…',
   browser:
     'Браузер: дивіться, як код проходить через стек викликів, Web APIs, чергу задач і чергу мікрозадач. Натисніть «Крок», щоб почати.',
   node: 'Node.js: дивіться, як колбеки проходять фазами циклу подій, а між ними виконуються черги nextTick і промісів. Натисніть «Крок», щоб почати.',
@@ -183,7 +186,7 @@ const footnote = {
   timing: (t: SimTimings = SIM_DEFAULTS) =>
     `Це симулятор із віртуальним часом: fs.readFile триває ${t.readFileMs} мс, crypto.pbkdf2 ${t.pbkdf2Ms} мс, fetch ${t.fetchMs} мс, запуск Node.js ${SIM_DEFAULTS.nodeBootstrapMs} мс, одна ітерація циклу Node.js приблизно ${t.nodeIterationMs} мс, а запуск зупиняється після ${t.maxSteps} ${plural(t.maxSteps, 'кроку', 'кроків', 'кроків')}.`,
   supported:
-    "Підтримується: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` і `blockFor(ms)` (імітує важку синхронну роботу).",
+    "Підтримується: `setTimeout/Interval`, `setImmediate`, `process.nextTick`, `Promise`, `async/await`, `queueMicrotask`, `requestAnimationFrame`, `fetch`, `require('fs'|'crypto'|'net')` і `blockFor(ms)` (імітує важку синхронну роботу). Не моделюються: `await` на верхньому рівні і кадри стека для стрілкових функцій.",
   infiniteLoop: `Код, що виконується довше за ${SIM_DEFAULTS.timeoutMs / 1000} с (наприклад, нескінченний цикл \`while\`), зупиняється.`,
   stackLimit: `Стек викликів вміщує ${SIM_DEFAULTS.maxStackFrames} ${plural(SIM_DEFAULTS.maxStackFrames, 'кадр', 'кадри', 'кадрів')}; ще один виклик викидає \`RangeError: Maximum call stack size exceeded\` (справжні рушії дозволяють близько 10 000).`,
 };

@@ -136,7 +136,8 @@ export function Toolbar({ sim, examples }: { sim: Simulation; examples: readonly
             value={sim.speed}
             onChange={(e) => sim.setSpeed(Number(e.target.value))}
             aria-label={t.speed.aria}
-            className="w-20 accent-(--accent) sm:w-24"
+            aria-valuetext={`${sim.speed}%`}
+            className="min-h-11 w-20 accent-(--accent) sm:w-24"
           />
           {t.speed.fast}
         </span>

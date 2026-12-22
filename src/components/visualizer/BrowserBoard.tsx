@@ -25,7 +25,7 @@ export function BrowserBoard({ s, hl, hlTone }: Props) {
   return (
     <div className="grid gap-px bg-line">
       <QueuePanel
-        num="04"
+        num="05"
         title={panels.webApis.title}
         subtitle={panels.webApis.subtitle}
         items={s.apis}
@@ -53,7 +53,7 @@ export function BrowserBoard({ s, hl, hlTone }: Props) {
         {loopText(s, loopIndicator)}
       </p>
       <QueuePanel
-        num="05"
+        num="06"
         title={panels.microtaskQueue.title}
         subtitle={panels.microtaskQueue.subtitle}
         items={s.micro}
@@ -63,7 +63,7 @@ export function BrowserBoard({ s, hl, hlTone }: Props) {
         hlTone={hlTone}
       />
       <QueuePanel
-        num="06"
+        num="07"
         title={panels.taskQueue.title}
         subtitle={panels.taskQueue.subtitle}
         items={s.tasks}
@@ -73,7 +73,7 @@ export function BrowserBoard({ s, hl, hlTone }: Props) {
         hlTone={hlTone}
       />
       <QueuePanel
-        num="07"
+        num="08"
         title={panels.render.title}
         subtitle={panels.render.subtitle}
         items={s.raf}

@@ -50,6 +50,12 @@
   --accent-wash: color-mix(in srgb, var(--accent) 14%, transparent);
   --accent-wash-strong: color-mix(in srgb, var(--accent) 28%, transparent);
 }
+/* On phones a long example must not push the board and the console off the first screens. */
+@media (max-width: 40rem) {
+  :root {
+    --code-max-height: 55svh;
+  }
+}
 [data-theme='dark'] {
   color-scheme: dark;
   --bg: #0b0f1e;
@@ -94,6 +100,7 @@
 }
 
 @theme {
+  --container-diagram: 34rem; /* narrowest width a theory drawing stays readable at; it scrolls below */
   --font-sans: 'Geist Variable', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, monospace;
 
@@ -185,7 +192,7 @@
 /* One page container for every section, header and footer, so all edges line up. */
 /* Washes of the accent for highlighted lines and selections. Computed where used, so they follow the theme. */
 @utility bg-accent-wash {
-  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  background-color: var(--accent-wash);
 }
 
 /* Chip and active-row tint: a soft wash of the element's tone color --c over the surface. */
@@ -234,7 +241,7 @@
   stroke-linejoin: round;
 }
 .dg .box {
-  fill: color-mix(in srgb, var(--c, var(--line-strong)) 14%, var(--surface));
+  fill: color-mix(in srgb, var(--c, var(--line-strong)) 12%, var(--surface));
   stroke: var(--c, var(--line-strong));
   stroke-width: 1.5;
 }

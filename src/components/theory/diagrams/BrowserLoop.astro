@@ -37,7 +37,7 @@ const css = [
 ---
 
 <style is:inline set:html={css}></style>
-<svg viewBox="0 0 720 260" class="dg w-full min-w-[34rem]" aria-hidden="true" style={still(T, 0.5 / 6)}>
+<svg viewBox="0 0 720 260" class="dg w-full min-w-diagram" aria-hidden="true" style={still(T, 0.5 / 6)}>
   <defs>
     <marker id="bl-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
       <path d="M0 0L10 5L0 10z" class="head"></path>
@@ -64,8 +64,8 @@ const css = [
 
   {stations.map((s, i) => (
     <g style={`--c: var(${s.tone})`}>
-      <rect x={s.x} y={Y} width={W} height={H} rx="6" class="box" />
-      <rect x={s.x} y={Y} width={W} height={H} rx="6" class={`solid bl-on${i}`} style="fill-opacity: 0.3" />
+      <rect x={s.x} y={Y} width={W} height={H} rx="0" class="box" />
+      <rect x={s.x} y={Y} width={W} height={H} rx="0" class={`solid bl-on${i}`} style="fill-opacity: 0.3" />
       <text x={s.x + W / 2} y={Y + 26} text-anchor="middle" class="t-tone t-small">
         {i + 1}
       </text>

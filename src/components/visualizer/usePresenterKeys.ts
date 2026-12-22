@@ -31,6 +31,8 @@ export function usePresenterKeys(root: RefObject<HTMLElement | null>, sim: Simul
       const onPage = target === document.body || target === document.documentElement || target?.id === 'main';
       const arrow = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
       if (!inside && !(onPage && onScreen && arrow)) return;
+      // the root itself is focusable (tabIndex -1) and must not count as a control
+      const control = target?.closest(CONTROLS);
 
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         if (!s.editing) return;
@@ -42,7 +44,8 @@ export function usePresenterKeys(root: RefObject<HTMLElement | null>, sim: Simul
       if (e.key === 'ArrowRight') s.step();
       else if (e.key === 'ArrowLeft') s.back();
       else if (e.key === 'Home') s.restart();
-      else if (e.key === ' ' && !target?.closest(CONTROLS)) s.togglePlay();
+      else if (e.key === 'End') s.seek(s.trace.length - 1);
+      else if (e.key === ' ' && (!control || control === el)) s.togglePlay();
       else return;
       e.preventDefault();
     };

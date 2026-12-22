@@ -58,9 +58,8 @@ const chip = 'block border border-(--c) tint px-2 py-1 font-mono text-small text
 
   type Chip = 'task' | 'micro' | 'sync';
   type Box = 'stack' | 'micro' | 'tasks';
-  /** Plays the demo in a loop until the returned stop() is called. */
+  /** Plays the demo once and leaves the printed output on screen; stop() cancels and resets it. */
   function play(root: HTMLElement): () => void {
-    let alive = true;
     const own = new Set<gsap.core.Animation>(); // killed on stop, so pending awaits never resume
     const track = <T extends gsap.core.Animation>(a: T) => (own.add(a), a);
     const done = (a: gsap.core.Animation) =>
@@ -91,29 +90,24 @@ const chip = 'block border border-(--c) tint px-2 py-1 font-mono text-small text
     };
 
     const run = async () => {
-      while (alive) {
-        own.clear(); // everything from the previous loop has finished
-        gsap.set(outs, { autoAlpha: 0 });
-        highlight(0);
-        const task = await spawn('task');
-        await move(task, 'tasks');
-        highlight(1);
-        const micro = await spawn('micro');
-        await move(micro, 'micro');
-        highlight(2);
-        await print(await spawn('sync'), 'sync');
-        highlight(null);
-        await wait(rhythm.beat);
-        await move(micro, 'stack');
-        await print(micro, 'micro');
-        await move(task, 'stack');
-        await print(task, 'task');
-        await wait(rhythm.rest);
-      }
+      gsap.set(outs, { autoAlpha: 0 });
+      highlight(0);
+      const task = await spawn('task');
+      await move(task, 'tasks');
+      highlight(1);
+      const micro = await spawn('micro');
+      await move(micro, 'micro');
+      highlight(2);
+      await print(await spawn('sync'), 'sync');
+      highlight(null);
+      await wait(rhythm.beat);
+      await move(micro, 'stack');
+      await print(micro, 'micro');
+      await move(task, 'stack');
+      await print(task, 'task');
     };
     void run();
     return () => {
-      alive = false;
       own.forEach((a) => a.kill());
       root.querySelectorAll('[data-chip]').forEach((c) => c.remove());
       highlight(null);

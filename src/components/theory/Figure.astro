@@ -13,7 +13,7 @@ interface Props {
 const { id, caption, labels } = Astro.props;
 const captionId = `${id}-caption`;
 const button =
-  'min-h-9 min-w-9 shrink-0 border border-line px-2 font-mono text-label text-ink hover:border-accent hover:text-accent';
+  'min-h-11 min-w-11 shrink-0 border border-line px-2 font-mono text-label text-ink hover:border-accent hover:text-accent';
 ---
 
 <figure class="dg-figure my-8 border border-line bg-surface">
@@ -38,7 +38,7 @@ const button =
     </button>
     <input
       type="range"
-      class="dg-time min-h-9 min-w-0 flex-1 accent-accent"
+      class="dg-time min-h-11 min-w-0 flex-1 accent-accent"
       min="0"
       max="100"
       value="0"
@@ -88,8 +88,9 @@ const button =
   };
   // Off-screen figures stop too: their opacity animations would keep repainting.
   const run = (f: Fig) => {
-    if (reduce.matches) return;
     const go = !f.paused && f.visible;
+    if (go) wake();
+    if (reduce.matches) return;
     for (const a of f.anims)
       if (go) a.play();
       else a.pause();
@@ -127,9 +128,13 @@ const button =
 
   let ticking = false;
   const tick = () => {
-    for (const f of figs.values()) if (!f.paused && f.visible) show(f, now(f));
-    requestAnimationFrame(tick);
+    ticking = false;
+    for (const f of figs.values()) if (!f.paused && f.visible) (show(f, now(f)), (ticking = true));
+    if (ticking) requestAnimationFrame(tick); // sleeps while every figure is paused or off screen
   };
+  function wake() {
+    if (!ticking) ((ticking = true), requestAnimationFrame(tick));
+  }
 
   document.addEventListener('astro:page-load', () => {
     io.disconnect();
@@ -177,7 +182,7 @@ const button =
         b.addEventListener('click', () => step(f, b.dataset.act === 'next' ? 1 : -1));
       }
     }
-    if (!ticking) ((ticking = true), requestAnimationFrame(tick));
+    wake();
   });
 
   // play()/pause() detach animations from CSS play-state, and offsets are read at load: rebuild cleanly.

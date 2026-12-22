@@ -19,7 +19,14 @@ export function ConsolePanel({ lines, active, hlTone }: Props) {
   }, [lines.length]);
 
   return (
-    <Panel num="02" title={panels.console.title} meta={lines.length} active={active} hlTone={hlTone}>
+    <Panel
+      num="04"
+      phoneNum="02"
+      title={panels.console.title}
+      meta={lines.length}
+      active={active}
+      hlTone={hlTone}
+    >
       <ol
         ref={box}
         tabIndex={0}

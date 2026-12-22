@@ -13,6 +13,8 @@ const fs = require('fs');
 // In the main module, the order is NOT guaranteed:
 // a 0 ms timer becomes 1 ms, and whether 1 ms passes before the first timers phase
 // depends on how fast the machine is. Here the machine is "fast".
+// On a real machine the file read is often slower too, so both main lines
+// can print before the io lines.
 setTimeout(() => console.log('main: timeout'), 0);
 setImmediate(() => console.log('main: immediate'));
 
