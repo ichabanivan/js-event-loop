@@ -77,7 +77,10 @@ const button =
   const now = (f: Fig) => (((Number(f.anims[0]?.currentTime ?? 0) / 1000 - f.offset) % f.T) + f.T) % f.T;
   const show = (f: Fig, t: number) => {
     f.time.value = String(Math.round((t / f.T) * 100));
-    if (f.steps.length) f.time.setAttribute('aria-valuetext', `${current(f, t) + 1} / ${f.steps.length}`);
+    f.time.setAttribute(
+      'aria-valuetext',
+      f.steps.length ? `${current(f, t) + 1} / ${f.steps.length}` : `${t.toFixed(1)} / ${f.T} s`,
+    );
   };
   const seek = (f: Fig, t: number) => {
     for (const a of f.anims) a.currentTime = (t + f.offset) * 1000;
@@ -98,7 +101,7 @@ const button =
   };
   /** The step whose narration is on screen at time t. */
   function current(f: Fig, t: number) {
-    let i = 0;
+    let i = f.starts.length - 1; // before the first start, a wrapped last step is showing
     f.starts.forEach((s, k) => s <= t + 0.05 && (i = k));
     return i;
   }
@@ -111,6 +114,8 @@ const button =
     const to = dir === 1 ? (i + 1) % n : t - f.steps[i]! > 0.3 ? i : (i - 1 + n) % n;
     seek(f, f.steps[to]!);
     f.live.textContent = f.lines[to]?.lastElementChild?.textContent ?? '';
+    // Under reduced motion every line is listed; this marks the one the drawing now shows.
+    f.lines.forEach((l, k) => l.toggleAttribute('aria-current', k === to));
   };
 
   const io = new IntersectionObserver((entries) => {
@@ -159,10 +164,13 @@ const button =
 
       f.play.addEventListener('click', () => setPaused(f, !f.paused));
       // Pause on press, so the playing loop does not drag the thumb from under the pointer.
+      // Focus pauses too, so a screen reader is not told a new value every frame.
       f.time.addEventListener('pointerdown', () => setPaused(f, true));
+      f.time.addEventListener('focus', () => setPaused(f, true));
       f.time.addEventListener('input', () => {
         setPaused(f, true);
-        seek(f, (Number(f.time.value) / 100) * T);
+        // The very end is the next loop's start; stay just before it.
+        seek(f, Math.min((Number(f.time.value) / 100) * T, T - 0.05));
       });
       for (const b of el.querySelectorAll<HTMLButtonElement>('[data-act]')) {
         b.hidden = steps.length === 0;
@@ -171,6 +179,9 @@ const button =
     }
     if (!ticking) ((ticking = true), requestAnimationFrame(tick));
   });
+
+  // play()/pause() detach animations from CSS play-state, and offsets are read at load: rebuild cleanly.
+  reduce.addEventListener('change', () => location.reload());
 
   addEventListener('resize', () => {
     for (const el of document.querySelectorAll<HTMLElement>('.dg-scroll'))

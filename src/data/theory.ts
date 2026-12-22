@@ -110,7 +110,7 @@ export const parts = [
         blocks: [
           'A queue works like a line at a ticket office. New items join at the back (enqueue). Items leave from the front (dequeue). The oldest item always leaves first. This rule is called first in, first out, or FIFO.',
           { diagram: 'queue' },
-          'The event loop uses queues so that callbacks run in the order they became ready. Two timers with the same delay run in the order you set them. Every other queue you will meet later follows the same rule.',
+          'The event loop uses queues so that callbacks run in the order they became ready. Two timers with the same delay run in the order you set them. Each queue you meet later is first in, first out inside itself; the event loop decides which queue to take from next.',
         ],
         practice: [{ mode: 'browser', slug: 'timers-different-delays' }],
       },

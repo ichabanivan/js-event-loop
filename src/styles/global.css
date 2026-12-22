@@ -301,6 +301,9 @@
     .dg-pause {
       display: none;
     }
+    .dg-steps > [aria-current] {
+      color: var(--accent) !important;
+    }
   }
 }
 

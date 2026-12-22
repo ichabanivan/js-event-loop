@@ -24,9 +24,9 @@ const css = steps
       `${shownIn(`${id}-s${i}`, n, map[i] ?? [])} .${id}-s${i}{${loop(`${id}-s${i}`, seconds, 'linear')}}`,
   )
   .join('');
-// When each step appears (its first state starts) and has settled (halfway in, after fades and moves end).
-const starts = map.map((s) => ((Math.min(...s) * seconds) / n).toFixed(2)).join(' ');
-const settled = map.map((s) => (((Math.min(...s) + 0.5) * seconds) / n).toFixed(2)).join(' ');
+// When each step appears (its first listed state starts) and has settled (halfway in, after fades and moves end).
+const starts = map.map((s) => ((s[0]! * seconds) / n).toFixed(2)).join(' ');
+const settled = map.map((s) => (((s[0]! + 0.5) * seconds) / n).toFixed(2)).join(' ');
 ---
 
 <style is:inline set:html={css}></style>
