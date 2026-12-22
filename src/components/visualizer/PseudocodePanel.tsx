@@ -7,11 +7,13 @@ import { useUi } from './useUi.ts';
 interface Props {
   mode: Mode;
   s: Snapshot | null;
+  /** The step before `s`, to spot callbacks added to a queue. */
+  prev?: Snapshot | undefined;
 }
 
-export function PseudocodePanel({ mode, s }: Props) {
+export function PseudocodePanel({ mode, s, prev }: Props) {
   const { panels } = useUi();
-  const on = new Set(s ? pseudocodeLines(mode, s) : []);
+  const on = new Set(s ? pseudocodeLines(mode, s, prev) : []);
   return (
     <Panel num="09" title={panels.pseudocode.title} subtitle={panels.pseudocode.subtitle}>
       <pre

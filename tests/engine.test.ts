@@ -238,8 +238,8 @@ describe('pseudocode panel', () => {
     const r = simulate(code, mode);
     assert.ok(r.ok);
     const seen: string[] = [];
-    for (const s of r.trace) {
-      const key = pseudocodeLines(mode, s).join('+');
+    for (const [i, s] of r.trace.entries()) {
+      const key = pseudocodeLines(mode, s, r.trace[i - 1]).join('+');
       if (key && seen.at(-1) !== key) seen.push(key);
     }
     return seen;
@@ -249,9 +249,9 @@ describe('pseudocode panel', () => {
     const code =
       "setTimeout(() => console.log('t'), 0);\nPromise.resolve().then(() => console.log('m'));\nconsole.log('s');";
     const p = path(code, 'browser');
-    assert.equal(p[0], '1');
+    assert.equal(p[0], '1+5');
     const micro = p.findIndex((k) => k === '7' || k === '6+7');
-    const task = p.indexOf('5');
+    const task = p.lastIndexOf('5'); // the script also runs on line 5: it is the first task
     assert.ok(micro > 0 && task > micro, p.join(' → '));
     for (const k of p) for (const n of k.split('+')) assert.ok(Number(n) <= pseudocode.browser.length);
   });
@@ -263,6 +263,23 @@ describe('pseudocode panel', () => {
     assert.equal(p[0], '1');
     assert.ok(p.indexOf('2') < p.indexOf('3') && p.indexOf('3') < p.indexOf('7'), p.join(' → '));
     for (const k of p) for (const n of k.split('+')) assert.ok(Number(n) <= pseudocode.node.length);
+  });
+
+  test('a step that queues a callback also lights the line that pushes it', () => {
+    const lit = (code: string, mode: Mode, msg: RegExp) => {
+      const r = simulate(code, mode);
+      assert.ok(r.ok);
+      const i = r.trace.findIndex((s) => msg.test(s.msg));
+      assert.ok(i > 0, `no step matches ${msg}`);
+      return pseudocodeLines(mode, r.trace[i]!, r.trace[i - 1]).map((n) => pseudocode[mode][n - 1]!);
+    };
+    const b = "setTimeout(() => console.log('t'), 0);\nPromise.resolve().then(() => console.log('m'));";
+    assert.ok(lit(b, 'browser', /^setTimeout/).some((l) => l.includes('taskQueue.push(cb)')));
+    assert.ok(lit(b, 'browser', /^\.then\(\)/).some((l) => l.includes('microtaskQueue.push')));
+    assert.ok(lit(b, 'browser', /timer expired/).some((l) => l.includes('taskQueue.push(cb)')));
+    const n = 'process.nextTick(() => {});\nsetImmediate(() => {});';
+    assert.ok(lit(n, 'node', /^process\.nextTick/).some((l) => l.includes('nextTickQueue.push')));
+    assert.ok(lit(n, 'node', /^setImmediate/).some((l) => l.includes('phase.queue.push')));
   });
 });
 

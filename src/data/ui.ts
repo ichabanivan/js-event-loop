@@ -71,7 +71,7 @@ export const panels = {
   },
   pseudocode: {
     title: 'Event loop, as pseudocode',
-    subtitle: 'The highlighted line is what the loop is doing at this step',
+    subtitle: 'Highlighted: what the loop is doing now, and the queue a callback was just added to',
   },
   console: {
     title: 'Console',

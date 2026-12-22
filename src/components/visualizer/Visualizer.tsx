@@ -104,7 +104,7 @@ export default function Visualizer({ mode, locale, examples }: Props) {
             ) : (
               <BrowserBoard s={s} hl={hl} hlTone={hlTone} />
             )}
-            <PseudocodePanel mode={mode} s={sim.snapshot ?? null} />
+            <PseudocodePanel mode={mode} s={sim.snapshot ?? null} prev={sim.trace[sim.index - 1]} />
           </div>
         </div>
 
