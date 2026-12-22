@@ -26,7 +26,7 @@ export function PseudocodePanel({ mode, s }: Props) {
             className="group block border-l-4 border-transparent px-2 text-muted transition-colors duration-(--duration-base) aria-[current=step]:border-accent aria-[current=step]:bg-(--accent-wash-strong) aria-[current=step]:font-semibold aria-[current=step]:text-ink"
           >
             {/* A marker as well as color, so the line in progress reads without color vision. */}
-            <span aria-hidden="true" className="inline-block w-[2ch] text-accent">
+            <span aria-hidden="true" className="inline-block w-[2ch] text-accent select-none">
               <span className="invisible group-aria-[current=step]:visible">▶</span>
             </span>
             {line}

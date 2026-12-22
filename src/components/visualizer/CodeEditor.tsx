@@ -96,8 +96,9 @@ export function CodeEditor({ code, editing, line, onChange, onRun }: Props) {
         },
         '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'transparent' },
         '.cm-run-line': {
-          backgroundColor: 'var(--accent-wash)',
-          boxShadow: 'inset 3px 0 var(--accent)',
+          backgroundColor: 'var(--accent-wash-strong)',
+          boxShadow: 'inset 4px 0 var(--accent)',
+          fontWeight: '600',
         },
         '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': {
           backgroundColor: 'var(--accent-wash-strong) !important',
