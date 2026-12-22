@@ -110,7 +110,7 @@ export const parts = [
         blocks: [
           'A queue works like a line at a ticket office. New items join at the back (enqueue). Items leave from the front (dequeue). The oldest item always leaves first. This rule is called first in, first out, or FIFO.',
           { diagram: 'queue' },
-          'The event loop uses queues so that callbacks run in the order they became ready. Two timers with the same delay run in the order you set them. Two promise handlers run in the order they were queued. A handler is queued once its promise has a result, or right away if it already has one.',
+          'The event loop uses queues so that callbacks run in the order they became ready. Two timers with the same delay run in the order you set them. Every other queue you will meet later follows the same rule.',
         ],
         practice: [{ mode: 'browser', slug: 'timers-different-delays' }],
       },
@@ -155,7 +155,7 @@ printSquare(4);`,
             output: '16',
           },
           { diagram: 'call-stack' },
-          'A task is one piece of work that the engine runs from start to finish, such as the whole script above. It can have one step or many. One `console.log` is a single step. A function with three `console.log` calls is a three-step task. Either way, it runs to the end before anything else can start.',
+          'Running the whole script above is one task: one job the engine runs from start to finish. Nothing else can start until it ends and the call stack is empty again. Part 3 shows the other kinds of tasks, such as timer callbacks and click handlers.',
           'You also see the stack in error messages. Sometimes code throws an error and nothing catches it. Then the console prints the stack at that moment. The function that threw is on top. Below it is every function that was waiting for it, down to the global code.',
           { diagram: 'stack-trace' },
           {
@@ -194,7 +194,7 @@ countDown(3); // RangeError: Maximum call stack size exceeded`,
         id: 'sync-async',
         title: 'Now and later',
         blocks: [
-          'Synchronous code runs now, line by line. Asynchronous code finishes later. Most asynchronous APIs have two halves. The call itself runs now. The callback runs later, after the current code has finished. Two words come up before Part 3 explains them. A task is a callback the event loop runs as a separate job, such as a timer callback. A microtask is a small callback that runs right after the current code, before the next task.',
+          'Synchronous code runs now, line by line. Asynchronous code finishes later. Most asynchronous APIs have two halves. The call itself runs now. The callback runs later, after the current code has finished. Two words come up before Part 3 explains them. A task is one job the event loop runs from start to finish: the script itself, a timer callback, a click handler. A microtask is a small callback that runs right after the current code, before the next task.',
           { diagram: 'sync-async' },
           {
             points: [
@@ -810,7 +810,7 @@ export const diagrams = {
     caption:
       'What runs now and what runs later: creating a promise or calling fetch is synchronous; the handlers are not.',
     now: 'runs now: synchronous',
-    later: 'runs later: asynchronous',
+    later: 'the callbacks: run later',
     narration: [
       'The "now" lines run first: the executor and the `fetch` call itself.',
       '`.then` itself is called now. Later, after the current code has finished, the functions passed to it run.',
@@ -857,7 +857,7 @@ export const diagrams = {
   await: {
     caption:
       'At `await` the async function leaves the stack; the caller continues, and the rest of the function resumes later as a microtask.',
-    caller: 'caller',
+    caller: 'script (caller)',
     fn: 'async function',
     paused: 'paused: not on the stack',
     resumes: 'resumes as a microtask',

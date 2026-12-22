@@ -26,7 +26,7 @@ const lineY = (line: number) => 46 + (line - 1) * LH;
 const N = 6; // 0 script · 1 baz · 2 bar · 3 foo throws · 4 error · 5 trace printed
 const lines = [10, 8, 5, 2, 2, 2];
 const frames = [
-  { label: '(global)', slot: 0, on: [0, 1, 2, 3, 4] },
+  { label: 'script', slot: 0, on: [0, 1, 2, 3, 4] },
   { label: 'baz()', slot: 1, on: [1, 2, 3, 4] },
   { label: 'bar()', slot: 2, on: [2, 3, 4] },
   { label: 'foo()', slot: 3, on: [3, 4] },

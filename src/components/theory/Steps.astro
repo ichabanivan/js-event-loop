@@ -24,7 +24,8 @@ const css = steps
       `${shownIn(`${id}-s${i}`, n, map[i] ?? [])} .${id}-s${i}{${loop(`${id}-s${i}`, seconds, 'linear')}}`,
   )
   .join('');
-// When each step has settled: halfway through its first state, after fades and moves end.
+// When each step appears (its first state starts) and has settled (halfway in, after fades and moves end).
+const starts = map.map((s) => ((Math.min(...s) * seconds) / n).toFixed(2)).join(' ');
 const settled = map.map((s) => (((Math.min(...s) + 0.5) * seconds) / n).toFixed(2)).join(' ');
 ---
 
@@ -34,6 +35,7 @@ const settled = map.map((s) => (((Math.min(...s) + 0.5) * seconds) / n).toFixed(
   class="dg-steps sticky left-0 mt-4 grid border-t border-line pt-3"
   style={still(seconds, at)}
   data-steps={settled}
+  data-starts={starts}
 >
   {steps.map((s, i) => (
     <li class={`${id}-s${i} col-start-1 row-start-1 flex gap-3 text-small leading-relaxed text-ink`}>

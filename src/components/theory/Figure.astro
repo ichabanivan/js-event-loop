@@ -40,11 +40,12 @@ const button =
       type="range"
       class="dg-time min-h-9 min-w-0 flex-1 accent-accent"
       min="0"
-      max="1000"
+      max="100"
       value="0"
       aria-label={labels.timeline}
       aria-describedby={captionId}
     />
+    <p class="dg-live sr-only" aria-live="polite"></p>
   </div>
   <figcaption id={captionId} class="border-t border-line px-4 py-3 text-small text-muted sm:px-6">
     <InlineCode text={caption} />
@@ -57,9 +58,12 @@ const button =
 
   type Fig = {
     anims: Animation[];
-    /** Loop length and the moments (s) where each narration step has settled. */
+    /** Loop length, and the moments (s) where each narration step appears and where it has settled. */
     T: number;
+    starts: number[];
     steps: number[];
+    lines: HTMLElement[];
+    live: HTMLElement;
     play: HTMLButtonElement;
     time: HTMLInputElement;
     paused: boolean;
@@ -69,7 +73,10 @@ const button =
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
   const now = (f: Fig) => (Number(f.anims[0]?.currentTime ?? 0) / 1000) % f.T;
-  const show = (f: Fig, t: number) => (f.time.value = String(Math.round((t / f.T) * 1000)));
+  const show = (f: Fig, t: number) => {
+    f.time.value = String(Math.round((t / f.T) * 100));
+    if (f.steps.length) f.time.setAttribute('aria-valuetext', `${current(f, t) + 1} / ${f.steps.length}`);
+  };
   const seek = (f: Fig, t: number) => {
     for (const a of f.anims) a.currentTime = t * 1000;
     show(f, t);
@@ -87,20 +94,21 @@ const button =
     f.play.textContent = (paused ? f.play.dataset.play : f.play.dataset.pause) ?? '';
     run(f);
   };
-  /** The step on screen at time t: the last one that has settled, or -1 before the first. */
-  const current = (f: Fig, t: number) => {
-    let i = -1;
-    f.steps.forEach((s, k) => s <= t + 0.05 && (i = k));
+  /** The step whose narration is on screen at time t. */
+  function current(f: Fig, t: number) {
+    let i = 0;
+    f.starts.forEach((s, k) => s <= t + 0.05 && (i = k));
     return i;
-  };
+  }
   const step = (f: Fig, dir: 1 | -1) => {
     setPaused(f, true);
     const n = f.steps.length;
     const t = now(f);
     const i = current(f, t);
-    // Back from the middle of a step returns to its start, like a media player.
-    const to = dir === 1 ? (i + 1) % n : i >= 0 && t - f.steps[i]! > 0.3 ? i : (i - 1 + n) % n;
+    // Back from well into a step returns to that step, like a media player.
+    const to = dir === 1 ? (i + 1) % n : t - f.steps[i]! > 0.3 ? i : (i - 1 + n) % n;
     seek(f, f.steps[to]!);
+    f.live.textContent = f.lines[to]?.lastElementChild?.textContent ?? '';
   };
 
   const io = new IntersectionObserver((entries) => {
@@ -126,14 +134,16 @@ const button =
 
       const anims = el.getAnimations({ subtree: true });
       const T = Math.max(1, ...anims.map((a) => Number(a.effect?.getTiming().duration) / 1000 || 0));
-      const steps = (el.querySelector<HTMLElement>('.dg-steps')?.dataset.steps ?? '')
-        .split(' ')
-        .filter(Boolean)
-        .map(Number);
+      const list = el.querySelector<HTMLElement>('.dg-steps');
+      const times = (s = '') => s.split(' ').filter(Boolean).map(Number);
+      const steps = times(list?.dataset.steps);
       const f: Fig = {
         anims,
         T,
+        starts: times(list?.dataset.starts),
         steps,
+        lines: [...(list?.children ?? [])] as HTMLElement[],
+        live: el.querySelector<HTMLElement>('.dg-live')!,
         play: el.querySelector<HTMLButtonElement>('.dg-pause')!,
         time: el.querySelector<HTMLInputElement>('.dg-time')!,
         paused: false,
@@ -143,9 +153,11 @@ const button =
       io.observe(el);
 
       f.play.addEventListener('click', () => setPaused(f, !f.paused));
+      // Pause on press, so the playing loop does not drag the thumb from under the pointer.
+      f.time.addEventListener('pointerdown', () => setPaused(f, true));
       f.time.addEventListener('input', () => {
         setPaused(f, true);
-        seek(f, (Number(f.time.value) / 1000) * T);
+        seek(f, (Number(f.time.value) / 100) * T);
       });
       for (const b of el.querySelectorAll<HTMLButtonElement>('[data-act]')) {
         b.hidden = steps.length === 0;
