@@ -68,17 +68,19 @@ const button =
     time: HTMLInputElement;
     paused: boolean;
     visible: boolean;
+    /** Under reduced motion CSS holds every animation at a negative delay (--still); seeks subtract it. */
+    offset: number;
   };
   const figs = new Map<Element, Fig>();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const now = (f: Fig) => (Number(f.anims[0]?.currentTime ?? 0) / 1000) % f.T;
+  const now = (f: Fig) => (((Number(f.anims[0]?.currentTime ?? 0) / 1000 - f.offset) % f.T) + f.T) % f.T;
   const show = (f: Fig, t: number) => {
     f.time.value = String(Math.round((t / f.T) * 100));
     if (f.steps.length) f.time.setAttribute('aria-valuetext', `${current(f, t) + 1} / ${f.steps.length}`);
   };
   const seek = (f: Fig, t: number) => {
-    for (const a of f.anims) a.currentTime = t * 1000;
+    for (const a of f.anims) a.currentTime = (t + f.offset) * 1000;
     show(f, t);
   };
   // Off-screen figures stop too: their opacity animations would keep repainting.
@@ -148,6 +150,9 @@ const button =
         time: el.querySelector<HTMLInputElement>('.dg-time')!,
         paused: false,
         visible: true,
+        offset: reduce.matches
+          ? parseFloat(getComputedStyle(el.querySelector('.dg')!).getPropertyValue('--still')) || 0
+          : 0,
       };
       figs.set(el, f);
       io.observe(el);

@@ -297,7 +297,8 @@
       animation: none !important;
       grid-area: auto !important;
     }
-    .dg-controls {
+    /* No autoplay; stepping and the slider stay, since the user starts each jump. */
+    .dg-pause {
       display: none;
     }
   }

@@ -76,7 +76,7 @@ export const parts = [
         title: 'One thread, one thing at a time',
         blocks: [
           'At its core, JavaScript is synchronous, blocking and single-threaded. The engine does one operation at a time. The next operation waits until the current one is done.',
-          'A process is a whole running program. A thread is one line of work inside a process. One process can have several threads. Picture a car trip from A to B as the process. Starting the engine, steering and checking the map are steps along the way. With one driver, the steps happen one after another, never at the same moment. A second driver would be a second thread.',
+          'A process is a whole running program. A thread is one line of work inside a process. One process can have several threads. Picture a car trip from A to B as the process. Filling the tank, driving and parking are its steps. One person does them one after another: you cannot drive while you are still at the pump. A second person who books the hotel during the drive would be a second thread.',
           { diagram: 'process-thread' },
           'Your JavaScript code gets one such thread, called the main thread. Yet a page still reacts to clicks while it waits for the network. A Node.js server still serves thousands of connections. How?',
           'The trick is that the slow work does not happen in JavaScript. The browser or Node.js does it elsewhere: on other threads or in the operating system. When the result is ready, your callback gets a turn. A callback is a function you hand over now so that someone can call it later. The event loop decides when each callback runs.',
@@ -695,10 +695,10 @@ export const diagrams = {
     process: 'process: the trip from A to B',
     start: 'A',
     end: 'B',
-    steps: ['start the engine', 'steer', 'check the map'],
+    steps: ['fill the tank', 'drive', 'park'],
     thread: 'one thread: one step at a time',
     narration: [
-      'Step 1 runs: start the engine. Nothing else happens meanwhile.',
+      'Step 1 runs: fill the tank. The car waits; nothing else happens meanwhile.',
       'Step 2 starts only after step 1 has finished.',
       'Step 3 runs last.',
       'Arrived. Every step ran, one at a time: that is one thread.',
